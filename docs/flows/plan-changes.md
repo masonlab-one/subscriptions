@@ -1,6 +1,6 @@
 # Plan changes
 
-_Step 13 of 17 in the [reading order](../README.md#reading-order)._
+_Step 13 of 18 in the [reading order](../README.md#reading-order)._
 
 Subscribers move between plans, between monthly and yearly, and between seat counts. `PlanChangePolicy.Decide` says
 what a change does; your app carries it out. The rule of thumb: an upgrade can happen now (the subscriber pays the

@@ -1,11 +1,10 @@
 # EF Core storage
 
-_Step 4 of 17 in the [reading order](../README.md#reading-order)._
+_Step 4 of 18 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.EntityFrameworkCore` maps every entity onto your own `DbContext`, so subscriptions live in your
-database, your migrations and your transactions. It adds optimistic concurrency, sweep claims and a webhook inbox. No
-SQL is hand-written; everything goes through EF Core, and CI runs every test on PostgreSQL, SQL Server, MySQL, Oracle and
-SQLite.
+database, your migrations and your transactions. It adds optimistic concurrency, sweep claims and a webhook inbox. Everything
+goes through EF Core, with no hand-written SQL, and it is tested on PostgreSQL, SQL Server, MySQL, Oracle and SQLite.
 
 ## Setup
 

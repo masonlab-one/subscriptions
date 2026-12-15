@@ -1,6 +1,6 @@
 # Manual billing
 
-_Step 15 of 17 in the [reading order](../README.md#reading-order)._
+_Step 15 of 18 in the [reading order](../README.md#reading-order)._
 
 For customers who pay by bank transfer, wallet, cash or cheque, with no payment provider. You issue invoices, an
 operator records each payment, and the overdue clock handles the ones that never arrive. Everything is in

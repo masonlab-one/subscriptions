@@ -13,6 +13,10 @@ in `PublicAPI.*.txt`) needs a new major version.
   PostgreSQL, SQL Server, SQLite, MySQL and Oracle), base entity types, Polar, plans and prices, checkout, trials,
   webhooks, entitlements, renewals and the sweep, plan changes, cancellation, manual billing, refunds and disputes,
   and writing a payment provider.
+- Documentation: a Requirements section in getting started and a troubleshooting page.
+
+### Changed
+- Release steps moved from `CONTRIBUTING.md` to `RELEASING.md`; the docs now cover only what package users need.
 
 ### Fixed
 - README: .NET badge (10 and 11), the provider interfaces' namespace, and a link to the docs.

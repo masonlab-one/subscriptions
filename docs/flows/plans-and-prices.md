@@ -1,6 +1,6 @@
 # Plans and prices
 
-_Step 7 of 17 in the [reading order](../README.md#reading-order)._
+_Step 7 of 18 in the [reading order](../README.md#reading-order)._
 
 A `Plan` is what a subscriber chooses: its name, trial, grace and money-back days. A `Price` is what the plan costs in
 one currency and interval. A plan has as many prices as you sell it in: monthly and yearly, USD and PKR, or one per seat
