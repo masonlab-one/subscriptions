@@ -1,4 +1,5 @@
 using MasonLab.Subscriptions.Application.Interfaces;
+using MasonLab.Subscriptions.SharedKernel.Constants;
 
 namespace MasonLab.Subscriptions.Polar;
 
@@ -12,7 +13,7 @@ public sealed class PolarOptions
     public const string DefaultApiVersion = "2026-10";
 
     /// <summary>The provider name this package registers under (<see cref="IPaymentProvider.Name"/>).</summary>
-    public const string ProviderName = "polar";
+    public const string ProviderName = PaymentProviders.Polar;
 
     /// <summary>Polar's production API.</summary>
     public static readonly Uri ProductionBaseAddress = new("https://api.polar.sh/");

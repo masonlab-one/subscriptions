@@ -7,6 +7,14 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Fixed
+- `PolarOptions.ProviderName` (the name the Polar provider registers under) is now `"Polar"`, the same as
+  `PaymentProviders.Polar`. It was `"polar"`, so a subscription bound with `PaymentProviders.Polar` did not resolve in
+  `PaymentProviderRegistry`, which compares names exactly. If you stored `"polar"` in `Subscription.Provider` or
+  `PaymentWebhookEvent.Provider`, update those rows to `"Polar"`.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
@@ -48,5 +56,6 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/masonlab-one/subscriptions/releases/tag/v0.1.0

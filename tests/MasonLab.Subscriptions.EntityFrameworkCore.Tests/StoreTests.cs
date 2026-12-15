@@ -178,12 +178,12 @@ public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
         var first = new Subscription("org-1", plan.Id, price.Id);
         var second = new Subscription("org-2", plan.Id, price.Id);
         context.AddRange(first, second, new Subscription("org-3", plan.Id, price.Id));
-        first.BindProvider("polar", "cus_1", "sub_1").Should().BeNull();
-        second.BindProvider("polar", "cus_2", "sub_2").Should().BeNull();
+        first.BindProvider(PaymentProviders.Polar, "cus_1", "sub_1").Should().BeNull();
+        second.BindProvider(PaymentProviders.Polar, "cus_2", "sub_2").Should().BeNull();
         await context.SaveChangesAsync(Ct);
 
         var clash = new Subscription("org-4", plan.Id, price.Id);
-        clash.BindProvider("polar", "cus_4", "sub_1").Should().BeNull();
+        clash.BindProvider(PaymentProviders.Polar, "cus_4", "sub_1").Should().BeNull();
         context.Add(clash);
 
         await FluentActions.Awaiting(() => context.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateException>();
