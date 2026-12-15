@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One layer of MasonLab.Subscriptions: built on its own, shipped inside the MasonLab.Subscriptions package. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" />
+    <PackageReference Include="MasonLab.SharedKernel" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Subscriptions.Tests" />
+  </ItemGroup>
+</Project>

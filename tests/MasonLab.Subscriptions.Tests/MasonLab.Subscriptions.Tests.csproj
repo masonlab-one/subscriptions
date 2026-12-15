@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

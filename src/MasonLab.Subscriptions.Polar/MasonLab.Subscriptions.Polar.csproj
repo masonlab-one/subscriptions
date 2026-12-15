@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Subscriptions.Polar</PackageId>
+    <Description>Polar (polar.sh) payment provider for MasonLab.Subscriptions: hosted checkouts, Standard Webhooks verification with secret rotation, event mapping (subscriptions, paid orders, refunds, disputes), the customer portal, cancel at period end, refunds and product checks. A small typed HttpClient with no generated SDK, safe for trimming and native AOT.</Description>
+    <PackageTags>subscriptions;billing;saas;polar;payments;webhooks;standard-webhooks;checkout</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package dependency; the layers it ships are referenced directly for compiling. -->
+    <ProjectReference Include="../MasonLab.Subscriptions/MasonLab.Subscriptions.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Subscriptions.Polar.Tests" />
+  </ItemGroup>
+</Project>

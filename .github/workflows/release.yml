@@ -1,0 +1,88 @@
+name: release
+# Publishes to nuget.org when a version tag (v0.1.0, v1.2.3-rc.1) is pushed on main.
+# Uses nuget.org Trusted Publishing: no API key is stored; NuGet/login trades a GitHub OIDC token for a 1-hour key.
+on:
+  push:
+    tags: ['v*']
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: Test_Pass_123
+        ports: ['1433:1433']
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Test_Pass_123 -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      oracle:
+        image: gvenzl/oracle-free:23-slim
+        env:
+          ORACLE_PASSWORD: sysTest1
+          APP_USER: subs
+          APP_USER_PASSWORD: subsTest1
+        ports: ['1521:1521']
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Every provider's tests must run in CI: a missing connection string fails them (CI=true).
+      SUBSCRIPTIONS_TEST_POSTGRES: Host=localhost;Username=postgres;Password=postgres
+      SUBSCRIPTIONS_TEST_SQLSERVER: Server=localhost;User Id=sa;Password=Test_Pass_123;TrustServerCertificate=True
+      SUBSCRIPTIONS_TEST_MYSQL: Server=localhost;User Id=root;Password=root
+      SUBSCRIPTIONS_TEST_ORACLE: User Id=subs;Password=subsTest1;Data Source=localhost:1521/FREEPDB1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Test
+        run: dotnet test -c Release
+      - name: Pack
+        run: |
+          # Every package in src/ ships with the tag's version, so the three always match.
+          version="${GITHUB_REF_NAME#v}"
+          dotnet pack -c Release -o artifacts -p:Version="$version"
+      - name: NuGet login (OIDC to temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push to nuget.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

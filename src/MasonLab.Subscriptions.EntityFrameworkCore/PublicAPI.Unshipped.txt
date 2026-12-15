@@ -1,0 +1,79 @@
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Attempts.get -> int
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Attempts.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Error.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Error.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.EventType.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.EventType.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Id.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Id.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Payload.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Payload.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.PaymentWebhookEvent() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ProcessedAt.get -> System.DateTime?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ProcessedAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Provider.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Provider.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ProviderEventId.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ProviderEventId.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ReceivedAt.get -> System.DateTime
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ReceivedAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Amount.get -> long?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Amount.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Id.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Id.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Key.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Key.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Kind.get -> MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Kind.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.PlanGrant() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.PlanId.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.PlanId.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.ToGrant() -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Amount.get -> long?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Amount.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.CreatedAt.get -> System.DateTime
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.CreatedAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.ExpiresAt.get -> System.DateTime?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.ExpiresAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Id.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Id.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Key.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Key.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Kind.get -> MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Kind.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Reason.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Reason.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.SubscriberId.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.SubscriberId.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.SubscriberOverride() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.ToGrant() -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.JsonColumnType.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.JsonColumnType.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyPrecision.get -> int
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyPrecision.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyScale.get -> int
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyScale.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.Schema.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.Schema.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.SubscriptionModelOptions() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims
+const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ClaimedUntilProperty = "ClaimedUntil" -> string!
+const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ProviderKeyProperty = "ProviderKey" -> string!
+const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.RevisionProperty = "Revision" -> string!
+static MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.For(System.Guid planId, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant! grant) -> MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ReceiveAsync<TContext>(this Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.DateTime receivedAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent?>!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ToEnvelope(this MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent! row) -> MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions.UseSubscriptions(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions.UseSubscriptions<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ApplySubscriptionModel(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder, System.Action<MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions!>? configure = null) -> Microsoft.EntityFrameworkCore.ModelBuilder!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims.ClaimDueAsync(this Microsoft.EntityFrameworkCore.DbContext! context, System.DateTime now, System.TimeSpan lease, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.Entities.Subscription!>!>!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims.ReleaseClaim(this Microsoft.EntityFrameworkCore.DbContext! context, MasonLab.Subscriptions.Domain.Entities.Subscription! subscription) -> void

@@ -1,0 +1,274 @@
+MasonLab.Subscriptions.Domain.Entities.Invoice
+MasonLab.Subscriptions.Domain.Entities.Invoice.AssignNumber(string! number) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Invoice.Currency.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Invoice.DueAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Invoice.IssuedAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Invoice.Lines.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine!>!
+MasonLab.Subscriptions.Domain.Entities.Invoice.MarkPaid(System.DateTime at) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Invoice.MoneyBackDays.get -> int
+MasonLab.Subscriptions.Domain.Entities.Invoice.Number.get -> string?
+MasonLab.Subscriptions.Domain.Entities.Invoice.PaidAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Invoice.PeriodEnd.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Invoice.PeriodStart.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Invoice.Status.get -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus
+MasonLab.Subscriptions.Domain.Entities.Invoice.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Invoice.SubscriptionId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Entities.Invoice.Total.get -> decimal
+MasonLab.Subscriptions.Domain.Entities.Invoice.Void() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Payment
+MasonLab.Subscriptions.Domain.Entities.Payment.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.Entities.Payment.ClearDispute() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Payment.Currency.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.DisputedAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Payment.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Entities.Payment.MarkDisputed(System.DateTime at) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Payment.Method.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.NormalizedReference.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.Provider.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.ReceivedAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Payment.Reference.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.Status.get -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
+MasonLab.Subscriptions.Domain.Entities.Payment.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Payment.WithheldAmount.get -> decimal
+MasonLab.Subscriptions.Domain.Entities.Plan
+MasonLab.Subscriptions.Domain.Entities.Plan.GraceDays.get -> int
+MasonLab.Subscriptions.Domain.Entities.Plan.GraceDays.set -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.IsRetired.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Plan.MoneyBackDays.get -> int
+MasonLab.Subscriptions.Domain.Entities.Plan.MoneyBackDays.set -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.Name.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Plan.Name.set -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.Plan(string! name, System.Guid? id = null) -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.Retire() -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.TrialDays.get -> int
+MasonLab.Subscriptions.Domain.Entities.Plan.TrialDays.set -> void
+MasonLab.Subscriptions.Domain.Entities.Price
+MasonLab.Subscriptions.Domain.Entities.Price.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.Entities.Price.AmountFor(int? quantity) -> decimal
+MasonLab.Subscriptions.Domain.Entities.Price.Archive() -> void
+MasonLab.Subscriptions.Domain.Entities.Price.BandMode.get -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode?
+MasonLab.Subscriptions.Domain.Entities.Price.Bands.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceBand!>!
+MasonLab.Subscriptions.Domain.Entities.Price.BillsEvery.get -> MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval?
+MasonLab.Subscriptions.Domain.Entities.Price.CheckQuantity(int? quantity) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Price.Currency.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Price.DefaultQuantity.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.FitQuantity(int? quantity) -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.HasIntro.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Price.IncludedUnits.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.Interval.get -> MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval
+MasonLab.Subscriptions.Domain.Entities.Price.IntroAmount.get -> decimal?
+MasonLab.Subscriptions.Domain.Entities.Price.IntroPeriods.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.IntroProviderDiscountIds.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+MasonLab.Subscriptions.Domain.Entities.Price.IsArchived.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Price.IsOneOff.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Price.IsPerUnit.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Price.MaxIntroPeriods(int maxMonths) -> int
+MasonLab.Subscriptions.Domain.Entities.Price.MaxUnits.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.MinUnits.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Price.PlanId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Entities.Price.PricingModel.get -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.Domain.Entities.Price.ProviderPriceIds.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+MasonLab.Subscriptions.Domain.Entities.Price.Quantity.get -> long?
+MasonLab.Subscriptions.Domain.Entities.Price.Quote(int? quantity) -> MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote!
+MasonLab.Subscriptions.Domain.Entities.Price.SetIntro(decimal? amount, int? periods, int maxMonths, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? providerDiscountIds = null) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Price.SetProviderPriceIds(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! providerPriceIds) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Price.UnitAmount.get -> decimal?
+MasonLab.Subscriptions.Domain.Entities.Subscription
+MasonLab.Subscriptions.Domain.Entities.Subscription.AccessState.get -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+MasonLab.Subscriptions.Domain.Entities.Subscription.Activate(System.DateTime periodStart, System.DateTime periodEnd) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ApplyPendingQuantity() -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.BillManually() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.BillingAnchor.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Subscription.BindProvider(string! provider, string! customerId, string! subscriptionId) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.Cancel(System.DateTime requestedAt, MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason? reason = null, string? note = null) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.CancelAtPeriodEnd.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.CancelRequestedAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Subscription.CancellationNote.get -> string?
+MasonLab.Subscriptions.Domain.Entities.Subscription.CancellationReason.get -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ChangePlan(System.Guid planId, MasonLab.Subscriptions.Domain.Entities.Price? price, int? quantity = null) -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.ChangeQuantity(int? quantity) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ClearPendingChange() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ContractTermEnd.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Subscription.CycleId.get -> int
+MasonLab.Subscriptions.Domain.Entities.Subscription.End() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.EnterGrace(System.DateTime graceEndsAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.EntitlementVersion.get -> int
+MasonLab.Subscriptions.Domain.Entities.Subscription.ExtendTrial(System.DateTime trialEndsAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ForfeitIntro() -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.GraceEndsAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Subscription.GrantIntro(MasonLab.Subscriptions.Domain.Entities.Price! price) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.HasIntroLeft.get -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroAmount.get -> decimal?
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPeriods.get -> int
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPeriodsUsed.get -> int
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPriceId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Entities.Subscription.IsIntroEligible(System.Guid planId) -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.IsNewerProviderReport(System.DateTime modifiedAt) -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.IsSameProviderReport(System.DateTime modifiedAt) -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.Lock(MasonLab.Subscriptions.SharedKernel.Enums.LockReason reason) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.MarkPastDue() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.PendingPriceId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Entities.Subscription.PendingQuantity.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Subscription.PeriodEnd.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Subscription.PeriodStart.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Subscription.PlanId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Entities.Subscription.PlansHeld.get -> System.Collections.Generic.IReadOnlyList<System.Guid>!
+MasonLab.Subscriptions.Domain.Entities.Subscription.PriceId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Entities.Subscription.Provider.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Subscription.ProviderCustomerId.get -> string?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ProviderModifiedAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ProviderStatus.get -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.Domain.Entities.Subscription.ProviderSubscriptionId.get -> string?
+MasonLab.Subscriptions.Domain.Entities.Subscription.Quantity.get -> int?
+MasonLab.Subscriptions.Domain.Entities.Subscription.RecordProviderReport(System.DateTime modifiedAt) -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.Recover() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.Renew(System.DateTime periodEnd) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.RenewalAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Entities.Subscription.RestartCycle(System.DateTime periodStart, System.DateTime periodEnd) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ScheduleChange(System.Guid priceId, int? quantity = null) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ScheduleQuantity(int quantity) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.ScheduleReview(System.DateTime at) -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.SetContractTerm(System.DateTime? termEnd) -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.StartTrial(System.DateTime start, System.DateTime trialEndsAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.State.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.Domain.Entities.Subscription.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Entities.Subscription.Subscription(string! subscriberId, System.Guid planId, System.Guid? priceId, string! provider = "Manual", System.Guid? id = null) -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.TouchEntitlements() -> void
+MasonLab.Subscriptions.Domain.Entities.Subscription.UndoCancel() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.Unlock(System.DateTime periodStart, System.DateTime periodEnd) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Domain.Entities.Subscription.UseIntroPeriod() -> int?
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Amount.get -> long?
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Amount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind Kind, out string? Key, out long? Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.EntitlementGrant(MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind Kind, string? Key, long? Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Equals(MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.ExpiresAt.get -> System.DateTime?
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.ExpiresAt.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.IsActive(System.DateTime now) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Key.get -> string?
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Key.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Kind.get -> MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Kind.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine!
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Amount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind Kind, out string! Description, out int Quantity, out decimal UnitAmount, out decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Description.get -> string!
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Description.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.DiscountAmount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.DiscountAmount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.DiscountLabel.get -> string?
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.DiscountLabel.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Equals(MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.IntroPeriod.get -> int?
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.IntroPeriod.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.IntroPeriods.get -> int?
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.IntroPeriods.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.InvoiceLine(MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind Kind, string! Description, int Quantity, decimal UnitAmount, decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Kind.get -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Kind.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Quantity.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Quantity.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.UnitAmount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.UnitAmount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.PriceBand!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.Deconstruct(out int FromUnits, out decimal UnitAmount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.Equals(MasonLab.Subscriptions.Domain.ValueObjects.PriceBand? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.FromUnits.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.FromUnits.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.PriceBand(int FromUnits, decimal UnitAmount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.UnitAmount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.UnitAmount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Amount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.BaseAmount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.BaseAmount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Deconstruct(out int Quantity, out decimal BaseAmount, out System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine!>! Lines, out decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Equals(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Lines.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine!>!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Lines.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.PriceQuote(int Quantity, decimal BaseAmount, System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine!>! Lines, decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Quantity.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Quantity.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Amount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Deconstruct(out int FromUnits, out int Units, out decimal UnitAmount, out decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Equals(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.FromUnits.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.FromUnits.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.PriceQuoteLine(int FromUnits, int Units, decimal UnitAmount, decimal Amount) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.UnitAmount.get -> decimal
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.UnitAmount.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Units.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Units.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.BandMode.get -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode?
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.BandMode.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.Bands.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceBand!>!
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.Bands.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.Deconstruct(out decimal? UnitAmount, out int IncludedUnits, out int? MinUnits, out int? MaxUnits, out MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode? BandMode, out System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceBand!>! Bands) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.Equals(MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms? other) -> bool
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.IncludedUnits.get -> int
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.IncludedUnits.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.MaxUnits.get -> int?
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.MaxUnits.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.MinUnits.get -> int?
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.MinUnits.init -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.PriceUnitTerms(decimal? UnitAmount, int IncludedUnits, int? MinUnits, int? MaxUnits, MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode? BandMode, System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.PriceBand!>! Bands) -> void
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.UnitAmount.get -> decimal?
+MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.UnitAmount.init -> void
+const MasonLab.Subscriptions.Domain.Entities.Payment.MaxReferenceLength = 128 -> int
+const MasonLab.Subscriptions.Domain.Entities.Plan.MaxNameLength = 200 -> int
+const MasonLab.Subscriptions.Domain.Entities.Price.MaxBands = 20 -> int
+const MasonLab.Subscriptions.Domain.Entities.Price.MaxProviderPriceIdLength = 128 -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.ToString() -> string!
+override MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.ToString() -> string!
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.ToString() -> string!
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.ToString() -> string!
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.ToString() -> string!
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.ToString() -> string!
+static MasonLab.Subscriptions.Domain.Entities.Invoice.Issue(string! subscriberId, System.Guid? subscriptionId, string! currency, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine!>! lines, System.DateTime issuedAt, System.DateTime dueAt, System.DateTime periodStart, System.DateTime periodEnd, int moneyBackDays = 0, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
+static MasonLab.Subscriptions.Domain.Entities.Payment.Normalize(string! reference) -> string!
+static MasonLab.Subscriptions.Domain.Entities.Payment.Record(MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, string! provider, string! method, decimal amount, string! reference, System.DateTime receivedAt, decimal withheldAmount = 0, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
+static MasonLab.Subscriptions.Domain.Entities.Price.Create(System.Guid planId, string! currency, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval, decimal amount, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Price!>
+static MasonLab.Subscriptions.Domain.Entities.Price.CreateOneOff(System.Guid planId, string! currency, decimal amount, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Price!>
+static MasonLab.Subscriptions.Domain.Entities.Price.CreatePerUnit(System.Guid planId, string! currency, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval, decimal baseAmount, MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms! terms, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Price!>
+static MasonLab.Subscriptions.Domain.Entities.Price.CreateStep(System.Guid planId, string! currency, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval, decimal amount, long quantity, System.Guid? id = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Price!>
+static MasonLab.Subscriptions.Domain.Entities.Price.MaxPeriodsWithin(int maxMonths, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> int
+static MasonLab.Subscriptions.Domain.Entities.Price.MonthsIn(MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> int
+static MasonLab.Subscriptions.Domain.Entities.Subscription.AccessFor(MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState state) -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Feature(string! key) -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Seats(int seats) -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? left, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? left, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine? left, MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine? left, MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.PriceBand? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceBand? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceBand.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.PriceBand? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceBand? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceQuote? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceQuoteLine? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms? right) -> bool
+static MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms.operator ==(MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms? left, MasonLab.Subscriptions.Domain.ValueObjects.PriceUnitTerms? right) -> bool
