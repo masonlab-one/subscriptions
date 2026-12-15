@@ -1,0 +1,139 @@
+# Polar
+
+_Step 6 of 17 in the [reading order](../README.md#reading-order)._
+
+`MasonLab.Subscriptions.Polar` connects the engine to [Polar](https://polar.sh), a merchant of record: Polar takes the
+payment, handles sales tax and VAT, and reports back by webhook. It implements all four provider roles: checkout, event
+receiver, subscription control (portal and cancellation) and refunds.
+
+## Setup
+
+```csharp
+services.AddOptions<PolarOptions>().BindConfiguration("Polar");
+services.AddPolarPayments();
+services.AddSingleton(sp => new PaymentProviderRegistry(sp.GetServices<IPaymentProvider>()));
+```
+
+```json
+{
+  "Polar": {
+    "Sandbox": true,
+    "AccessToken": "from your secret store",
+    "WebhookSecret": "from your secret store"
+  }
+}
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `AccessToken` | none | Organization access token (`polar_oat_…`). Scopes: checkouts, customers, customer sessions, subscriptions, products, refunds. |
+| `Sandbox` | `false` | Use `sandbox-api.polar.sh` with test cards. |
+| `BaseAddress` | none | Override the API address (a proxy, or a fake server in tests). |
+| `ApiVersion` | `2026-10` | Sent as `Polar-Version`. Move it only after checking Polar's changelog. |
+| `WebhookSecret` | none | The endpoint's signing secret (`whsec_…`). Without it every delivery is refused. |
+| `WebhookSecretCreatedAt` | none | When the secret was created; older secrets are signed with Polar's earlier scheme. |
+| `PreviousWebhookSecret` | none | Still accepted during a rotation, until you clear it. |
+| `WebhookTolerance` | 5 minutes | How old a delivery may be before it is refused as a replay. |
+| `CallTimeout` | 10 seconds | Bound on every API call. |
+| `BusinessCustomers` | `false` | Checkouts ask for a company name and tax id. |
+
+`AddPolarPayments` (in `PolarServiceCollectionExtensions`) registers the provider as `IPaymentProvider` and returns its
+`IHttpClientBuilder`. The provider registers under `PolarOptions.ProviderName`. Use that name (or the provider's `Name`)
+as the key in
+`Price.SetProviderPriceIds` and when you bind subscriptions.
+
+## In Polar's dashboard
+
+1. Create a product per plan and interval. Copy each product's id into the matching price:
+   `price.SetProviderPriceIds(new Dictionary<string, string> { [PolarOptions.ProviderName] = "prod_…" })`.
+2. Check the link with `GetProductAsync("prod_…")`: name, recurring or not, interval, amounts per currency, archived.
+3. Add a webhook endpoint pointing at your app, with at least `subscription.*`, `order.paid`, `refund.created` and
+   `refund.updated`, and put its secret in `WebhookSecret`.
+4. For an intro price, create a Polar discount and link it with `price.SetIntro(..., providerDiscountIds)`.
+
+## How records are matched
+
+Every checkout stamps metadata that Polar copies onto the subscription and its orders:
+
+| Key | Value |
+| --- | --- |
+| `subscriber_id` | your subscriber id |
+| `price_id` | your price id |
+| `subscription_id` | your subscription id (subscription checkouts) |
+| `purchase_id` | your purchase id (one-off checkouts) |
+
+The subscriber id is also the Polar customer's external id, so one subscriber is one Polar customer and every event
+finds its records without a lookup table.
+
+## Events
+
+| Polar event | Maps to |
+| --- | --- |
+| `subscription.*` | `Subscription`, with the subscription's state. Apply the state read back with `GetSubscriptionAsync`. |
+| `order.paid` (subscription) | `OrderPaid`, with the net amount, discount, proration flag and period |
+| `order.paid` (no subscription) | `OneOffOrderPaid`, with your purchase id |
+| `refund.created`, `refund.updated` | `Refund`, or `Dispute` when the refund carries a dispute that was not prevented |
+| anything else | `Ignored` |
+
+Polar statuses map to `ProviderStatus` (`trialing`, `active`, `past_due`, `canceled`, `unpaid`, `paused`); a subscription
+with `ended_at` set, or `incomplete_expired`, is reported as ended.
+
+Webhooks are verified with Standard Webhooks: HMAC-SHA256 over `webhook-id`, `webhook-timestamp` and the body,
+compared in constant time, with the timestamp inside `WebhookTolerance`.
+
+## Portal and cancellation
+
+```csharp
+var control = registry.Resolve<IPaymentSubscriptionControl>(subscription).Value!;
+var portal = await control.GetPortalLinkAsync(new PaymentPortalRequest(subscription.SubscriberId, returnUrl), ct);
+await control.SetCancelAtPeriodEndAsync(subscription.ProviderSubscriptionId!, cancel: true, ct);
+```
+
+The portal is Polar's customer portal for the subscriber (cards, invoices, cancel). Changes made there come back as
+`subscription.updated` events.
+
+## Lower-level helpers
+
+The provider uses these itself; they are public for tests, a custom webhook endpoint or a worker that only maps events.
+
+| Class | What it does |
+| --- | --- |
+| `PolarWebhookVerifier` | `Verify(keys, tolerance, headers, body, now)` checks the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers (Standard Webhooks) against the raw body; `KeyFor(secret, createdAt)` and `KeysForPrevious(secret)` build the keys; `Sign(...)` signs a body for your tests |
+| `PolarEventMapper` | `TypeOf(payload)` reads the event type; `Map(type, payload)` turns it into `PaymentEventFacts`; `RefundStatusOf(status)` maps a refund status |
+| `PolarSubscriptionMapper` | `Map(json)` turns a Polar subscription into `ProviderSubscriptionState`; `StatusOf(status)` maps its status |
+| `PolarProductMapper` | `Map(json)` turns a Polar product into `ProviderProduct` |
+| `PolarMetadata` | The metadata keys a checkout stamps: `subscriber_id`, `price_id`, `subscription_id`, `purchase_id` |
+
+A test that posts a signed delivery to your endpoint:
+
+```csharp
+var key = PolarWebhookVerifier.KeyFor(options.WebhookSecret!, createdAt: null);
+var timestamp = time.GetUtcNow().ToUnixTimeSeconds();
+var signature = Convert.ToBase64String(PolarWebhookVerifier.Sign(key, "msg_1", timestamp, body));
+request.Headers.Add("webhook-id", "msg_1");
+request.Headers.Add("webhook-timestamp", timestamp.ToString(CultureInfo.InvariantCulture));
+request.Headers.Add("webhook-signature", "v1," + signature);
+```
+
+## Errors and retries
+
+Every call returns a result, never throws for Polar's answers:
+
+| Code | Meaning |
+| --- | --- |
+| `ProviderUnavailable` | Polar was down, throttled or timed out. Try again later. |
+| `ProviderSetup` | The token is missing, wrong or lacks a scope. Tell an operator. |
+| `Conflict` | Polar refused the request; `FieldErrors` names the fields. |
+| `NotFound` | The product, subscription or order does not exist. |
+
+POSTs (checkouts, customer sessions, refunds) are never retried, because Polar has no idempotency key and a retried
+refund could pay twice. `AddPolarPayments` returns the `IHttpClientBuilder`; if you add a resilience handler, retry GET
+only.
+
+---
+
+<!-- nav -->
+
+- Previous: [Base entity types](shared-kernel.md)
+- [Documentation home](../README.md)
+- Next: [Plans and prices](plans-and-prices.md)
