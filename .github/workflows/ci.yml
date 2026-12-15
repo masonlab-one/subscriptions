@@ -58,6 +58,10 @@ jobs:
       SUBSCRIPTIONS_TEST_ORACLE: User Id=subs;Password=subsTest1;Data Source=localhost:1521/FREEPDB1
     steps:
       - uses: actions/checkout@v7
+      - name: Package links point at the docs site
+        run: |
+          grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/subscriptions/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/subscriptions/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/subscriptions/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/subscriptions/"; exit 1; }
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
