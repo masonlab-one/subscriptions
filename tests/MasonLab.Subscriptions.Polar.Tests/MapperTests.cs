@@ -23,7 +23,8 @@ public sealed class MapperTests
           "created_at": "2027-01-01T00:00:03Z",
           "customer": { "external_id": "acct-42" },
           "subscription": { "current_period_start": "2027-01-01T00:00:00Z", "current_period_end": "2027-02-01T00:00:00Z" },
-          "items": [ { "proration": false } ]
+          "items": [ { "proration": false } ],
+          "metadata": { "subscription_id": "6f1d2c3b-0000-7000-8000-000000000001" }
         }
         """;
 
@@ -37,6 +38,7 @@ public sealed class MapperTests
         facts.SubscriberId.Should().Be(Polar.SubscriberId);
         facts.Subscription!.Status.Should().Be(ProviderStatus.Active);
         facts.Subscription.PriceId.Should().Be(Polar.PriceId);
+        facts.Subscription.LocalSubscriptionId.Should().Be(Polar.SubscriptionId);
     }
 
     [Fact]
@@ -51,7 +53,7 @@ public sealed class MapperTests
             new DateTime(2027, 1, 1, 0, 0, 3, DateTimeKind.Utc),
             new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc),
             new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc))
-        { DiscountAmountMinor = 500, IsProrated = false });
+        { DiscountAmountMinor = 500, IsProrated = false, LocalSubscriptionId = new Guid("6f1d2c3b-0000-7000-8000-000000000001") });
     }
 
     [Theory]

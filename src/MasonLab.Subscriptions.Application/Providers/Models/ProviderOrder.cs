@@ -28,4 +28,7 @@ public sealed record ProviderOrder(
 
     /// <summary>The order bills a mid-period change at the provider, so it charges part of a period.</summary>
     public bool IsProrated { get; init; }
+
+    /// <summary>Your subscription's id, when the checkout stamped it and the provider reports it back.</summary>
+    public Guid? LocalSubscriptionId { get; init; }
 }

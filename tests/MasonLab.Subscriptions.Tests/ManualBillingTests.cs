@@ -50,6 +50,30 @@ public sealed class ManualBillingTests
     }
 
     [Fact]
+    public void A_zero_total_invoice_is_settled_without_a_payment()
+    {
+        var invoice = ManualBilling.InvoiceFirstPeriod(_subscription, _plan, _price, Jan31, 7, creditBalance: 2_500m).Value!;
+        invoice.Total.Should().Be(0m);
+        ManualBilling.RecordPayment(_subscription, invoice, 0m, "credit", "c-1", Jan31).IsSuccess.Should().BeFalse();
+
+        ManualBilling.SettleZeroTotal(_subscription, invoice, Jan31).Should().BeNull();
+
+        invoice.Status.Should().Be(InvoiceStatus.Paid);
+        _subscription.State.Should().Be(SubscriptionState.Active);
+        ManualBilling.SettleZeroTotal(_subscription, invoice, Jan31)!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+    }
+
+    [Fact]
+    public void Settling_without_a_payment_is_refused_for_an_invoice_that_costs_something()
+    {
+        var invoice = ManualBilling.InvoiceFirstPeriod(_subscription, _plan, _price, Jan31, 7).Value!;
+
+        ManualBilling.SettleZeroTotal(_subscription, invoice, Jan31)!.Code.Should().Be(SubscriptionErrorCodes.Validation);
+        invoice.Status.Should().Be(InvoiceStatus.Open);
+        _subscription.State.Should().Be(SubscriptionState.Incomplete);
+    }
+
+    [Fact]
     public void A_partial_payment_or_a_paid_invoice_is_refused_and_changes_nothing()
     {
         var invoice = ManualBilling.InvoiceFirstPeriod(_subscription, _plan, _price, Jan31, 7).Value!;

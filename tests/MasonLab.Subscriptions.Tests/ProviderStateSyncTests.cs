@@ -61,6 +61,19 @@ public sealed class ProviderStateSyncTests
     }
 
     [Fact]
+    public void A_cancelling_subscription_ended_by_the_provider_locks_without_grace()
+    {
+        var subscription = Active();
+        subscription.Cancel(Start.AddDays(3)).Should().BeNull();
+
+        ProviderStateSync.Apply(subscription, _plan, Report(ProviderStatus.Canceled) with { Ended = true }, ProviderSyncMode.Event, false, false, End)
+            .Value.Should().Be(ProviderSyncOutcome.Changed);
+
+        subscription.State.Should().Be(SubscriptionState.Locked);
+        subscription.GraceEndsAt.Should().BeNull();
+    }
+
+    [Fact]
     public void Cancellation_at_the_provider_is_followed_and_withdrawn()
     {
         var subscription = Active();

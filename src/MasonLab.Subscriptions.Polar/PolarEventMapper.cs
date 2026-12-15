@@ -121,6 +121,7 @@ public static class PolarEventMapper
         {
             DiscountAmountMinor = Number(data, "discount_amount") ?? 0,
             IsProrated = IsProration(data),
+            LocalSubscriptionId = Id(Metadata(data, PolarMetadata.SubscriptionId)),
         };
         return Result.Success(new PaymentEventFacts(PaymentEventKind.OrderPaid, subscriptionId, order.SubscriberId) { Order = order });
     }

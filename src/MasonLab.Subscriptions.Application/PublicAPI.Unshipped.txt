@@ -223,6 +223,8 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.DiscountAmount
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder? other) -> bool
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.IsProrated.get -> bool
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.IsProrated.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.LocalSubscriptionId.get -> System.Guid?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.LocalSubscriptionId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.NetAmountMinor.get -> long
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.NetAmountMinor.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.OrderId.get -> string!
@@ -319,6 +321,8 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.De
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Ended.get -> bool
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Ended.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.LocalSubscriptionId.get -> System.Guid?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.LocalSubscriptionId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ModifiedAt.get -> System.DateTime
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ModifiedAt.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PeriodEnd.get -> System.DateTime
@@ -432,6 +436,7 @@ static MasonLab.Subscriptions.Application.Invoices.Services.InvoiceNumber.IsVali
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.InvoiceFirstPeriod(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, System.DateTime issuedAt, int dueDays, decimal creditBalance = 0) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.RecordPayment(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, decimal amount, string! method, string! reference, System.DateTime receivedAt) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.Renew(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, System.DateTime issuedAt, int dueDays, decimal creditBalance = 0) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.SettleZeroTotal(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, System.DateTime settledAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Lifecycle.Services.BillingCycle.NextPeriodEnd(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> System.DateTime
 static MasonLab.Subscriptions.Application.Lifecycle.Services.BillingCycle.PromptFor(MasonLab.Subscriptions.SharedKernel.Enums.AccessState accessState, MasonLab.Subscriptions.SharedKernel.Enums.BillingMode billingMode) -> MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt
 static MasonLab.Subscriptions.Application.Lifecycle.Services.BillingCycle.RenewalBasis(MasonLab.Subscriptions.Domain.Entities.Price? scheduled, MasonLab.Subscriptions.Domain.Entities.Price? current) -> MasonLab.Subscriptions.Domain.Entities.Price?
