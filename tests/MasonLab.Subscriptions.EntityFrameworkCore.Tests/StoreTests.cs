@@ -1,0 +1,221 @@
+using AwesomeAssertions;
+using MasonLab.Subscriptions.Application.Invoices.Services;
+using MasonLab.Subscriptions.Application.Lifecycle.Services;
+using MasonLab.Subscriptions.Application.Providers.Models;
+using MasonLab.Subscriptions.Domain.Entities;
+using MasonLab.Subscriptions.Domain.ValueObjects;
+using MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities;
+using MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions;
+using MasonLab.Subscriptions.SharedKernel.Constants;
+using MasonLab.Subscriptions.SharedKernel.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace MasonLab.Subscriptions.EntityFrameworkCore.Tests;
+
+public sealed class SqliteStoreTests() : StoreTests(new SqliteDatabase());
+
+public sealed class PostgresStoreTests() : StoreTests(new PostgresDatabase());
+
+public sealed class SqlServerStoreTests() : StoreTests(new SqlServerDatabase());
+
+#if MYSQL
+public sealed class MySqlStoreTests() : StoreTests(new MySqlDatabase());
+#endif
+
+#if ORACLE
+public sealed class OracleStoreTests() : StoreTests(new OracleDatabase());
+#endif
+
+/// <summary>The mapping round-trips every type, and the concurrency, claim and inbox calls hold under contention.</summary>
+public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
+{
+    private static readonly DateTime Jan31 = new(2027, 1, 31, 9, 0, 0, DateTimeKind.Utc);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public ValueTask DisposeAsync()
+    {
+        GC.SuppressFinalize(this);
+        return database.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Every_type_round_trips_with_its_private_state()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var plan = new Plan("Pro") { TrialDays = 14, GraceDays = 7, MoneyBackDays = 30 };
+        var price = Price.CreatePerUnit(
+            plan.Id, "USD", BillingInterval.Monthly, 10m,
+            new PriceUnitTerms(null, 5, 1, 100, PriceBandMode.Graduated, [new PriceBand(6, 8m), new PriceBand(11, 6m)])).Value!;
+        price.SetIntro(5m, 3, maxMonths: 12).Should().BeNull();
+        price.SetProviderPriceIds(new Dictionary<string, string> { ["Polar"] = "prod_123" }).Should().BeNull();
+        var subscription = new Subscription("org-42", plan.Id, price.Id, PaymentProviders.Manual);
+        subscription.ChangeQuantity(12).Should().BeNull();
+        subscription.GrantIntro(price).Should().BeNull();
+        var invoice = ManualBilling.InvoiceFirstPeriod(subscription, plan, price, Jan31, 7).Value!;
+        invoice.AssignNumber(InvoiceNumber.Format("INV-", 1)).Should().BeNull();
+        var payment = ManualBilling.RecordPayment(subscription, invoice, invoice.Total, "bank transfer", "IBFT-1", Jan31.AddDays(1)).Value!;
+
+        await using (var context = database.CreateDbContext())
+        {
+            context.AddRange(plan, price, subscription, invoice, payment);
+            context.Add(PlanGrant.For(plan.Id, EntitlementGrant.Seats(5)));
+            await context.SaveChangesAsync(Ct);
+        }
+
+        await using (var context = database.CreateDbContext())
+        {
+            var storedPlan = await context.Set<Plan>().SingleAsync(Ct);
+            storedPlan.Id.Should().Be(plan.Id);
+            storedPlan.CreatedBy.Should().Be(AuditInterceptor.Actor);
+            storedPlan.CreatedAt.Should().BeAfter(DateTime.UnixEpoch);
+            var storedPrice = await context.Set<Price>().SingleAsync(Ct);
+            storedPrice.Bands.Should().Equal(price.Bands);
+            storedPrice.ProviderPriceIds.Should().ContainKey("Polar").WhoseValue.Should().Be("prod_123");
+            storedPrice.IntroAmount.Should().Be(5m);
+            storedPrice.Quote(12).Amount.Should().Be(price.Quote(12).Amount);
+
+            var stored = await context.Set<Subscription>().SingleAsync(Ct);
+            stored.State.Should().Be(SubscriptionState.Active);
+            stored.SubscriberId.Should().Be("org-42");
+            stored.PlansHeld.Should().Equal(plan.Id);
+            stored.Quantity.Should().Be(12);
+            stored.IntroPeriodsUsed.Should().Be(1);
+            stored.PeriodEnd.Should().Be(subscription.PeriodEnd);
+            stored.BillingAnchor.Should().Be(subscription.BillingAnchor);
+
+            var storedInvoice = await context.Set<Invoice>().SingleAsync(Ct);
+            storedInvoice.Number.Should().Be("INV-000001");
+            storedInvoice.Status.Should().Be(InvoiceStatus.Paid);
+            storedInvoice.Lines.Should().BeEquivalentTo(invoice.Lines);
+            (await context.Set<Payment>().SingleAsync(Ct)).NormalizedReference.Should().Be("IBFT-1");
+            (await context.Set<Plan>().SingleAsync(Ct)).MoneyBackDays.Should().Be(30);
+            (await context.Set<PlanGrant>().SingleAsync(Ct)).ToGrant().Should().Be(EntitlementGrant.Seats(5));
+        }
+    }
+
+    [Fact]
+    public async Task Two_writers_of_one_subscription_cannot_both_save()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var (_, _, subscription) = await SeedAsync();
+
+        await using var first = database.CreateDbContext();
+        await using var second = database.CreateDbContext();
+        var mine = await first.Set<Subscription>().SingleAsync(s => s.Id == subscription.Id, Ct);
+        var theirs = await second.Set<Subscription>().SingleAsync(s => s.Id == subscription.Id, Ct);
+
+        mine.Activate(Jan31, Jan31.AddMonths(1)).Should().BeNull();
+        await first.SaveChangesAsync(Ct);
+        theirs.StartTrial(Jan31, Jan31.AddDays(14)).Should().BeNull();
+
+        await FluentActions.Awaiting(() => second.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateConcurrencyException>();
+    }
+
+    [Fact]
+    public async Task Sweep_workers_never_claim_the_same_subscription_and_a_lapsed_claim_frees_it()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var (plan, price, _) = await SeedAsync(dueAt: Jan31);
+        await using (var context = database.CreateDbContext())
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var due = new Subscription($"org-{i}", plan.Id, price.Id);
+                due.ScheduleReview(Jan31.AddMinutes(i));
+                context.Add(due);
+            }
+
+            var later = new Subscription("org-later", plan.Id, price.Id);
+            later.ScheduleReview(Jan31.AddDays(1));
+            context.Add(later);
+            await context.SaveChangesAsync(Ct);
+        }
+
+        var now = Jan31.AddHours(1);
+        await using var workerA = database.CreateDbContext();
+        await using var workerB = database.CreateDbContext();
+
+        var a = await workerA.ClaimDueAsync(now, TimeSpan.FromMinutes(5), 2, Ct);
+        var b = await workerB.ClaimDueAsync(now, TimeSpan.FromMinutes(5), 10, Ct);
+
+        a.Should().HaveCount(2);
+        b.Should().HaveCount(2);
+        a.Select(s => s.Id).Should().NotIntersectWith(b.Select(s => s.Id));
+        (await workerB.ClaimDueAsync(now, TimeSpan.FromMinutes(5), 10, Ct)).Should().BeEmpty();
+
+        // A worker finishes one: it sets the next review and releases the claim in the same save.
+        var done = a[0];
+        done.ScheduleReview(now.AddDays(30));
+        workerA.ReleaseClaim(done);
+        await workerA.SaveChangesAsync(Ct);
+
+        await using var workerC = database.CreateDbContext();
+        (await workerC.ClaimDueAsync(now.AddMinutes(10), TimeSpan.FromMinutes(5), 10, Ct))
+            .Should().HaveCount(3, "the lapsed claims free the other three; the finished one is not due");
+    }
+
+    [Fact]
+    public async Task A_redelivered_webhook_is_recognised()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var envelope = new PaymentWebhookEnvelope("evt_1", "subscription.updated", """{"id":"sub_1"}""");
+
+        var stored = await database.ReceiveAsync("Polar", envelope, Jan31, Ct);
+        stored.Should().NotBeNull();
+        stored!.ToEnvelope().Should().Be(envelope);
+
+        (await database.ReceiveAsync("Polar", envelope, Jan31, Ct)).Should().BeNull();
+        (await database.ReceiveAsync("Manual", envelope, Jan31, Ct)).Should().NotBeNull("event ids are unique per provider");
+    }
+
+    [Fact]
+    public async Task A_provider_subscription_binds_one_subscription_and_unbound_ones_never_clash()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var (plan, price, _) = await SeedAsync();
+        await using var context = database.CreateDbContext();
+        var first = new Subscription("org-1", plan.Id, price.Id);
+        var second = new Subscription("org-2", plan.Id, price.Id);
+        context.AddRange(first, second, new Subscription("org-3", plan.Id, price.Id));
+        first.BindProvider("polar", "cus_1", "sub_1").Should().BeNull();
+        second.BindProvider("polar", "cus_2", "sub_2").Should().BeNull();
+        await context.SaveChangesAsync(Ct);
+
+        var clash = new Subscription("org-4", plan.Id, price.Id);
+        clash.BindProvider("polar", "cus_4", "sub_1").Should().BeNull();
+        context.Add(clash);
+
+        await FluentActions.Awaiting(() => context.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateException>();
+    }
+
+    [Fact]
+    public async Task One_receipt_is_recorded_once_however_it_was_typed()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var (plan, price, subscription) = await SeedAsync();
+        var invoice = Invoice.Issue("org-42", subscription.Id, "USD", [new InvoiceLine(InvoiceLineKind.Charge, "Pro", 1, 9m, 9m)], Jan31, Jan31, Jan31, Jan31.AddMonths(1)).Value!;
+        await using var context = database.CreateDbContext();
+        context.Add(invoice);
+        context.Add(Payment.Record(invoice, "Manual", "cash", 9m, "rcpt-7", Jan31).Value!);
+        await context.SaveChangesAsync(Ct);
+
+        context.Add(Payment.Record(invoice, "Manual", "cash", 9m, " RCPT-7 ", Jan31).Value!);
+
+        await FluentActions.Awaiting(() => context.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateException>();
+        plan.Should().NotBeNull();
+        price.Should().NotBeNull();
+    }
+
+    private async Task<(Plan Plan, Price Price, Subscription Subscription)> SeedAsync(DateTime? dueAt = null)
+    {
+        var plan = new Plan("Pro");
+        var price = Price.Create(plan.Id, "USD", BillingInterval.Monthly, 9m).Value!;
+        var subscription = new Subscription("org-42", plan.Id, price.Id);
+        subscription.ScheduleReview(dueAt ?? SubscriptionSchedule.Never);
+        await using var context = database.CreateDbContext();
+        context.AddRange(plan, price, subscription);
+        await context.SaveChangesAsync(Ct);
+        return (plan, price, subscription);
+    }
+}

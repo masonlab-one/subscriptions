@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MasonLab.Subscriptions/MasonLab.Subscriptions.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.EntityFrameworkCore/MasonLab.Subscriptions.EntityFrameworkCore.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Polar/MasonLab.Subscriptions.Polar.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MasonLab.Subscriptions.Tests/MasonLab.Subscriptions.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.EntityFrameworkCore.Tests/MasonLab.Subscriptions.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.Polar.Tests/MasonLab.Subscriptions.Polar.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.Architecture.Tests/MasonLab.Subscriptions.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Subscriptions.EntityFrameworkCore</PackageId>
+    <Description>EF Core storage for MasonLab.Subscriptions: one call maps plans, prices, subscriptions, invoices, payments, entitlement grants and a webhook inbox onto your own DbContext, with optimistic concurrency and background-sweep claims, and no hand-written SQL. Tested on PostgreSQL, SQL Server, MySQL, Oracle and SQLite.</Description>
+    <PackageTags>subscriptions;billing;saas;efcore;entity-framework-core;postgresql;sqlserver;mysql;oracle;sqlite</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package dependency; the layers it ships are referenced directly for compiling. -->
+    <ProjectReference Include="../MasonLab.Subscriptions/MasonLab.Subscriptions.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Subscriptions.EntityFrameworkCore.Tests" />
+  </ItemGroup>
+</Project>

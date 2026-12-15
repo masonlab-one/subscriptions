@@ -1,0 +1,11 @@
+MasonLab.Subscriptions.Infrastructure.Payments.Manual.ManualPaymentProvider
+MasonLab.Subscriptions.Infrastructure.Payments.Manual.ManualPaymentProvider.ManualPaymentProvider() -> void
+MasonLab.Subscriptions.Infrastructure.Payments.Manual.ManualPaymentProvider.Name.get -> string!
+MasonLab.Subscriptions.Infrastructure.Payments.Manual.ManualPaymentProvider.RefundAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!>>!
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.Names.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.PaymentProviderRegistry(System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Application.Interfaces.IPaymentProvider!>! providers) -> void
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.Resolve<TRole>(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription) -> MasonLab.Subscriptions.SharedKernel.Results.Result<TRole!>
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.Resolve<TRole>(string! name) -> MasonLab.Subscriptions.SharedKernel.Results.Result<TRole!>
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.ResolveCheckout(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Interfaces.IPaymentCheckout!>
+MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry.TryResolve<TRole>(string! name) -> TRole?

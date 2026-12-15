@@ -1,0 +1,169 @@
+MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits
+MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders
+MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+MasonLab.Subscriptions.SharedKernel.Enums.AccessState.Full = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+MasonLab.Subscriptions.SharedKernel.Enums.AccessState.Grace = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+MasonLab.Subscriptions.SharedKernel.Enums.AccessState.Locked = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval
+MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval.Monthly = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval
+MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval.Yearly = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval
+MasonLab.Subscriptions.SharedKernel.Enums.BillingMode
+MasonLab.Subscriptions.SharedKernel.Enums.BillingMode.Contract = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingMode
+MasonLab.Subscriptions.SharedKernel.Enums.BillingMode.Subscription = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingMode
+MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt
+MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt.ContactOperator = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt
+MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt.None = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt
+MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt.Payment = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.BillingPrompt
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.MissingFeature = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.NoLongerNeeded = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.Other = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.SwitchedProduct = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.TemporaryPause = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason.TooExpensive = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.CancellationReason
+MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome.Lost = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome.Open = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome.Won = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.DisputeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind.Feature = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind.Seats = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.EntitlementKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.AccountCredit = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.AddOn = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.Charge = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.Overage = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.UnusedTimeCredit = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus.Open = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus.Paid = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus.Void = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus
+MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.LockReason.CanceledAtPeriodEnd = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.LockReason.ContractTermEnded = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.LockReason.GraceEnded = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Dispute = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Ignored = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.OneOffOrderPaid = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.OrderPaid = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Refund = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Subscription = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus.Disputed = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus.Received = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep.None = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep.Recover = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep.Renew = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep.Start = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeDirection
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeDirection.Downgrade = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeDirection
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeDirection.Upgrade = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeDirection
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Applied = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.AwaitingPayment = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Cleared = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Scheduled = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
+MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode.Graduated = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
+MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode.WholeQuantity = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
+MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.Flat = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.OneOff = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.PerUnit = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.VolumeStep = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Active = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Canceled = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Incomplete = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.PastDue = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Paused = 6 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Trialing = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Unpaid = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode.Event = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode.Reconciliation = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome.Changed = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome.Drift = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome.Unchanged = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Canceled = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Failed = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Pending = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Succeeded = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.ContractTermEnd = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.GraceEnd = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.GraceEnding = 7 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.Overdue = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.PeriodEndCancel = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.Renewal = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.RenewalUpcoming = 8 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.TrialEnd = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.TrialEnding = 6 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.Active = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.Grace = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.Incomplete = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.Locked = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.PastDue = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState.Trialing = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
+MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Normal = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
+MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Reached = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
+MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Warning = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
+MasonLab.Subscriptions.SharedKernel.Results.Result
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Equals(MasonLab.Subscriptions.SharedKernel.Results.Result<T> other) -> bool
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Error.get -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>.IsSuccess.get -> bool
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Result() -> void
+MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Value.get -> T?
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.<Clone>$() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Code.get -> string!
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Code.init -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Deconstruct(out string! Code, out string! Message, out System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>? FieldErrors) -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Equals(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? other) -> bool
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.FieldErrors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>?
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.FieldErrors.init -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Message.get -> string!
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Message.init -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.SubscriptionError(string! Code, string! Message, System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>? FieldErrors = null) -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes
+const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Manual = "Manual" -> string!
+const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.MaxNameLength = 64 -> int
+const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Polar = "Polar" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Conflict = "Conflict" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.NotFound = "NotFound" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.ProviderSetup = "ProviderSetup" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.ProviderUnavailable = "ProviderUnavailable" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Unauthorized = "Unauthorized" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Validation = "Validation" -> string!
+override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.GetHashCode() -> int
+override MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.GetHashCode() -> int
+override MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.ToString() -> string!
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.Format(decimal amount, string! currency, System.IFormatProvider? culture = null) -> string!
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.FormatInvariant(decimal amount, string! currency) -> string!
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.FromMinor(long minor, string! currency) -> decimal
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.Of(string! currency) -> int
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.Round(decimal amount, string! currency) -> decimal
+static MasonLab.Subscriptions.SharedKernel.Constants.CurrencyMinorUnits.ToMinor(decimal amount, string! currency) -> long
+static MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.IsValidName(string? name) -> bool
+static MasonLab.Subscriptions.SharedKernel.Results.Result.Failure<T>(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError! error) -> MasonLab.Subscriptions.SharedKernel.Results.Result<T>
+static MasonLab.Subscriptions.SharedKernel.Results.Result.Success<T>(T value) -> MasonLab.Subscriptions.SharedKernel.Results.Result<T>
+static MasonLab.Subscriptions.SharedKernel.Results.Result<T>.operator !=(MasonLab.Subscriptions.SharedKernel.Results.Result<T> left, MasonLab.Subscriptions.SharedKernel.Results.Result<T> right) -> bool
+static MasonLab.Subscriptions.SharedKernel.Results.Result<T>.operator ==(MasonLab.Subscriptions.SharedKernel.Results.Result<T> left, MasonLab.Subscriptions.SharedKernel.Results.Result<T> right) -> bool
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Conflict(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.NotFound(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.ProviderSetup(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.ProviderUnavailable(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Unauthorized(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Validation(string! message, string? field = null) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.operator !=(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? left, MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? right) -> bool
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.operator ==(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? left, MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? right) -> bool
+~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Equals(object obj) -> bool
+~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.ToString() -> string

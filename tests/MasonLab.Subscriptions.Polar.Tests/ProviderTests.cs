@@ -1,0 +1,295 @@
+using System.Net;
+using AwesomeAssertions;
+using MasonLab.Subscriptions.Application.Interfaces;
+using MasonLab.Subscriptions.Application.Providers.Models;
+using MasonLab.Subscriptions.Infrastructure.Payments;
+using MasonLab.Subscriptions.SharedKernel.Enums;
+using MasonLab.Subscriptions.SharedKernel.Results;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace MasonLab.Subscriptions.Polar.Tests;
+
+public sealed class ProviderTests
+{
+    private static readonly CancellationToken Ct = TestContext.Current.CancellationToken;
+
+    private static PaymentCheckoutRequest Checkout() => new(
+        Polar.SubscriberId, Polar.SubscriptionId, Polar.PriceId, "prod_1", "USD", "Acme Ltd", "billing@example.com", new Uri("https://app.example.com/billing"))
+    {
+        ProviderDiscountId = "disc_1",
+    };
+
+    [Fact]
+    public async Task A_checkout_refreshes_the_customer_then_opens_a_stamped_checkout()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK).Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/abc" }""");
+
+        var result = await Polar.Provider(fake).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.Value!.Url.Should().Be(new Uri("https://polar.test/checkout/abc"));
+        result.Value.SettledByHand.Should().BeFalse();
+        fake.Requests.Should().HaveCount(2);
+
+        var customer = fake.Requests[0];
+        customer.Method.Should().Be(HttpMethod.Patch);
+        customer.Uri.Should().Be(new Uri("https://polar.test/v1/customers/external/acct-42"));
+        customer.Authorization.Should().Be("Bearer polar_oat_test");
+        customer.Version.Should().Be(PolarOptions.DefaultApiVersion);
+
+        var checkout = fake.Requests[1];
+        checkout.Method.Should().Be(HttpMethod.Post);
+        checkout.Uri.AbsolutePath.Should().Be("/v1/checkouts/");
+        var body = checkout.Json;
+        body.GetProperty("products")[0].GetString().Should().Be("prod_1");
+        body.GetProperty("currency").GetString().Should().Be("usd");
+        body.GetProperty("external_customer_id").GetString().Should().Be(Polar.SubscriberId);
+        body.GetProperty("customer_email").GetString().Should().Be("billing@example.com");
+        body.GetProperty("discount_id").GetString().Should().Be("disc_1");
+        body.GetProperty("allow_trial").GetBoolean().Should().BeFalse();
+        body.GetProperty("allow_discount_codes").GetBoolean().Should().BeFalse();
+        body.GetProperty("is_business_customer").GetBoolean().Should().BeFalse();
+        body.GetProperty("metadata").GetProperty("subscriber_id").GetString().Should().Be(Polar.SubscriberId);
+        body.GetProperty("metadata").GetProperty("price_id").GetString().Should().Be(Polar.PriceId.ToString());
+        body.GetProperty("metadata").GetProperty("subscription_id").GetString().Should().Be(Polar.SubscriptionId.ToString());
+        body.GetProperty("customer_metadata").GetProperty("subscriber_id").GetString().Should().Be(Polar.SubscriberId);
+    }
+
+    [Fact]
+    public async Task A_new_subscriber_has_no_customer_yet_and_still_checks_out()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.NotFound).Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/new" }""");
+
+        (await Polar.Provider(fake).CreateCheckoutAsync(Checkout(), Ct)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_one_off_checkout_stamps_its_purchase()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK).Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/once" }""");
+        var request = new OneOffCheckoutRequest(Polar.SubscriberId, Polar.PurchaseId, Polar.PriceId, "prod_2", "EUR", "Acme Ltd", null, new Uri("https://app.example.com/"));
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.BusinessCustomers = true)).CreateOneOffCheckoutAsync(request, Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        var body = fake.Requests[1].Json;
+        body.GetProperty("metadata").GetProperty("purchase_id").GetString().Should().Be(Polar.PurchaseId.ToString());
+        body.GetProperty("is_business_customer").GetBoolean().Should().BeTrue();
+        body.TryGetProperty("customer_email", out _).Should().BeFalse();
+        body.TryGetProperty("discount_id", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_refused_checkout_names_the_refused_fields_and_never_a_secret()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK).Answer(HttpStatusCode.UnprocessableEntity, """
+            { "detail": [
+                { "loc": ["body", "customer_email"], "msg": "value is not a valid email address", "type": "value_error" },
+                { "loc": ["body", "customer_email"], "msg": "value is not a valid email address", "type": "value_error" },
+                { "loc": ["body"], "msg": "token polar_oat_abcdef123 is wrong", "type": "x" } ] }
+            """);
+
+        var error = (await Polar.Provider(fake).CreateCheckoutAsync(Checkout(), Ct)).Error!;
+
+        error.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        error.FieldErrors!["customer_email"].Should().Equal("value is not a valid email address");
+        error.Message.Should().NotContain("polar_oat_abcdef123").And.Contain("<redacted>");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, SubscriptionErrorCodes.ProviderSetup)]
+    [InlineData(HttpStatusCode.Forbidden, SubscriptionErrorCodes.ProviderSetup)]
+    [InlineData(HttpStatusCode.NotFound, SubscriptionErrorCodes.NotFound)]
+    [InlineData(HttpStatusCode.TooManyRequests, SubscriptionErrorCodes.ProviderUnavailable)]
+    [InlineData(HttpStatusCode.InternalServerError, SubscriptionErrorCodes.ProviderUnavailable)]
+    [InlineData(HttpStatusCode.BadGateway, SubscriptionErrorCodes.ProviderUnavailable)]
+    [InlineData(HttpStatusCode.BadRequest, SubscriptionErrorCodes.Validation)]
+    public async Task Answers_map_to_errors_the_caller_can_act_on(HttpStatusCode status, string code)
+    {
+        var fake = new FakePolar().Answer(status);
+
+        (await Polar.Provider(fake).GetSubscriptionAsync("sub_1", Ct)).Error!.Code.Should().Be(code);
+    }
+
+    [Fact]
+    public async Task An_unreachable_Polar_is_unavailable_not_an_exception()
+    {
+        var fake = new FakePolar().Throw(new HttpRequestException("connection refused"));
+
+        (await Polar.Provider(fake).GetSubscriptionAsync("sub_1", Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderUnavailable);
+    }
+
+    [Fact]
+    public async Task A_slow_Polar_is_cut_off_at_the_call_timeout()
+    {
+        var provider = new PolarPaymentProvider(
+            new HttpClient(new SlowHandler()),
+            new StaticOptions(Polar.Options(o => o.CallTimeout = TimeSpan.FromMilliseconds(50))),
+            new FixedClock(Polar.Now),
+            NullLogger<PolarPaymentProvider>.Instance);
+
+        (await provider.GetSubscriptionAsync("sub_1", Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderUnavailable);
+    }
+
+    [Fact]
+    public async Task The_callers_own_cancellation_is_not_swallowed()
+    {
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+        var provider = new PolarPaymentProvider(new HttpClient(new SlowHandler()), new StaticOptions(Polar.Options()), new FixedClock(Polar.Now), NullLogger<PolarPaymentProvider>.Instance);
+
+        var call = () => provider.GetSubscriptionAsync("sub_1", cancelled.Token);
+
+        await call.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task Without_a_token_nothing_is_sent()
+    {
+        var fake = new FakePolar();
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.AccessToken = " ")).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderSetup);
+        fake.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_subscription_is_read_back_by_id()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK, Polar.SubscriptionJson("past_due"));
+
+        var state = (await Polar.Provider(fake).GetSubscriptionAsync("sub/1", Ct)).Value!;
+
+        state.Status.Should().Be(ProviderStatus.PastDue);
+        state.SubscriberId.Should().Be(Polar.SubscriberId);
+        fake.Requests[0].Uri.AbsoluteUri.Should().Be("https://polar.test/v1/subscriptions/sub%2F1");
+    }
+
+    [Fact]
+    public async Task An_unreadable_success_body_is_unavailable()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK, "<html>maintenance</html>");
+
+        (await Polar.Provider(fake).GetSubscriptionAsync("sub_1", Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderUnavailable);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cancel_at_period_end_is_set_and_cleared(bool cancel)
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK, Polar.SubscriptionJson(cancelAtPeriodEnd: cancel));
+
+        (await Polar.Provider(fake).SetCancelAtPeriodEndAsync("sub_1", cancel, Ct)).Should().BeNull();
+        fake.Requests[0].Method.Should().Be(HttpMethod.Patch);
+        fake.Requests[0].Json.GetProperty("cancel_at_period_end").GetBoolean().Should().Be(cancel);
+    }
+
+    [Fact]
+    public async Task The_portal_link_opens_a_customer_session()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.Created, """{ "customer_portal_url": "https://polar.test/portal/xyz" }""");
+
+        var link = await Polar.Provider(fake).GetPortalLinkAsync(new PaymentPortalRequest(Polar.SubscriberId, new Uri("https://app.example.com/")), Ct);
+
+        link.Value.Should().Be(new Uri("https://polar.test/portal/xyz"));
+        fake.Requests[0].Json.GetProperty("external_customer_id").GetString().Should().Be(Polar.SubscriberId);
+    }
+
+    [Theory]
+    [InlineData("12.34", "USD", 1234)]
+    [InlineData("1500", "JPY", 1500)]
+    [InlineData("1.005", "KWD", 1005)]
+    public async Task A_refund_is_sent_in_minor_units(string amount, string currency, long minor)
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.Created, """{ "id": "re_1", "status": "pending" }""");
+        var request = new ProviderRefundRequest("ord_1", decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture), currency, "Goodwill");
+
+        var refund = (await Polar.Provider(fake).RefundAsync(request, Ct)).Value!;
+
+        refund.Should().Be(new ProviderRefund("re_1", RefundStatus.Pending));
+        var body = fake.Requests[0].Json;
+        body.GetProperty("amount").GetInt64().Should().Be(minor);
+        body.GetProperty("order_id").GetString().Should().Be("ord_1");
+        body.GetProperty("comment").GetString().Should().Be("Goodwill");
+    }
+
+    [Fact]
+    public async Task A_refund_of_a_fully_refunded_order_is_a_conflict()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.Forbidden);
+
+        (await Polar.Provider(fake).RefundAsync(new ProviderRefundRequest("ord_1", 5m, "USD", "x"), Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+    }
+
+    [Fact]
+    public async Task A_non_positive_refund_is_refused_before_any_call()
+    {
+        var fake = new FakePolar();
+
+        (await Polar.Provider(fake).RefundAsync(new ProviderRefundRequest("ord_1", 0m, "USD", "x"), Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.Validation);
+        fake.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_product_read_without_the_scope_says_which_scope()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.Forbidden);
+
+        var error = (await Polar.Provider(fake).GetProductAsync("prod_1", Ct)).Error!;
+
+        error.Code.Should().Be(SubscriptionErrorCodes.ProviderSetup);
+        error.Message.Should().Contain("products:read");
+    }
+
+    [Fact]
+    public async Task A_deprecation_notice_does_not_fail_the_call()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK, """{ "id": "prod_1", "is_recurring": false }""", ("Deprecation", "true"), ("Sunset", "Wed, 01 Sep 2027 00:00:00 GMT"));
+
+        (await Polar.Provider(fake).GetProductAsync("prod_1", Ct)).Value!.Cycle.Should().Be("one-time");
+    }
+
+    [Fact]
+    public async Task The_sandbox_and_a_custom_version_are_used_when_set()
+    {
+        var options = Polar.Options(o =>
+        {
+            o.BaseAddress = null;
+            o.Sandbox = true;
+            o.ApiVersion = "2027-01";
+        });
+        var fake = new FakePolar().Answer(HttpStatusCode.OK, Polar.SubscriptionJson());
+
+        await Polar.Provider(fake, options).GetSubscriptionAsync("sub_1", Ct);
+
+        fake.Requests[0].Uri.Host.Should().Be("sandbox-api.polar.sh");
+        fake.Requests[0].Version.Should().Be("2027-01");
+    }
+
+    [Fact]
+    public void The_provider_registers_for_the_registry()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddPolarPayments(o => o.AccessToken = "polar_oat_test");
+        using var provider = services.BuildServiceProvider();
+
+        var registry = new PaymentProviderRegistry(provider.GetServices<IPaymentProvider>());
+
+        registry.Names.Should().Equal(PolarOptions.ProviderName);
+        registry.Resolve<IPaymentRefunds>(PolarOptions.ProviderName).Value.Should().BeOfType<PolarPaymentProvider>();
+    }
+
+    private sealed class SlowHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+}

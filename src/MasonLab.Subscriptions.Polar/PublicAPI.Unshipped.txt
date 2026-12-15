@@ -1,0 +1,65 @@
+MasonLab.Subscriptions.Polar.PolarEventMapper
+MasonLab.Subscriptions.Polar.PolarMetadata
+MasonLab.Subscriptions.Polar.PolarOptions
+MasonLab.Subscriptions.Polar.PolarOptions.AccessToken.get -> string?
+MasonLab.Subscriptions.Polar.PolarOptions.AccessToken.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.ApiVersion.get -> string!
+MasonLab.Subscriptions.Polar.PolarOptions.ApiVersion.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.BaseAddress.get -> System.Uri?
+MasonLab.Subscriptions.Polar.PolarOptions.BaseAddress.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.BusinessCustomers.get -> bool
+MasonLab.Subscriptions.Polar.PolarOptions.BusinessCustomers.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.CallTimeout.get -> System.TimeSpan
+MasonLab.Subscriptions.Polar.PolarOptions.CallTimeout.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.PolarOptions() -> void
+MasonLab.Subscriptions.Polar.PolarOptions.PreviousWebhookSecret.get -> string?
+MasonLab.Subscriptions.Polar.PolarOptions.PreviousWebhookSecret.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.ResolveBaseAddress() -> System.Uri!
+MasonLab.Subscriptions.Polar.PolarOptions.Sandbox.get -> bool
+MasonLab.Subscriptions.Polar.PolarOptions.Sandbox.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookSecret.get -> string?
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookSecret.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookSecretCreatedAt.get -> System.DateTimeOffset?
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookSecretCreatedAt.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookTolerance.get -> System.TimeSpan
+MasonLab.Subscriptions.Polar.PolarOptions.WebhookTolerance.set -> void
+MasonLab.Subscriptions.Polar.PolarPaymentProvider
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.CreateCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.CreateOneOffCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.GetPortalLinkAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Uri!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.GetProductAsync(string! providerPriceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.GetSubscriptionAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.MapEvent(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.Name.get -> string!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.PolarPaymentProvider(System.Net.Http.HttpClient! http, Microsoft.Extensions.Options.IOptionsMonitor<MasonLab.Subscriptions.Polar.PolarOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Polar.PolarPaymentProvider!>! logger) -> void
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.RefundAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.VerifyWebhook(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>
+MasonLab.Subscriptions.Polar.PolarProductMapper
+MasonLab.Subscriptions.Polar.PolarSubscriptionMapper
+MasonLab.Subscriptions.Polar.PolarWebhookVerifier
+Microsoft.Extensions.DependencyInjection.PolarServiceCollectionExtensions
+const MasonLab.Subscriptions.Polar.PolarMetadata.PriceId = "price_id" -> string!
+const MasonLab.Subscriptions.Polar.PolarMetadata.PurchaseId = "purchase_id" -> string!
+const MasonLab.Subscriptions.Polar.PolarMetadata.SubscriberId = "subscriber_id" -> string!
+const MasonLab.Subscriptions.Polar.PolarMetadata.SubscriptionId = "subscription_id" -> string!
+const MasonLab.Subscriptions.Polar.PolarOptions.DefaultApiVersion = "2026-10" -> string!
+const MasonLab.Subscriptions.Polar.PolarOptions.ProviderName = "polar" -> string!
+const MasonLab.Subscriptions.Polar.PolarPaymentProvider.VersionHeader = "Polar-Version" -> string!
+const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.IdHeader = "webhook-id" -> string!
+const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.SignatureHeader = "webhook-signature" -> string!
+const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.TimestampHeader = "webhook-timestamp" -> string!
+static MasonLab.Subscriptions.Polar.PolarEventMapper.Map(string! type, string! payload) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
+static MasonLab.Subscriptions.Polar.PolarEventMapper.RefundStatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+static MasonLab.Subscriptions.Polar.PolarEventMapper.TypeOf(string! payload) -> string?
+static MasonLab.Subscriptions.Polar.PolarProductMapper.Map(System.Text.Json.JsonElement product) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct?
+static MasonLab.Subscriptions.Polar.PolarSubscriptionMapper.Map(System.Text.Json.JsonElement subscription) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState?
+static MasonLab.Subscriptions.Polar.PolarSubscriptionMapper.StatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+static MasonLab.Subscriptions.Polar.PolarWebhookVerifier.KeyFor(string! secret, System.DateTimeOffset? createdAt) -> byte[]!
+static MasonLab.Subscriptions.Polar.PolarWebhookVerifier.KeysForPrevious(string! secret) -> byte[]![]!
+static MasonLab.Subscriptions.Polar.PolarWebhookVerifier.Sign(byte[]! key, string! id, long timestamp, System.ReadOnlySpan<byte> body) -> byte[]!
+static MasonLab.Subscriptions.Polar.PolarWebhookVerifier.Verify(System.Collections.Generic.IReadOnlyCollection<byte[]!>! keys, System.TimeSpan tolerance, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.ReadOnlySpan<byte> body, System.DateTimeOffset now) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+static Microsoft.Extensions.DependencyInjection.PolarServiceCollectionExtensions.AddPolarPayments(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Subscriptions.Polar.PolarOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static readonly MasonLab.Subscriptions.Polar.PolarOptions.ProductionBaseAddress -> System.Uri!
+static readonly MasonLab.Subscriptions.Polar.PolarOptions.SandboxBaseAddress -> System.Uri!
+static readonly MasonLab.Subscriptions.Polar.PolarOptions.StandardWebhooksSecretsSince -> System.DateTimeOffset

@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). From 1.0.0 on, a breaking change to the public API (tracked
+in `PublicAPI.*.txt`) needs a new major version.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-15
+
+### Added
+- `Subscription`: the state machine (Incomplete, Trialing, Active, PastDue, Grace, Locked) with every edge returning a
+  `SubscriptionError` instead of throwing, cancellation at period end, scheduled plan and quantity changes, intro
+  prices once per plan, contract terms, month-end billing anchors and provider-report ordering.
+- `Plan` and `Price`: flat, volume-step, per-unit (graduated or whole-quantity bands) and one-off prices, intro offers,
+  with quotes and quantity checks.
+- `BillingPeriods`, `BillingCycle`, `Proration`, `InvoiceCharge`, `PlanChangePolicy`, `RenewalNotice` and
+  `SubscriptionSchedule`: period ends, renewal basis, unused-time credit, upgrade/downgrade rules and the time-driven
+  actions a sweep runs.
+- Entitlements (`EntitlementResolver`, `EntitlementSet`): features and seats resolved from a plan, the price's seat scale, add-ons
+  and expiring overrides, plus usage levels against a limit.
+- `SubscriptionLifecycle` and `SubscriptionSweep`: apply a payment in any state, and run the action the schedule named.
+- `Invoice`, `Payment` and `InvoiceNumber`: open/paid/void invoices with lines, numbering and normalized payment
+  references.
+- Manual billing (`ManualBilling`): invoices for the first and each renewed period, payments recorded by hand, and a
+  `ManualPaymentProvider` for refunds paid out by hand.
+- The payment-provider contract (checkout, event receiver, subscription control,
+  refunds), `PaymentProviderRegistry` and `ProviderStateSync` for applying a provider's subscription state.
+- Error codes (`SubscriptionErrorCodes`) are PascalCase, each value equal to its name (`Validation`, `NotFound`).
+- The package ships four layer assemblies: `SharedKernel` (enums, results, constants), `Domain` (entities and value
+  objects), `Application` (the rules across entities and the provider contract) and `Infrastructure` (provider
+  registry, Manual provider). Each layer references only the ones inside it; one type per file, checked by tests.
+- `Plan`, `Subscription` and `Invoice` derive from `AggregateEntity`, `Price` and `Payment` from `Entity`, from the
+  `MasonLab.SharedKernel` package: version 7 ids, soft delete, audit columns and domain events. The EF Core mapping
+  maps the audit and soft-delete columns.
+- Targets net10.0 and net11.0; the only package dependency is `MasonLab.SharedKernel`; trim- and AOT-safe.
+- New package `MasonLab.Subscriptions.EntityFrameworkCore`: `ApplySubscriptionModel` maps every type onto your own
+  `DbContext` (schema, table prefix and JSON column type configurable); `UseSubscriptions()` adds a portable revision
+  concurrency token, dropped automatically when you map your database's own (xmin, rowversion); leased sweep claims
+  (`ClaimDueAsync`); and a webhook inbox on your context factory that drops redeliveries
+  (`ReceiveAsync`). No hand-written SQL. Tested on PostgreSQL, SQL Server, MySQL, Oracle
+  and SQLite.
+- New package `MasonLab.Subscriptions.Polar`: checkouts and one-off checkouts stamped with your ids, Standard Webhooks
+  verification with secret rotation, event mapping (subscriptions, paid orders, refunds, disputes), customer portal,
+  cancel at period end, refunds and product reads, over a small typed `HttpClient` (`AddPolarPayments`). Trim- and
+  AOT-safe.
+- Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
+  deterministic CI builds, package README and icon.
+
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/masonlab-one/subscriptions/releases/tag/v0.1.0
