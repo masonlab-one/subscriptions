@@ -232,11 +232,11 @@ Set `AccessToken` and `WebhookSecret` from your secret store (`Sandbox = true` f
 
 ```csharp
 var registry = new PaymentProviderRegistry(serviceProvider.GetServices<IPaymentProvider>());
-var polar = registry.Resolve<IPaymentEventReceiver>("polar").Value!;
+var polar = registry.Resolve<IPaymentEventReceiver>(PaymentProviders.Polar).Value!;
 
 // In your webhook endpoint, with the raw body:
 var envelope = polar.VerifyWebhook(new PaymentWebhookDelivery(headers, body));
-if (envelope.IsSuccess && await contexts.ReceiveAsync("polar", envelope.Value!, now) is not null)
+if (envelope.IsSuccess && await contexts.ReceiveAsync(PaymentProviders.Polar, envelope.Value!, now) is not null)
 {
     var facts = polar.MapEvent(envelope.Value!).Value!;
     // facts.Kind: Subscription, OrderPaid, OneOffOrderPaid, Refund or Dispute. For Subscription, read the current

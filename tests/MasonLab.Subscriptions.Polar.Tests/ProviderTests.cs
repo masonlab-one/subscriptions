@@ -2,7 +2,9 @@ using System.Net;
 using AwesomeAssertions;
 using MasonLab.Subscriptions.Application.Interfaces;
 using MasonLab.Subscriptions.Application.Providers.Models;
+using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.Infrastructure.Payments;
+using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Enums;
 using MasonLab.Subscriptions.SharedKernel.Results;
 using Microsoft.Extensions.DependencyInjection;
@@ -282,6 +284,23 @@ public sealed class ProviderTests
 
         registry.Names.Should().Equal(PolarOptions.ProviderName);
         registry.Resolve<IPaymentRefunds>(PolarOptions.ProviderName).Value.Should().BeOfType<PolarPaymentProvider>();
+    }
+
+    [Fact]
+    public void A_subscription_bound_with_the_shared_provider_name_resolves_to_polar()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddPolarPayments(o => o.AccessToken = "polar_oat_test");
+        using var provider = services.BuildServiceProvider();
+        var registry = new PaymentProviderRegistry(provider.GetServices<IPaymentProvider>());
+        var subscription = new Subscription("org-1", Guid.NewGuid(), Guid.NewGuid());
+        subscription.BindProvider(PaymentProviders.Polar, "cus_1", "sub_1").Should().BeNull();
+
+        PolarOptions.ProviderName.Should().Be(PaymentProviders.Polar);
+        registry.Resolve<IPaymentSubscriptionControl>(subscription).Value.Should().BeOfType<PolarPaymentProvider>();
+        registry.ResolveCheckout(subscription).Value.Should().BeOfType<PolarPaymentProvider>();
     }
 
     private sealed class SlowHandler : HttpMessageHandler
