@@ -1,6 +1,6 @@
 # Writing a payment provider
 
-_Step 17 of 17 in the [reading order](../README.md#reading-order)._
+_Step 17 of 18 in the [reading order](../README.md#reading-order)._
 
 Manual and Polar ship with the engine. Another provider (Stripe, Paddle, a local gateway) is a class implementing one or
 more role interfaces from `MasonLab.Subscriptions.Application.Interfaces`. The engine and your app talk to every provider
@@ -75,9 +75,9 @@ The registry refuses two providers with one name. Look providers up by role:
 
 ## Testing
 
-Point the provider's `HttpClient` at a fake handler and assert on requests and mapped results, as the Polar package's
-tests do. Cover a signature that does not verify, a timestamp outside the window, each status, an unknown event type,
-a 429 or 5xx (`ProviderUnavailable`) and a 401 or 403 (`ProviderSetup`).
+Point the provider's `HttpClient` at a fake handler and assert on requests and mapped results. Cover a signature that
+does not verify, a timestamp outside the window, each status, an unknown event type, a 429 or 5xx
+(`ProviderUnavailable`) and a 401 or 403 (`ProviderSetup`).
 
 ---
 
@@ -85,3 +85,4 @@ a 429 or 5xx (`ProviderUnavailable`) and a 401 or 403 (`ProviderSetup`).
 
 - Previous: [Refunds and disputes](refunds-and-disputes.md)
 - [Documentation home](../README.md)
+- Next: [Troubleshooting](../troubleshooting.md)

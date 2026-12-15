@@ -12,7 +12,7 @@ background jobs; the engine decides what each step means.
 | Step | Page | What it covers |
 | --- | --- | --- |
 | 1 | [Getting started](getting-started.md) | The whole path from install to a paying subscriber |
-| 2 | [Concepts](flows/concepts.md) | Entities, layers, results instead of exceptions, time, money |
+| 2 | [Concepts](flows/concepts.md) | Packages, entities, results instead of exceptions, time, money |
 | 3 | [Subscription lifecycle](flows/lifecycle.md) | The state machine and what each state grants |
 | 4 | [EF Core storage](flows/ef-core.md) | Mapping, concurrency, sweep claims, webhook inbox, five databases |
 | 5 | [Base entity types](flows/shared-kernel.md) | Ids, audit columns, soft delete, domain events |
@@ -28,6 +28,7 @@ background jobs; the engine decides what each step means.
 | 15 | [Manual billing](flows/manual-billing.md) | Bank transfer, cash and cheque customers |
 | 16 | [Refunds and disputes](flows/refunds-and-disputes.md) | Money back and chargebacks |
 | 17 | [Writing a payment provider](flows/providers.md) | Adding a provider other than Manual and Polar |
+| 18 | [Troubleshooting](troubleshooting.md) | Common errors, their causes and fixes |
 
 ## By package
 
@@ -37,4 +38,4 @@ background jobs; the engine decides what each step means.
 | `MasonLab.Subscriptions.EntityFrameworkCore` | EF Core storage, base entity types, and the inbox and claims parts of webhooks and the sweep |
 | `MasonLab.Subscriptions.Polar` | Polar, webhooks, checkout, refunds and disputes |
 
-Diagrams are [Mermaid](https://mermaid.js.org/); GitHub renders them in place.
+Diagrams are drawn with [Mermaid](https://mermaid.js.org/).

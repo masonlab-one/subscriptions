@@ -1,6 +1,6 @@
 # Cancellation
 
-_Step 14 of 17 in the [reading order](../README.md#reading-order)._
+_Step 14 of 18 in the [reading order](../README.md#reading-order)._
 
 There are two ways a subscription stops: the subscriber cancels and keeps access until the period they paid for ends,
 or it is ended now.

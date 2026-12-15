@@ -1,6 +1,6 @@
 # Checkout and first payment
 
-_Step 8 of 17 in the [reading order](../README.md#reading-order)._
+_Step 8 of 18 in the [reading order](../README.md#reading-order)._
 
 A subscriber picks a plan and a price. You create an `Incomplete` subscription, send the subscriber to pay, and the
 payment activates it. Who collects the money decides how the payment arrives: an online provider reports it by webhook,

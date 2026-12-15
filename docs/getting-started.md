@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 17 in the [reading order](README.md#reading-order)._
+_Step 1 of 18 in the [reading order](README.md#reading-order)._
 
 This guide builds billing into one ASP.NET Core app from nothing to a paying subscriber, in the order you would do it.
 Each step does the minimum and links to the page with the details. The example app sells a "Pro" plan monthly through
@@ -17,6 +17,16 @@ flowchart LR
 
 Read [Concepts](flows/concepts.md) first if you have five
 minutes: it explains the one idea everything rests on. The engine decides; your app loads, calls and saves.
+
+## Requirements
+
+- .NET 10 or .NET 11. EF Core follows your target framework: EF Core 10 on .NET 10, EF Core 11 on .NET 11.
+- A database with an EF Core provider: PostgreSQL, SQL Server, SQLite, MySQL or Oracle. MySQL and Oracle need .NET 10,
+  because their providers have no EF Core 11 release yet.
+- For online payments, a [Polar](https://polar.sh) organization and an access token. Its sandbox works for development.
+  Manual billing (bank transfer, cash, cheque) needs no account.
+- A place to run a background job every few minutes, for renewals and reminders
+  ([Renewals and the sweep](flows/renewals-and-sweep.md)).
 
 ## 1. Install
 

@@ -1,27 +1,26 @@
 # Concepts
 
-_Step 2 of 17 in the [reading order](../README.md#reading-order)._
+_Step 2 of 18 in the [reading order](../README.md#reading-order)._
 
-## Packages and layers
+## Packages
 
 | Package | Role |
 | --- | --- |
-| `MasonLab.Subscriptions` | The engine. Four assemblies in one package: `SharedKernel` (enums, results, constants), `Domain` (entities, value objects), `Application` (rules across entities, provider contract), `Infrastructure` (provider registry, Manual provider). |
+| `MasonLab.Subscriptions` | The engine: entities, pricing, the lifecycle rules, invoices, the payment provider contract and the Manual provider. |
 | `MasonLab.Subscriptions.EntityFrameworkCore` | Storage on your own `DbContext`. |
 | `MasonLab.Subscriptions.Polar` | The Polar payment provider. |
-| `MasonLab.SharedKernel` | Base entity types the engine's entities derive from (a dependency of the engine). |
+| `MasonLab.SharedKernel` | Base entity types the engine's entities derive from (installed with the engine). |
+
+Every namespace starts with `MasonLab.Subscriptions`; your editor adds the `using` lines as you type a type name.
 
 ```mermaid
 flowchart LR
     app[Your app] --> ef[EntityFrameworkCore]
     app --> polar[Polar]
-    app --> core
+    app --> core[MasonLab.Subscriptions]
     ef --> core
     polar --> core
-    subgraph core[MasonLab.Subscriptions]
-        infra[Infrastructure] --> appl[Application] --> dom[Domain] --> sk[SharedKernel]
-    end
-    dom --> kernel[MasonLab.SharedKernel]
+    core --> kernel[MasonLab.SharedKernel]
 ```
 
 ## Entities

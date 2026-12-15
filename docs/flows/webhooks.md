@@ -1,6 +1,6 @@
 # Webhooks and provider sync
 
-_Step 10 of 17 in the [reading order](../README.md#reading-order)._
+_Step 10 of 18 in the [reading order](../README.md#reading-order)._
 
 An online provider owns the money and tells you what happened by webhook. The flow is the same for every provider:
 verify, store once, map to the engine's terms, apply, mark processed. Polar is the provider shipped today; see
