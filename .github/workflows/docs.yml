@@ -1,0 +1,32 @@
+name: docs
+# Asks docs.masonlab.one to rebuild when this package's docs or README change on main, or after a release succeeds;
+# without it the site only picks changes up in its nightly build.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'README.md']
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify-site:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the docs site build
+        env:
+          # A token that may write to masonlab-one/masonlab-one.github.io (repository dispatch needs contents: write).
+          GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+          EVENT_TYPE: ${{ github.event_name == 'workflow_run' && 'release-published' || 'docs-updated' }}
+          PACKAGE: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DOCS_DISPATCH_TOKEN is not set; the docs site picks this change up in its nightly build."
+            exit 0
+          fi
+          gh api repos/masonlab-one/masonlab-one.github.io/dispatches \
+            -f event_type="$EVENT_TYPE" -f "client_payload[package]=$PACKAGE"
