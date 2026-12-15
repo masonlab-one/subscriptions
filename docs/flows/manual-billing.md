@@ -1,0 +1,125 @@
+# Manual billing
+
+_Step 15 of 17 in the [reading order](../README.md#reading-order)._
+
+For customers who pay by bank transfer, wallet, cash or cheque, with no payment provider. You issue invoices, an
+operator records each payment, and the overdue clock handles the ones that never arrive. Everything is in
+`ManualBilling` and the `Invoice` and `Payment` entities.
+
+```mermaid
+sequenceDiagram
+    participant Op as Operator
+    participant App as Your app
+    participant Engine as Engine
+    actor S as Subscriber
+    App->>Engine: ManualBilling.InvoiceFirstPeriod
+    App->>App: AssignNumber, save, send invoice
+    S->>Op: Bank transfer (ref TRX-88231)
+    Op->>App: Record payment
+    App->>Engine: ManualBilling.RecordPayment
+    Engine-->>App: Payment, invoice Paid, subscription Active
+    Note over App,Engine: Each period end, the sweep says Renewal
+    App->>Engine: ManualBilling.Renew
+    Engine-->>App: Next invoice, subscription renewed
+```
+
+## First invoice
+
+```csharp
+var issued = ManualBilling.InvoiceFirstPeriod(subscription, plan, price, issuedAt: now, dueDays: 7, creditBalance: 0m);
+if (!issued.IsSuccess) { return Problem(issued.Error!); }
+
+var invoice = issued.Value!;
+invoice.AssignNumber(InvoiceNumber.Format(InvoiceNumber.DefaultPrefix, nextSequence));   // INV-000042
+context.Add(invoice);
+```
+
+- Allowed for Incomplete, Trialing, Grace and Locked subscriptions; refused for one already running (renew it instead).
+- The period runs from `issuedAt` for one interval of the price.
+- An intro price is billed (and counted as used) when its subscription has one left; the line shows the discount.
+- `creditBalance` is account credit to take off; it adds an `AccountCredit` line.
+- One-off prices are refused: they never bill a subscription.
+
+Numbers: `InvoiceNumber.Format(prefix, sequence)` pads to six digits. Keep the sequence in your own table and draw it in
+the same transaction; `AssignNumber` refuses a second number, and the EF Core mapping makes numbers unique. A prefix is
+up to 16 characters (`InvoiceNumber.IsValidPrefix`).
+
+## Recording a payment
+
+```csharp
+var recorded = ManualBilling.RecordPayment(subscription, invoice, amount: 29m, method: "bank-transfer",
+    reference: "TRX-88231", receivedAt: now);
+if (recorded.IsSuccess) { context.Add(recorded.Value!); }
+```
+
+- The invoice must be open and bill this subscription.
+- Partial payments are refused: the amount must cover the total. Record overpayment as account credit yourself.
+- The payment moves the subscription for the invoiced period (`SubscriptionLifecycle.Pay`): a first invoice activates
+  it (or unlocks a Locked one), a renewal invoice recovers a PastDue one.
+- `Payment.Normalize(reference)` (trimmed, upper case) is unique per provider in the EF Core mapping, so the same
+  transfer typed twice, as `trx-88231` with a trailing space and as `TRX-88231`, is recorded once.
+- An invoice that totals zero (credit or an intro price covered it) has no payment to record: settle it with
+  `ManualBilling.SettleZeroTotal(subscription, invoice, now)`, which marks it paid and moves the subscription.
+- `withheldAmount` on `Payment.Record` keeps tax withheld at source, where your customers deduct it.
+
+## Renewing
+
+When the sweep reports `Renewal` for a manual subscription:
+
+```csharp
+var price = BillingCycle.RenewalBasis(scheduledPrice, currentPrice)!;
+var next = ManualBilling.Renew(subscription, plan, price, issuedAt: now, dueDays: 7, creditBalance: balance);
+```
+
+`Renew` applies a scheduled change first, invoices the next period (from the old `PeriodEnd` to
+`BillingCycle.NextPeriodEnd`) and renews the subscription. Access continues while the invoice is open. Only an Active,
+non-cancelling subscription renews.
+
+## When nobody pays
+
+The sweep watches the oldest open invoice of the current or next period. For a manual subscription PastDue is a
+short step: nothing retries a bank transfer, so the overdue clock moves it on to Grace at the next sweep.
+
+| Time | Action | Result |
+| --- | --- | --- |
+| Due date + `ManualOverdueDays` | `Overdue` | Active becomes PastDue (access still Full) |
+| The next sweep (already due) | `Overdue` | PastDue enters Grace for the plan's `GraceDays`, counted from then |
+| `GraceEndsAt - GraceEndingNoticeDays` | `GraceEnding` | Send a last reminder |
+| `GraceEndsAt` | `GraceEnd` | Locked |
+
+A payment at any point brings it back: `RecordPayment` recovers a PastDue one, and paying the invoice of a Grace or
+Locked one starts a new cycle.
+
+## Voiding
+
+`invoice.Void()` closes an open invoice that will never be paid (a mistake, a cancelled order). A voided invoice no
+longer counts as overdue.
+
+## Money back
+
+`Plan.MoneyBackDays` is copied onto each invoice (`Invoice.MoneyBackDays`), so you can tell whether a refund request is
+still inside the window. Refunds by hand go through the Manual provider; see
+[Refunds and disputes](refunds-and-disputes.md).
+
+## Invoices of your own
+
+`ManualBilling` writes subscription invoices for you. For anything else (a one-off purchase, a setup fee, a correction)
+issue one directly with `Invoice.Issue(subscriberId, subscriptionId, currency, lines, issuedAt, dueAt, periodStart,
+periodEnd, moneyBackDays)`: pass `subscriptionId: null` for a one-off, at least one
+[invoice line](plans-and-prices.md#invoice-lines), and number it as above. `invoice.MarkPaid(at)` closes it once a
+payment covers it; for subscription invoices prefer `RecordPayment` or `SettleZeroTotal`, which also move the
+subscription.
+
+## Moving an online subscriber to manual billing
+
+`subscription.BillManually()` takes a subscription back to the Manual provider, for a customer who switches from card to
+bank transfer. It is refused while an online provider still holds a live subscription for it: cancel it there first,
+then bill by hand from the next renewal.
+
+---
+
+<!-- nav -->
+
+- Previous: [Cancellation](cancellation.md)
+- [Documentation home](../README.md)
+- Next: [Refunds and disputes](refunds-and-disputes.md)

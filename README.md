@@ -5,7 +5,7 @@
 [![CI](https://github.com/masonlab-one/subscriptions/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masonlab-one/subscriptions/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/MasonLab.Subscriptions?label=NuGet)](https://www.nuget.org/packages/MasonLab.Subscriptions)
 [![NuGet downloads](https://img.shields.io/nuget/dt/MasonLab.Subscriptions?label=downloads)](https://www.nuget.org/packages/MasonLab.Subscriptions)
-[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0%20%7C%2011.0-512BD4)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)](https://dotnet.microsoft.com/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/masonlab-one/subscriptions#licence)
 
 A subscription billing engine for .NET that does no I/O.
@@ -17,6 +17,12 @@ period. Payment providers own the money but not those rules, and the rules are w
 `MasonLab.Subscriptions` is those rules as plain C#: a state machine, prices, billing periods, plan-change policy, a
 renewal and reminder schedule, and entitlements (features and seats). It never reads a clock, a database or the
 network. You pass every instant in, store the objects however you like, and call your payment provider yourself.
+
+## Documentation
+
+Every flow (checkout, trials, renewals and the sweep, plan changes, cancellation, manual billing, refunds, webhooks,
+Polar, entitlements, EF Core storage) has its own page with diagrams in
+[docs](https://github.com/masonlab-one/subscriptions/blob/main/docs/README.md).
 
 ## Packages
 
@@ -258,7 +264,9 @@ if (envelope.IsSuccess && await contexts.ReceiveAsync(PaymentProviders.Polar, en
 
 Metered usage quotas and overage billing, add-ons, coupons and discounts beyond an intro price, tax calculation, and
 app-store billing (Apple, Google Play).
-Providers other than Manual and Polar can be added by implementing the four roles in `MasonLab.Subscriptions.Providers`.
+Providers other than Manual and Polar can be added by implementing the roles in
+`MasonLab.Subscriptions.Application.Interfaces`; see
+[Writing a payment provider](https://github.com/masonlab-one/subscriptions/blob/main/docs/flows/providers.md).
 
 ## Licence
 

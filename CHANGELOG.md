@@ -7,6 +7,16 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+- Documentation in `docs/`, with Mermaid diagrams: a getting-started guide that walks one app from install to a
+  paying subscriber, then a page per flow, linked in reading order: concepts, lifecycle, EF Core storage (setup for
+  PostgreSQL, SQL Server, SQLite, MySQL and Oracle), base entity types, Polar, plans and prices, checkout, trials,
+  webhooks, entitlements, renewals and the sweep, plan changes, cancellation, manual billing, refunds and disputes,
+  and writing a payment provider.
+
+### Fixed
+- README: .NET badge (10 and 11), the provider interfaces' namespace, and a link to the docs.
+
 ## [0.1.1] - 2026-12-15
 
 ### Added

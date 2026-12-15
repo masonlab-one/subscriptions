@@ -1,0 +1,228 @@
+# EF Core storage
+
+_Step 4 of 17 in the [reading order](../README.md#reading-order)._
+
+`MasonLab.Subscriptions.EntityFrameworkCore` maps every entity onto your own `DbContext`, so subscriptions live in your
+database, your migrations and your transactions. It adds optimistic concurrency, sweep claims and a webhook inbox. No
+SQL is hand-written; everything goes through EF Core, and CI runs every test on PostgreSQL, SQL Server, MySQL, Oracle and
+SQLite.
+
+## Setup
+
+Map the model in your `DbContext` once; the code is the same on every database. Only the options and the `Use...` call
+change.
+
+```csharp
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplySubscriptionModel(o =>
+        {
+            o.Schema = "billing";          // optional; null for the database's default
+            o.TablePrefix = "sub_";        // optional; null for none
+            o.JsonColumnType = "jsonb";    // PostgreSQL only; leave null elsewhere (text)
+        });
+    }
+}
+```
+
+Then register the context with your database's provider (below), add `UseSubscriptions()` and your audit interceptor,
+and run `dotnet ef migrations add Subscriptions` as usual. `MoneyPrecision` and `MoneyScale` (18, 4) set the decimal
+columns.
+
+| Database | EF Core provider | Tested on | Notes |
+| --- | --- | --- | --- |
+| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` | .NET 10, 11 | `JsonColumnType = "jsonb"`; xmin token |
+| SQL Server | `Microsoft.EntityFrameworkCore.SqlServer` | .NET 10, 11 | rowversion token; temporal tables |
+| SQLite | `Microsoft.EntityFrameworkCore.Sqlite` | .NET 10, 11 | Good for tests |
+| MySQL | `MySql.EntityFrameworkCore` | .NET 10 | No EF Core 11 provider yet |
+| Oracle | `Oracle.EntityFrameworkCore` | .NET 10 | No EF Core 11 provider yet; fill `CreatedBy` |
+
+### PostgreSQL
+
+```sh
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
+```
+
+```csharp
+modelBuilder.ApplySubscriptionModel(o =>
+{
+    o.Schema = "billing";
+    o.JsonColumnType = "jsonb";
+});
+
+services.AddDbContextFactory<AppDbContext>((sp, o) => o
+    .UseNpgsql(configuration.GetConnectionString("App"))   // Host=...;Database=app;Username=...;Password=...
+    .UseSubscriptions()
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+```
+
+`jsonb` lets you index and query the JSON columns. For PostgreSQL's own `xmin` token instead of `Revision`, see
+[Concurrency](#concurrency).
+
+### SQL Server
+
+```sh
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+```
+
+```csharp
+modelBuilder.ApplySubscriptionModel(o => o.Schema = "billing");   // JSON stays nvarchar(max)
+
+services.AddDbContextFactory<AppDbContext>((sp, o) => o
+    .UseSqlServer(configuration.GetConnectionString("App"))   // Server=...;Database=app;...;TrustServerCertificate=true
+    .UseSubscriptions()
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+```
+
+Use `rowversion` instead of `Revision` if you like ([Concurrency](#concurrency)), and
+[temporal tables](#history-with-temporal-tables-sql-server) for history.
+
+### SQLite
+
+```sh
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite
+```
+
+```csharp
+modelBuilder.ApplySubscriptionModel(o => o.TablePrefix = "billing_");   // SQLite has no schemas: leave Schema null
+
+services.AddDbContextFactory<AppDbContext>((sp, o) => o
+    .UseSqlite(configuration.GetConnectionString("App"))   // Data Source=app.db
+    .UseSubscriptions()
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+```
+
+Good for tests and single-instance apps. For an in-memory database, open one `SqliteConnection("Data Source=:memory:")`,
+keep it open for the test's lifetime and pass it to `UseSqlite(connection)`: the database lives only as long as that
+connection.
+
+### MySQL
+
+```sh
+dotnet add package MySql.EntityFrameworkCore
+```
+
+```csharp
+modelBuilder.ApplySubscriptionModel(o => o.TablePrefix = "billing_");   // a MySQL schema is a database: leave Schema null
+
+services.AddDbContextFactory<AppDbContext>((sp, o) => o
+    .UseMySQL(configuration.GetConnectionString("App"))   // Server=...;Database=app;Uid=...;Pwd=...
+    .UseSubscriptions()
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+```
+
+Tested with Oracle's `MySql.EntityFrameworkCore` (note `UseMySQL`, upper case), on .NET 10 only: it has no EF Core 11
+release yet. Pomelo's provider is not tested.
+
+### Oracle
+
+```sh
+dotnet add package Oracle.EntityFrameworkCore
+```
+
+```csharp
+modelBuilder.ApplySubscriptionModel(o => o.TablePrefix = "billing_");   // the user is the schema: leave Schema null
+
+services.AddDbContextFactory<AppDbContext>((sp, o) => o
+    .UseOracle(configuration.GetConnectionString("App"))   // User Id=app;Password=...;Data Source=host:1521/FREEPDB1
+    .UseSubscriptions()
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+```
+
+In Oracle a user is a schema, so the tables go into the connecting user's schema; a `TablePrefix` keeps several apps
+apart in one schema. Set `Schema` only to write into another user's schema that you have rights on. Oracle stores an
+empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit](#audit-and-soft-delete)). Tested on
+.NET 10 only.
+
+## API at a glance
+
+| Class | Members |
+| --- | --- |
+| `SubscriptionModelBuilderExtensions` | `modelBuilder.ApplySubscriptionModel(options)` |
+| `SubscriptionModelOptions` | `Schema`, `TablePrefix`, `JsonColumnType`, `MoneyPrecision`, `MoneyScale` |
+| `SubscriptionDbContextOptionsExtensions` | `optionsBuilder.UseSubscriptions()`: the revision interceptor and the own-token convention |
+| `SubscriptionSweepClaims` | `context.ClaimDueAsync(now, lease, take, ct)`, `context.ReleaseClaim(subscription)` |
+| `PaymentWebhookInbox` | `contexts.ReceiveAsync(provider, envelope, receivedAt)` on your `IDbContextFactory` |
+
+## Tables
+
+| Table | Entity | Notable indexes |
+| --- | --- | --- |
+| `plans` | `Plan` | |
+| `prices` | `Price` | plan + currency + interval |
+| `plan_grants` | `PlanGrant` | |
+| `subscriptions` | `Subscription` | subscriber; `RenewalAt` (sweeps); unique provider key |
+| `invoices` | `Invoice` | unique `Number`; subscriber + issued; subscription + status |
+| `payments` | `Payment` | unique provider + normalized reference |
+| `subscriber_overrides` | `SubscriberOverride` | subscriber |
+| `payment_webhook_events` | `PaymentWebhookEvent` | unique provider + event id; processed + received |
+
+Lists and maps (provider price ids, bands, invoice lines, plans held) are JSON columns. Shadow columns you do not see on
+the entities: `Revision` (concurrency), `ProviderKey` (`provider:subscriptionId`, unique once bound) and `ClaimedUntil`
+(sweep leases).
+
+## Concurrency
+
+Two writers loading the same subscription cannot both save: every save bumps `Revision`, and the second gets
+`DbUpdateConcurrencyException`. Reload and retry.
+
+Prefer your database's own token? Map it after `ApplySubscriptionModel`, and `UseSubscriptions()` notices and drops the
+portable revision:
+
+```csharp
+// PostgreSQL: xmin
+modelBuilder.Entity<Subscription>().Property<uint>("Version").IsRowVersion();
+
+// SQL Server: rowversion
+modelBuilder.Entity<Subscription>().Property<byte[]>("RowVersion").IsRowVersion();
+```
+
+## Sweep claims
+
+```csharp
+var due = await context.ClaimDueAsync(now, lease: TimeSpan.FromMinutes(5), take: 100, ct);
+// ... apply, ScheduleReview, then for each:
+context.ReleaseClaim(subscription);
+await context.SaveChangesAsync(ct);
+```
+
+`ClaimDueAsync` picks subscriptions with `RenewalAt <= now` and no live claim, claims them in one `ExecuteUpdate` that
+rechecks the condition, and returns only the rows this worker won. Several app instances can sweep at once; a crashed
+worker's claim lapses with its lease. Make the lease longer than one batch takes. See
+[Renewals and the sweep](renewals-and-sweep.md).
+
+## Webhook inbox
+
+`contexts.ReceiveAsync(provider, envelope, receivedAt)` stores a verified delivery on a context of its own (it never
+saves your pending changes) and returns null for a redelivery. See
+[Webhooks](webhooks.md).
+
+## Audit and soft delete
+
+The entities carry audit columns and `IsDeleted` from
+[MasonLab.SharedKernel](shared-kernel.md). They are mapped
+but not filled: set `CreatedBy` and `UpdatedBy` in your own save interceptor. `CreatedBy` is required (up to 256
+characters), and Oracle stores an empty string as NULL, so there an unfilled `CreatedBy` fails the save. No soft-delete
+query filter is added; add `HasQueryFilter(e => !e.IsDeleted)` yourself if you use it.
+
+## History with temporal tables (SQL Server)
+
+```csharp
+modelBuilder.Entity<Subscription>().ToTable(t => t.IsTemporal(h =>
+{
+    h.HasPeriodStart("ValidFrom");
+    h.HasPeriodEnd("ValidTo");
+}));
+```
+
+Name the period columns: EF Core's defaults (`PeriodStart`, `PeriodEnd`) clash with the subscription's own.
+
+---
+
+<!-- nav -->
+
+- Previous: [Subscription lifecycle](lifecycle.md)
+- [Documentation home](../README.md)
+- Next: [Base entity types](shared-kernel.md)
