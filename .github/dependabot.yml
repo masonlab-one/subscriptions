@@ -18,13 +18,10 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: System.*
         update-types: [version-update:semver-major]
+    # One pull request a week for every NuGet update, so related bumps (xunit.v3 and its runner) land together.
     groups:
-      analyzers:
-        patterns: [Microsoft.CodeAnalysis.*, SonarAnalyzer.*]
-      tests:
-        patterns: [xunit*, Microsoft.NET.Test.Sdk, AwesomeAssertions, SQLitePCLRaw.*]
-      runtime:
-        patterns: [Microsoft.EntityFrameworkCore.*, Npgsql.*, MySql.*, Oracle.*, Microsoft.Extensions.*, System.*]
+      nuget:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
