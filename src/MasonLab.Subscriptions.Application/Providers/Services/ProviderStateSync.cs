@@ -102,6 +102,12 @@ public static class ProviderStateSync
     // A provider that stopped billing leaves the subscriber the plan's grace on your clock, then the lock.
     private static SubscriptionError? End(Subscription subscription, Plan plan, DateTime now)
     {
+        // A subscriber who cancelled chose to leave at the period end: no grace, the cancellation simply takes effect.
+        if (subscription is { State: SubscriptionState.Active, CancelAtPeriodEnd: true })
+        {
+            return subscription.Lock(LockReason.CanceledAtPeriodEnd);
+        }
+
         if (subscription.State == SubscriptionState.Active && subscription.MarkPastDue() is { } refused)
         {
             return refused;

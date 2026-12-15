@@ -35,7 +35,10 @@ public static class PolarSubscriptionMapper
             ended,
             start,
             end,
-            modifiedAt);
+            modifiedAt)
+        {
+            LocalSubscriptionId = Id(Metadata(subscription, PolarMetadata.SubscriptionId)),
+        };
     }
 
     /// <summary>Polar's status in this library's terms; an unknown status reads as incomplete.</summary>

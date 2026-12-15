@@ -118,6 +118,36 @@ public static class ManualBilling
         return payment;
     }
 
+    /// <summary>
+    /// Settles an open invoice of <paramref name="subscription"/> whose total is zero (account credit or an introductory
+    /// price covered it), with no payment to record: marks it paid and moves the subscription as a payment would.
+    /// </summary>
+    /// <param name="subscription">The subscription the invoice bills.</param>
+    /// <param name="invoice">The open invoice, totalling zero.</param>
+    /// <param name="settledAt">When it is settled (UTC).</param>
+    /// <returns>Null on success, else the refusal (and nothing changed).</returns>
+    public static SubscriptionError? SettleZeroTotal(Subscription subscription, Invoice invoice, DateTime settledAt)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(invoice);
+        if (CheckPayment(subscription, invoice, 0m) is { } refused)
+        {
+            return refused;
+        }
+
+        if (invoice.Total != 0m)
+        {
+            return SubscriptionError.Validation($"Invoice {invoice.Number ?? invoice.Id.ToString()} totals {invoice.Total}; record a payment for it.", nameof(invoice));
+        }
+
+        if (SubscriptionLifecycle.Pay(subscription, invoice.PeriodStart, invoice.PeriodEnd) is { } notMoved)
+        {
+            return notMoved;
+        }
+
+        return invoice.MarkPaid(settledAt);
+    }
+
     private static SubscriptionError? CheckPayment(Subscription subscription, Invoice invoice, decimal amount)
     {
         if (invoice.SubscriptionId != subscription.Id)

@@ -9,7 +9,15 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [0.1.1] - 2026-12-15
 
+### Added
+- `ManualBilling.SettleZeroTotal`: settles an open invoice whose total is zero (account credit or an intro price
+  covered it) and moves the subscription, since there is no payment to record.
+- `ProviderSubscriptionState.LocalSubscriptionId` and `ProviderOrder.LocalSubscriptionId`: your subscription id as the
+  checkout stamped it, so the first event finds its subscription before it is bound. Polar fills both.
+
 ### Fixed
+- A subscription set to cancel at period end that the provider reports ended now locks (`CanceledAtPeriodEnd`)
+  instead of entering grace.
 - `PolarOptions.ProviderName` (the name the Polar provider registers under) is now `"Polar"`, the same as
   `PaymentProviders.Polar`. It was `"polar"`, so a subscription bound with `PaymentProviders.Polar` did not resolve in
   `PaymentProviderRegistry`, which compares names exactly. If you stored `"polar"` in `Subscription.Provider` or

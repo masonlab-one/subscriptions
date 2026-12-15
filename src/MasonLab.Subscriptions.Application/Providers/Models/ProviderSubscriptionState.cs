@@ -28,4 +28,8 @@ public sealed record ProviderSubscriptionState(
     bool Ended,
     DateTime PeriodStart,
     DateTime PeriodEnd,
-    DateTime ModifiedAt);
+    DateTime ModifiedAt)
+{
+    /// <summary>Your subscription's id, when the checkout stamped it and the provider reports it back; finds the subscription before it is bound.</summary>
+    public Guid? LocalSubscriptionId { get; init; }
+}
