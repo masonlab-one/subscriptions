@@ -13,7 +13,7 @@
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/masonlab-one/subscriptions</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/masonlab-one/subscriptions</PackageProjectUrl>
+    <PackageProjectUrl>https://docs.masonlab.one/packages/subscriptions/</PackageProjectUrl>
     <PackageReleaseNotes>https://github.com/masonlab-one/subscriptions/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <!-- Source Link (built into the .NET 8+ SDK), symbols and reproducible builds. -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
