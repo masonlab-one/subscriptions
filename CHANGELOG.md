@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 - Documentation in `docs/`, with Mermaid diagrams: a getting-started guide that walks one app from install to a
   paying subscriber, then a page per flow, linked in reading order: concepts, lifecycle, EF Core storage (setup for
@@ -94,6 +96,7 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/masonlab-one/subscriptions/releases/tag/v0.1.0
