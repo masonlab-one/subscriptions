@@ -1,5 +1,6 @@
 using MasonLab.SharedKernel.Entities.Extensions;
 using MasonLab.SharedKernel.Entities.Models;
+using MasonLab.Subscriptions.Domain.Events;
 using MasonLab.Subscriptions.Domain.ValueObjects;
 using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Enums;
@@ -124,6 +125,7 @@ public sealed class Invoice : AggregateEntity
         }
 
         Number = number;
+        RaiseDomainEvent(new InvoiceIssued(Id, SubscriberId, number));
         return null;
     }
 
@@ -139,6 +141,7 @@ public sealed class Invoice : AggregateEntity
 
         Status = InvoiceStatus.Paid;
         PaidAt = at;
+        RaiseDomainEvent(new InvoicePaid(Id, SubscriberId, at));
         return null;
     }
 
@@ -152,6 +155,7 @@ public sealed class Invoice : AggregateEntity
         }
 
         Status = InvoiceStatus.Void;
+        RaiseDomainEvent(new InvoiceVoided(Id, SubscriberId));
         return null;
     }
 

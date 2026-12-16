@@ -36,6 +36,7 @@ MasonLab.Subscriptions.Polar.PolarPaymentProvider.RefundAsync(MasonLab.Subscript
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.VerifyWebhook(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>
 MasonLab.Subscriptions.Polar.PolarProductMapper
+MasonLab.Subscriptions.Polar.PolarResilience
 MasonLab.Subscriptions.Polar.PolarSubscriptionMapper
 MasonLab.Subscriptions.Polar.PolarWebhookVerifier
 Microsoft.Extensions.DependencyInjection.PolarServiceCollectionExtensions
@@ -53,6 +54,9 @@ static MasonLab.Subscriptions.Polar.PolarEventMapper.Map(string! type, string! p
 static MasonLab.Subscriptions.Polar.PolarEventMapper.RefundStatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
 static MasonLab.Subscriptions.Polar.PolarEventMapper.TypeOf(string! payload) -> string?
 static MasonLab.Subscriptions.Polar.PolarProductMapper.Map(System.Text.Json.JsonElement product) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct?
+static MasonLab.Subscriptions.Polar.PolarResilience.Configure(Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions! options) -> void
+static MasonLab.Subscriptions.Polar.PolarResilience.IsTransientFailure(Polly.Outcome<System.Net.Http.HttpResponseMessage!> outcome) -> bool
+static MasonLab.Subscriptions.Polar.PolarResilience.UsePolarResilience(this Microsoft.Extensions.DependencyInjection.IHttpClientBuilder! builder) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
 static MasonLab.Subscriptions.Polar.PolarSubscriptionMapper.Map(System.Text.Json.JsonElement subscription) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState?
 static MasonLab.Subscriptions.Polar.PolarSubscriptionMapper.StatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
 static MasonLab.Subscriptions.Polar.PolarWebhookVerifier.KeyFor(string! secret, System.DateTimeOffset? createdAt) -> byte[]!

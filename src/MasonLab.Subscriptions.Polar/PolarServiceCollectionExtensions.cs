@@ -15,7 +15,10 @@ public static class PolarServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Sets the options in code; optional.</param>
-    /// <returns>The HTTP client builder, to add handlers. Never add retries for POST: Polar has no idempotency key.</returns>
+    /// <returns>
+    /// The HTTP client builder, to add handlers. It already carries <see cref="PolarResilience"/>: never add retries for
+    /// POST, Polar has no idempotency key.
+    /// </returns>
     public static IHttpClientBuilder AddPolarPayments(this IServiceCollection services, Action<PolarOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -27,6 +30,6 @@ public static class PolarServiceCollectionExtensions
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddTransient<IPaymentProvider>(provider => provider.GetRequiredService<PolarPaymentProvider>());
-        return services.AddHttpClient<PolarPaymentProvider>();
+        return services.AddHttpClient<PolarPaymentProvider>().UsePolarResilience();
     }
 }

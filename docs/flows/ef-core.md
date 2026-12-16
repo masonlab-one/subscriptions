@@ -140,7 +140,7 @@ empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit]
 | Class | Members |
 | --- | --- |
 | `SubscriptionModelBuilderExtensions` | `modelBuilder.ApplySubscriptionModel(options)` |
-| `SubscriptionModelOptions` | `Schema`, `TablePrefix`, `JsonColumnType`, `MoneyPrecision`, `MoneyScale` |
+| `SubscriptionModelOptions` | `Schema`, `TablePrefix`, `JsonColumnType`, `MoneyPrecision`, `MoneyScale`, `ColumnNaming`, `SubscriberFilter` |
 | `SubscriptionDbContextOptionsExtensions` | `optionsBuilder.UseSubscriptions()`: the revision interceptor and the own-token convention |
 | `SubscriptionSweepClaims` | `context.ClaimDueAsync(now, lease, take, ct)`, `context.ReleaseClaim(subscription)` |
 | `PaymentWebhookInbox` | `contexts.ReceiveAsync(provider, envelope, receivedAt)` on your `IDbContextFactory` |
@@ -152,6 +152,7 @@ empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit]
 | `plans` | `Plan` | |
 | `prices` | `Price` | plan + currency + interval |
 | `plan_grants` | `PlanGrant` | |
+| `plan_feature_lines` | `PlanFeatureLine` | unique plan + position |
 | `subscriptions` | `Subscription` | subscriber; `RenewalAt` (sweeps); unique provider key |
 | `invoices` | `Invoice` | unique `Number`; subscriber + issued; subscription + status |
 | `payments` | `Payment` | unique provider + normalized reference |
@@ -161,6 +162,41 @@ empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit]
 Lists and maps (provider price ids, bands, invoice lines, plans held) are JSON columns. Shadow columns you do not see on
 the entities: `Revision` (concurrency), `ProviderKey` (`provider:subscriptionId`, unique once bound) and `ClaimedUntil`
 (sweep leases).
+
+## Column names
+
+Columns are named after the properties (`SubscriberId`). Set `ColumnNaming.SnakeCase` for `subscriber_id`, the usual
+style on PostgreSQL:
+
+```csharp
+modelBuilder.ApplySubscriptionModel(new SubscriptionModelOptions { ColumnNaming = ColumnNaming.SnakeCase });
+```
+
+Choose it before the first migration: switching later renames every column.
+
+## Scoping to one subscriber
+
+When one database holds many subscribers (organizations, workspaces, users), set `SubscriberFilter` to a condition on
+the subscriber id. It becomes a named query filter on subscriptions, invoices, payments and subscriber overrides, so a
+query in a request only sees the current subscriber's rows:
+
+```csharp
+public sealed class BillingContext(DbContextOptions<BillingContext> options) : DbContext(options)
+{
+    public string? CurrentSubscriberId { get; set; }   // set per request
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+        modelBuilder.ApplySubscriptionModel(new SubscriptionModelOptions
+        {
+            SubscriberFilter = subscriberId => CurrentSubscriberId == null || subscriberId == CurrentSubscriberId,
+        });
+}
+```
+
+Refer to a member of your context in the condition (as above), so EF Core reads its value on every query. Admin screens
+and background jobs turn the filter off by name:
+`context.Set<Invoice>().IgnoreQueryFilters([SubscriptionModelBuilderExtensions.SubscriberFilterName])`.
+`ClaimDueAsync` already does, so the sweep sees every subscriber. Plans, prices and the webhook inbox are not filtered.
 
 ## Concurrency
 

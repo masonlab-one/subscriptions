@@ -26,6 +26,15 @@ var pro = new Plan("Pro") { TrialDays = 14, GraceDays = 7, MoneyBackDays = 30 };
 | `TrialDays` | Free days a new subscription starts with; 0 for none. See [Trials](trials.md) |
 | `GraceDays` | Full access after a trial ends unpaid or payment retries run out; 0 locks at once |
 | `MoneyBackDays` | How long after a payment the subscriber may ask for a refund; 0 for none |
+| `Position` | Where the plan is shown among the others; lower first. Default 0 |
+
+`PricingOrder.Of(plans)` puts plans in display order: by `Position`, then by name (ordinal, the same in every culture),
+then by id, so a pricing page and a report list them the same way every time.
+
+With the EF Core package, each plan can also carry the lines of its pricing card as `PlanFeatureLine` rows:
+`Position` (unique per plan), `Kind` (`PlanLineKind.Included`, `Excluded` or `Limit`), `Text` (up to 200 characters),
+an optional `Tooltip` and an optional `EntitlementKey` that ties the line to a feature or seat grant. They are display
+text only: what a subscriber may use still comes from [Entitlements](entitlements.md).
 
 `pro.Retire()` stops new subscribers choosing the plan; everyone on it keeps it (`IsRetired`). What a plan entitles
 (features, seats, limits) is not on the plan: see [Entitlements](entitlements.md).

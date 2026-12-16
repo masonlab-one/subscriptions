@@ -132,6 +132,8 @@ order id as `Reference` (unique per provider, so a replay is refused). `NetAmoun
 convert with `CurrencyMinorUnits.FromMinor(amount, currency)`. `DiscountAmountMinor` and `IsProrated` explain a lower
 amount (an intro price, a coupon, an upgrade). If the order's period ends later than yours, call
 `SubscriptionLifecycle.Pay(subscription, order.PaidAt, order.PeriodEnd)`; a period already applied changes nothing.
+`ProviderPayments.InvoiceOrder` and `RecordOrder` issue that invoice and record the payment for you (see
+[Writing a payment provider](providers.md#turning-orders-into-invoices)).
 
 `OneOffOrderPaid` carries a `ProviderOneOffOrder`: the `OrderId` (use it as the payment's reference), your `PurchaseId`
 and `SubscriberId` from checkout, `NetAmountMinor` and `Currency`, and `PaidAt`. Find your purchase by `PurchaseId`,

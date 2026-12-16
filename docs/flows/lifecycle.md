@@ -95,6 +95,31 @@ You rarely call the edges one by one. `SubscriptionLifecycle` picks the right on
 `BillingCycle.StepFor(subscription, paidPeriodEnd)` returns the `PaymentStep` a payment would take: `Start`, `Renew`,
 `Recover` or `None`.
 
+## Domain events
+
+`Subscription`, `Invoice` and `Payment` derive from `AggregateEntity` and raise a domain event on every change that
+succeeds; a refused change raises none. Read them from `DomainEvents` after saving, hand them to your own dispatcher
+(an outbox, a message bus or plain handlers) and call `ClearDomainEvents()`.
+
+| Raised by | Events |
+| --- | --- |
+| `Subscription` | `SubscriptionTrialStarted`, `SubscriptionTrialExtended`, `SubscriptionActivated`, `SubscriptionRenewed`, `SubscriptionCycleRestarted`, `SubscriptionPastDue`, `SubscriptionRecovered`, `SubscriptionGraceEntered`, `SubscriptionLocked`, `SubscriptionUnlocked`, `SubscriptionCancelScheduled`, `SubscriptionCancelUndone`, `SubscriptionEnded`, `SubscriptionPlanChanged` |
+| `Invoice` | `InvoiceIssued` (when numbered), `InvoicePaid`, `InvoiceVoided` |
+| `Payment` | `PaymentRecorded`, `PaymentDisputed`, `PaymentDisputeCleared` |
+
+Every event carries the subscriber id, so a handler can route it without loading the record. Transitions that move
+from one state to another also carry `PreviousState`.
+
+```csharp
+await context.SaveChangesAsync(ct);
+foreach (var domainEvent in subscription.DomainEvents)
+{
+    await dispatcher.PublishAsync(domainEvent, ct);   // your own dispatcher
+}
+
+subscription.ClearDomainEvents();
+```
+
 ## Entitlement version
 
 `EntitlementVersion` rises on every change that can change what the subscriber may use. Put it in your cache key for

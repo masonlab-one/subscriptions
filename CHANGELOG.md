@@ -14,8 +14,24 @@ in `PublicAPI.*.txt`) needs a new major version.
   webhooks, entitlements, renewals and the sweep, plan changes, cancellation, manual billing, refunds and disputes,
   and writing a payment provider.
 - Documentation: a Requirements section in getting started and a troubleshooting page.
+- Domain events: `Subscription`, `Invoice` and `Payment` raise an event on every change that succeeds
+  (`SubscriptionActivated`, `SubscriptionRenewed`, `InvoicePaid`, `PaymentRecorded` and 16 more), for your own
+  dispatcher. `Payment` is now an `AggregateEntity`.
+- `ManualBilling.InvoiceUpgrade`, `RecordUpgradePayment` and `CompleteUpgrade`: an immediate upgrade billed by hand,
+  less the unused time of the current period and account credit (`UpgradeInvoice` returns the excess credit).
+- `ProviderPayments`: one invoice per paid provider order (`InvoiceOrder`, `RecordOrder`), the settle check
+  (`CheckOrder`, `DiscountTaken`) and the refund check (`CheckRefund`).
+- `Plan.Position` and `PricingOrder.Of`: the order plans are shown in.
+- `SubscriptionError.RetryAt` and `ProviderRetryAfter`: when a throttled provider asked to be called again.
+- EF Core: `SubscriptionModelOptions.SubscriberFilter`, a named query filter (`SubscriberFilterName`) that scopes
+  subscriptions, invoices, payments and overrides to one subscriber; the sweep ignores it.
+- EF Core: `SubscriptionModelOptions.ColumnNaming` (`AsIs` or `SnakeCase`).
+- EF Core: `PlanFeatureLine` (table `plan_feature_lines`) for the lines of a plan's pricing card, with `PlanLineKind`.
+- Polar: `PolarResilience`, added by `AddPolarPayments` in place of any default pipeline: reads retried once, POST and
+  PATCH never, a 429 neither retried nor counted by the circuit breaker. Polar's `Retry-After` fills `RetryAt`.
 
 ### Changed
+- `MasonLab.Subscriptions.Polar` depends on `Microsoft.Extensions.Http.Resilience`.
 - Release steps moved from `CONTRIBUTING.md` to `RELEASING.md`; the docs now cover only what package users need.
 
 ### Fixed

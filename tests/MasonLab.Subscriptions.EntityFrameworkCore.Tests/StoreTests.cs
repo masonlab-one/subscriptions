@@ -60,6 +60,7 @@ public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
         {
             context.AddRange(plan, price, subscription, invoice, payment);
             context.Add(PlanGrant.For(plan.Id, EntitlementGrant.Seats(5)));
+            context.Add(new PlanFeatureLine { PlanId = plan.Id, Kind = PlanLineKind.Limit, Text = "Up to 5 seats", Tooltip = "Add more any time", EntitlementKey = "seats" });
             await context.SaveChangesAsync(Ct);
         }
 
@@ -91,6 +92,8 @@ public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
             (await context.Set<Payment>().SingleAsync(Ct)).NormalizedReference.Should().Be("IBFT-1");
             (await context.Set<Plan>().SingleAsync(Ct)).MoneyBackDays.Should().Be(30);
             (await context.Set<PlanGrant>().SingleAsync(Ct)).ToGrant().Should().Be(EntitlementGrant.Seats(5));
+            var line = await context.Set<PlanFeatureLine>().SingleAsync(Ct);
+            (line.Kind, line.Text, line.Tooltip, line.EntitlementKey).Should().Be((PlanLineKind.Limit, "Up to 5 seats", "Add more any time", "seats"));
         }
     }
 

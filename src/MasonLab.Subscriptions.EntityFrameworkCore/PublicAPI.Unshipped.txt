@@ -18,6 +18,22 @@ MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.P
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ProviderEventId.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ReceivedAt.get -> System.DateTime
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ReceivedAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.EntitlementKey.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.EntitlementKey.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Id.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Id.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Kind.get -> MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Kind.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.PlanFeatureLine() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.PlanId.get -> System.Guid
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.PlanId.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Position.get -> int
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Position.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Text.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Text.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Tooltip.get -> string?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.Tooltip.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Amount.get -> long?
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.Amount.set -> void
@@ -50,7 +66,12 @@ MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.Su
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.SubscriberId.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.SubscriberOverride() -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.SubscriberOverride.ToGrant() -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming.AsIs = 0 -> MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming.SnakeCase = 1 -> MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.ColumnNaming.get -> MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.ColumnNaming
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.ColumnNaming.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.JsonColumnType.get -> string?
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.JsonColumnType.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyPrecision.get -> int
@@ -59,6 +80,8 @@ MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.Subscripti
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.MoneyScale.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.Schema.get -> string?
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.Schema.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.SubscriberFilter.get -> System.Linq.Expressions.Expression<System.Func<string!, bool>!>?
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.SubscriberFilter.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.SubscriptionModelOptions() -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.get -> string?
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.set -> void
@@ -66,9 +89,13 @@ MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhook
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims
+const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxEntitlementKeyLength = 128 -> int
+const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxTextLength = 200 -> int
+const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxTooltipLength = 500 -> int
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ClaimedUntilProperty = "ClaimedUntil" -> string!
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ProviderKeyProperty = "ProviderKey" -> string!
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.RevisionProperty = "Revision" -> string!
+const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.SubscriberFilterName = "MasonLab.Subscriptions.Subscriber" -> string!
 static MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.For(System.Guid planId, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant! grant) -> MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ReceiveAsync<TContext>(this Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.DateTime receivedAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent?>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ToEnvelope(this MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent! row) -> MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!

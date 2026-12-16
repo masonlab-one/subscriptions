@@ -14,12 +14,22 @@ namespace MasonLab.Subscriptions.EntityFrameworkCore.Tests;
 /// <param name="JsonColumnType">Passed to <see cref="SubscriptionModelOptions.JsonColumnType"/>.</param>
 /// <param name="Extra">What the app maps on top, such as a database's own concurrency token.</param>
 /// <param name="TablePrefix">Passed to <see cref="SubscriptionModelOptions.TablePrefix"/>.</param>
+/// <param name="Naming">Passed to <see cref="SubscriptionModelOptions.ColumnNaming"/>.</param>
+/// <param name="Scoped">Adds a subscriber filter that reads <see cref="BillingContext.CurrentSubscriber"/>.</param>
 public sealed record TestModel(
-    string Name, string? JsonColumnType = null, Action<ModelBuilder>? Extra = null, string? TablePrefix = "billing_");
+    string Name,
+    string? JsonColumnType = null,
+    Action<ModelBuilder>? Extra = null,
+    string? TablePrefix = "billing_",
+    ColumnNaming Naming = ColumnNaming.AsIs,
+    bool Scoped = false);
 
 public sealed class BillingContext(DbContextOptions<BillingContext> options, TestModel model) : DbContext(options)
 {
     public TestModel Variant { get; } = model;
+
+    /// <summary>The subscriber a scoped model shows; null shows every subscriber.</summary>
+    public string? CurrentSubscriber { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +37,11 @@ public sealed class BillingContext(DbContextOptions<BillingContext> options, Tes
         {
             o.TablePrefix = Variant.TablePrefix;
             o.JsonColumnType = Variant.JsonColumnType;
+            o.ColumnNaming = Variant.Naming;
+            if (Variant.Scoped)
+            {
+                o.SubscriberFilter = subscriberId => CurrentSubscriber == null || subscriberId == CurrentSubscriber;
+            }
         });
         Variant.Extra?.Invoke(modelBuilder);
     }

@@ -10,6 +10,12 @@ namespace MasonLab.Subscriptions.SharedKernel.Results;
 /// <param name="FieldErrors">The fields at fault, for a validation failure; null otherwise.</param>
 public sealed record SubscriptionError(string Code, string Message, IReadOnlyDictionary<string, string[]>? FieldErrors = null)
 {
+    /// <summary>
+    /// For <see cref="SubscriptionErrorCodes.ProviderUnavailable"/>: when the provider asked to be called again (its
+    /// <c>Retry-After</c>), so work that can wait holds off until then; null when it named no time.
+    /// </summary>
+    public DateTime? RetryAt { get; init; }
+
     /// <summary>A refused input.</summary>
     public static SubscriptionError Validation(string message, string? field = null) =>
         new(SubscriptionErrorCodes.Validation, message, field is null ? null : new Dictionary<string, string[]> { [field] = [message] });

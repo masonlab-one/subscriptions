@@ -50,6 +50,7 @@ public static class SubscriptionSweepClaims
             .ConfigureAwait(false);
 
         return await context.Set<Subscription>()
+            .IgnoreQueryFilters([SubscriptionModelBuilderExtensions.SubscriberFilterName])
             .Where(s => ids.Contains(s.Id)
                 && EF.Property<DateTime?>(s, SubscriptionModelBuilderExtensions.ClaimedUntilProperty) == claimedUntil)
             .OrderBy(s => s.RenewalAt)
@@ -67,7 +68,7 @@ public static class SubscriptionSweepClaims
     }
 
     private static IQueryable<Subscription> Due(DbContext context, DateTime now) =>
-        context.Set<Subscription>().Where(s => s.RenewalAt <= now
+        context.Set<Subscription>().IgnoreQueryFilters([SubscriptionModelBuilderExtensions.SubscriberFilterName]).Where(s => s.RenewalAt <= now
             && (EF.Property<DateTime?>(s, SubscriptionModelBuilderExtensions.ClaimedUntilProperty) == null
                 || EF.Property<DateTime?>(s, SubscriptionModelBuilderExtensions.ClaimedUntilProperty) <= now));
 }

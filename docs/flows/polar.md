@@ -121,14 +121,24 @@ Every call returns a result, never throws for Polar's answers:
 
 | Code | Meaning |
 | --- | --- |
-| `ProviderUnavailable` | Polar was down, throttled or timed out. Try again later. |
+| `ProviderUnavailable` | Polar was down, throttled or timed out. Try again later, after `RetryAt` when it is set. |
 | `ProviderSetup` | The token is missing, wrong or lacks a scope. Tell an operator. |
 | `Conflict` | Polar refused the request; `FieldErrors` names the fields. |
 | `NotFound` | The product, subscription or order does not exist. |
 
-POSTs (checkouts, customer sessions, refunds) are never retried, because Polar has no idempotency key and a retried
-refund could pay twice. `AddPolarPayments` returns the `IHttpClientBuilder`; if you add a resilience handler, retry GET
-only.
+`AddPolarPayments` adds Polar's own resilience pipeline (`PolarResilience`) and removes any default one your app adds
+to every client:
+
+- A read (GET) that fails with a 5xx, a 408 or a dropped connection is retried once, after half a second.
+- POSTs and PATCHes (checkouts, customer sessions, refunds, cancellation) are never retried, because Polar has no
+  idempotency key and a retried refund could pay twice.
+- Each attempt may take 4 seconds and the whole call 9, inside `PolarOptions.CallTimeout`.
+- A 429 is answered at once and does not count toward opening the circuit breaker. The error's `RetryAt` says when
+  Polar asked to be called again (its `Retry-After`, kept between 1 second and 15 minutes; 60 seconds when it names
+  none). Work that can wait, such as a reconciliation, should hold off until then.
+
+If you build your own client, `UsePolarResilience()` adds the same pipeline to any `IHttpClientBuilder`.
+`ProviderRetryAfter.Until(header, now)` reads a `Retry-After` value the same way for any provider.
 
 ---
 

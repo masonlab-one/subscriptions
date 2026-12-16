@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using MasonLab.Subscriptions.Application.Interfaces;
 using MasonLab.Subscriptions.Application.Providers.Models;
+using MasonLab.Subscriptions.Application.Providers.Services;
 using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Results;
 using Microsoft.Extensions.Logging;
@@ -19,8 +20,8 @@ namespace MasonLab.Subscriptions.Polar;
 /// subscription and orders, so each event finds its records.
 /// </summary>
 /// <remarks>
-/// A POST is never retried here: Polar takes no idempotency key, so a retried checkout or refund can happen twice. If you
-/// add a resilience handler to the HTTP client, limit its retries to GET.
+/// A POST is never retried: Polar takes no idempotency key, so a retried checkout or refund can happen twice.
+/// <see cref="PolarResilience"/> retries reads once and answers a 429 at once with the time to call again.
 /// </remarks>
 public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentRefunds
 {
@@ -290,7 +291,8 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
         using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
         ReportDeprecation(response, options.ApiVersion);
         var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        return new PolarResponse(response.StatusCode, text);
+        var retryAfter = response.Headers.TryGetValues(ProviderRetryAfter.Header, out var values) ? values.FirstOrDefault() : null;
+        return new PolarResponse(response.StatusCode, text, retryAfter);
     }
 
     // A success body read by the mapper; a refusal answered as the caller's to fix, an outage as unavailable.
@@ -333,8 +335,14 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
             HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
                 SubscriptionError.ProviderSetup("Polar refused the access token; check the token and its scopes."),
             HttpStatusCode.NotFound => SubscriptionError.NotFound("Polar has no such object."),
-            HttpStatusCode.TooManyRequests => SubscriptionError.ProviderUnavailable("Polar is throttling calls; try again later."),
-            _ when status >= 500 => SubscriptionError.ProviderUnavailable("Polar is unavailable; try again later."),
+            HttpStatusCode.TooManyRequests => SubscriptionError.ProviderUnavailable("Polar is throttling calls; try again later.") with
+            {
+                RetryAt = ProviderRetryAfter.Until(response.RetryAfter, _time.GetUtcNow().UtcDateTime),
+            },
+            _ when status >= 500 => SubscriptionError.ProviderUnavailable("Polar is unavailable; try again later.") with
+            {
+                RetryAt = response.RetryAfter is null ? null : ProviderRetryAfter.Until(response.RetryAfter, _time.GetUtcNow().UtcDateTime),
+            },
             _ => SubscriptionError.Validation("Polar refused the request."),
         };
     }
@@ -395,5 +403,5 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
     [LoggerMessage(Level = LogLevel.Warning, Message = "Polar API version {ApiVersion} is deprecated ({Deprecation}); sunset {Sunset}. Move PolarOptions.ApiVersion after checking Polar's changelog.")]
     private static partial void LogDeprecated(ILogger logger, string apiVersion, string deprecation, string sunset);
 
-    private readonly record struct PolarResponse(HttpStatusCode Status, string Body);
+    private readonly record struct PolarResponse(HttpStatusCode Status, string Body, string? RetryAfter);
 }

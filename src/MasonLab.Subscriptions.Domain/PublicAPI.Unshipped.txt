@@ -39,6 +39,8 @@ MasonLab.Subscriptions.Domain.Entities.Plan.MoneyBackDays.set -> void
 MasonLab.Subscriptions.Domain.Entities.Plan.Name.get -> string!
 MasonLab.Subscriptions.Domain.Entities.Plan.Name.set -> void
 MasonLab.Subscriptions.Domain.Entities.Plan.Plan(string! name, System.Guid? id = null) -> void
+MasonLab.Subscriptions.Domain.Entities.Plan.Position.get -> int
+MasonLab.Subscriptions.Domain.Entities.Plan.Position.set -> void
 MasonLab.Subscriptions.Domain.Entities.Plan.Retire() -> void
 MasonLab.Subscriptions.Domain.Entities.Plan.TrialDays.get -> int
 MasonLab.Subscriptions.Domain.Entities.Plan.TrialDays.set -> void
@@ -137,6 +139,244 @@ MasonLab.Subscriptions.Domain.Entities.Subscription.TouchEntitlements() -> void
 MasonLab.Subscriptions.Domain.Entities.Subscription.UndoCancel() -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 MasonLab.Subscriptions.Domain.Entities.Subscription.Unlock(System.DateTime periodStart, System.DateTime periodEnd) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 MasonLab.Subscriptions.Domain.Entities.Subscription.UseIntroPeriod() -> int?
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.InvoiceIssued!
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Deconstruct(out System.Guid InvoiceId, out string! SubscriberId, out string! Number) -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Equals(MasonLab.Subscriptions.Domain.Events.InvoiceIssued? other) -> bool
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.InvoiceIssued(System.Guid InvoiceId, string! SubscriberId, string! Number) -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Number.get -> string!
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Number.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.InvoiceIssued.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoicePaid
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.InvoicePaid!
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.Deconstruct(out System.Guid InvoiceId, out string! SubscriberId, out System.DateTime PaidAt) -> void
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.Equals(MasonLab.Subscriptions.Domain.Events.InvoicePaid? other) -> bool
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.InvoicePaid(System.Guid InvoiceId, string! SubscriberId, System.DateTime PaidAt) -> void
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.PaidAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.PaidAt.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.InvoicePaid.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.InvoiceVoided!
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.Deconstruct(out System.Guid InvoiceId, out string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.Equals(MasonLab.Subscriptions.Domain.Events.InvoiceVoided? other) -> bool
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.InvoiceVoided(System.Guid InvoiceId, string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.InvoiceVoided.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.Deconstruct(out System.Guid PaymentId, out System.Guid InvoiceId, out string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.Equals(MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? other) -> bool
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.PaymentDisputeCleared(System.Guid PaymentId, System.Guid InvoiceId, string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.PaymentId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.PaymentId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.PaymentDisputed!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.Deconstruct(out System.Guid PaymentId, out System.Guid InvoiceId, out string! SubscriberId, out System.DateTime DisputedAt) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.DisputedAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.DisputedAt.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.Equals(MasonLab.Subscriptions.Domain.Events.PaymentDisputed? other) -> bool
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.PaymentDisputed(System.Guid PaymentId, System.Guid InvoiceId, string! SubscriberId, System.DateTime DisputedAt) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.PaymentId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.PaymentId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputed.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.PaymentRecorded!
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Amount.get -> decimal
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Amount.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Currency.get -> string!
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Currency.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Deconstruct(out System.Guid PaymentId, out System.Guid InvoiceId, out string! SubscriberId, out decimal Amount, out string! Currency) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Equals(MasonLab.Subscriptions.Domain.Events.PaymentRecorded? other) -> bool
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.PaymentId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.PaymentId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.PaymentRecorded(System.Guid PaymentId, System.Guid InvoiceId, string! SubscriberId, decimal Amount, string! Currency) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.PaymentRecorded.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionActivated!
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.CycleId.get -> int
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.CycleId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, out int CycleId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionActivated? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.PreviousState.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.PreviousState.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.SubscriptionActivated(System.Guid SubscriptionId, string! SubscriberId, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, int CycleId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.PeriodEnd.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.PeriodEnd.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.SubscriptionCancelScheduled(System.Guid SubscriptionId, string! SubscriberId, System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.SubscriptionCancelUndone(System.Guid SubscriptionId, string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.CycleId.get -> int
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.CycleId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out int CycleId, out System.DateTime PeriodStart, out System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.PeriodEnd.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.PeriodEnd.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.PeriodStart.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.PeriodStart.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.SubscriptionCycleRestarted(System.Guid SubscriptionId, string! SubscriberId, int CycleId, System.DateTime PeriodStart, System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionEnded!
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionEnded? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.PreviousState.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.PreviousState.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.SubscriptionEnded(System.Guid SubscriptionId, string! SubscriberId, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered!
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, out System.DateTime GraceEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.GraceEndsAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.GraceEndsAt.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.PreviousState.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.PreviousState.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.SubscriptionGraceEntered(System.Guid SubscriptionId, string! SubscriberId, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, System.DateTime GraceEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionLocked!
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, out MasonLab.Subscriptions.SharedKernel.Enums.LockReason Reason) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionLocked? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.PreviousState.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.PreviousState.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.Reason.get -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.Reason.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.SubscriptionLocked(System.Guid SubscriptionId, string! SubscriberId, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState PreviousState, MasonLab.Subscriptions.SharedKernel.Enums.LockReason Reason) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue!
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.SubscriptionPastDue(System.Guid SubscriptionId, string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged!
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out System.Guid PreviousPlanId, out System.Guid PlanId, out System.Guid? PreviousPriceId, out System.Guid? PriceId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PlanId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PlanId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PreviousPlanId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PreviousPlanId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PreviousPriceId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PreviousPriceId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PriceId.get -> System.Guid?
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.PriceId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.SubscriptionPlanChanged(System.Guid SubscriptionId, string! SubscriberId, System.Guid PreviousPlanId, System.Guid PlanId, System.Guid? PreviousPriceId, System.Guid? PriceId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered!
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.SubscriptionRecovered(System.Guid SubscriptionId, string! SubscriberId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed!
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.CycleId.get -> int
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.CycleId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out int CycleId, out System.DateTime PeriodStart, out System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.PeriodEnd.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.PeriodEnd.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.PeriodStart.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.PeriodStart.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.SubscriptionRenewed(System.Guid SubscriptionId, string! SubscriberId, int CycleId, System.DateTime PeriodStart, System.DateTime PeriodEnd) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended!
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out System.DateTime TrialEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.SubscriptionTrialExtended(System.Guid SubscriptionId, string! SubscriberId, System.DateTime TrialEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.TrialEndsAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.TrialEndsAt.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted!
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out System.DateTime TrialEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.SubscriptionTrialStarted(System.Guid SubscriptionId, string! SubscriberId, System.DateTime TrialEndsAt) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.TrialEndsAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.TrialEndsAt.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked!
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.CycleId.get -> int
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.CycleId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.Deconstruct(out System.Guid SubscriptionId, out string! SubscriberId, out int CycleId) -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.Equals(MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked? other) -> bool
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.SubscriptionId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.SubscriptionId.init -> void
+MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.SubscriptionUnlocked(System.Guid SubscriptionId, string! SubscriberId, int CycleId) -> void
 MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant
 MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.<Clone>$() -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
 MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Amount.get -> long?
@@ -230,6 +470,66 @@ const MasonLab.Subscriptions.Domain.Entities.Payment.MaxReferenceLength = 128 ->
 const MasonLab.Subscriptions.Domain.Entities.Plan.MaxNameLength = 200 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxBands = 20 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxProviderPriceIdLength = 128 -> int
+override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.InvoicePaid.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.InvoicePaid.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.InvoicePaid.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.InvoiceVoided.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.InvoiceVoided.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.InvoiceVoided.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.PaymentRecorded.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.PaymentRecorded.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.PaymentRecorded.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.ToString() -> string!
 override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.GetHashCode() -> int
 override MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.ToString() -> string!
@@ -258,6 +558,46 @@ static MasonLab.Subscriptions.Domain.Entities.Price.CreateStep(System.Guid planI
 static MasonLab.Subscriptions.Domain.Entities.Price.MaxPeriodsWithin(int maxMonths, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> int
 static MasonLab.Subscriptions.Domain.Entities.Price.MonthsIn(MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> int
 static MasonLab.Subscriptions.Domain.Entities.Subscription.AccessFor(MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionState state) -> MasonLab.Subscriptions.SharedKernel.Enums.AccessState
+static MasonLab.Subscriptions.Domain.Events.InvoiceIssued.operator !=(MasonLab.Subscriptions.Domain.Events.InvoiceIssued? left, MasonLab.Subscriptions.Domain.Events.InvoiceIssued? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.InvoiceIssued.operator ==(MasonLab.Subscriptions.Domain.Events.InvoiceIssued? left, MasonLab.Subscriptions.Domain.Events.InvoiceIssued? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.InvoicePaid.operator !=(MasonLab.Subscriptions.Domain.Events.InvoicePaid? left, MasonLab.Subscriptions.Domain.Events.InvoicePaid? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.InvoicePaid.operator ==(MasonLab.Subscriptions.Domain.Events.InvoicePaid? left, MasonLab.Subscriptions.Domain.Events.InvoicePaid? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.InvoiceVoided.operator !=(MasonLab.Subscriptions.Domain.Events.InvoiceVoided? left, MasonLab.Subscriptions.Domain.Events.InvoiceVoided? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.InvoiceVoided.operator ==(MasonLab.Subscriptions.Domain.Events.InvoiceVoided? left, MasonLab.Subscriptions.Domain.Events.InvoiceVoided? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputed.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentDisputed? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputed? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputed.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentDisputed? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputed? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentRecorded.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentRecorded? left, MasonLab.Subscriptions.Domain.Events.PaymentRecorded? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentRecorded.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentRecorded? left, MasonLab.Subscriptions.Domain.Events.PaymentRecorded? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionActivated? left, MasonLab.Subscriptions.Domain.Events.SubscriptionActivated? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionActivated.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionActivated? left, MasonLab.Subscriptions.Domain.Events.SubscriptionActivated? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCancelScheduled? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCancelUndone? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted? left, MasonLab.Subscriptions.Domain.Events.SubscriptionCycleRestarted? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionEnded? left, MasonLab.Subscriptions.Domain.Events.SubscriptionEnded? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionEnded.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionEnded? left, MasonLab.Subscriptions.Domain.Events.SubscriptionEnded? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered? left, MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered? left, MasonLab.Subscriptions.Domain.Events.SubscriptionGraceEntered? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionLocked? left, MasonLab.Subscriptions.Domain.Events.SubscriptionLocked? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionLocked.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionLocked? left, MasonLab.Subscriptions.Domain.Events.SubscriptionLocked? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue? left, MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue? left, MasonLab.Subscriptions.Domain.Events.SubscriptionPastDue? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged? left, MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged? left, MasonLab.Subscriptions.Domain.Events.SubscriptionPlanChanged? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered? left, MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered? left, MasonLab.Subscriptions.Domain.Events.SubscriptionRecovered? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed? left, MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed? left, MasonLab.Subscriptions.Domain.Events.SubscriptionRenewed? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended? left, MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended? left, MasonLab.Subscriptions.Domain.Events.SubscriptionTrialExtended? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted? left, MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted? left, MasonLab.Subscriptions.Domain.Events.SubscriptionTrialStarted? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.operator !=(MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked? left, MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked.operator ==(MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked? left, MasonLab.Subscriptions.Domain.Events.SubscriptionUnlocked? right) -> bool
 static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Feature(string! key) -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
 static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.Seats(int seats) -> MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!
 static MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant.operator !=(MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? left, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant? right) -> bool
