@@ -70,6 +70,9 @@ public sealed class Plan : AggregateEntity
         set => _moneyBackDays = NotNegative(value);
     }
 
+    /// <summary>Where the plan is shown among the others: lower first (see <c>PricingOrder</c>). Default 0.</summary>
+    public int Position { get; set; }
+
     /// <summary>True once retired: subscribers on it keep it, new ones cannot choose it.</summary>
     public bool IsRetired { get; private set; }
 

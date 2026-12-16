@@ -258,8 +258,9 @@ if (envelope.IsSuccess && await contexts.ReceiveAsync(PaymentProviders.Polar, en
 - Every call is bounded by `CallTimeout`, and failures come back as errors, never exceptions: `ProviderUnavailable`
   (down, throttled, 5xx: retry later), `ProviderSetup` (token or scope: tell an operator), `Conflict` (Polar refused
   the request; `FieldErrors` names the fields) or `NotFound`.
-- POSTs are never retried: Polar has no idempotency key, so a retried checkout or refund can happen twice. If you add a
-  resilience handler to the returned `IHttpClientBuilder`, limit its retries to GET.
+- `AddPolarPayments` adds Polar's own resilience pipeline: reads are retried once, POSTs and PATCHes never (Polar has
+  no idempotency key, so a retried checkout or refund can happen twice), and a 429 comes back at once with `RetryAt`
+  set from Polar's `Retry-After`.
 
 ## Not included (yet)
 

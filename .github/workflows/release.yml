@@ -13,7 +13,7 @@ jobs:
       id-token: write
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -34,7 +34,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       mysql:
-        image: mysql:8.4
+        image: public.ecr.aws/docker/library/mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
         ports: ['3306:3306']
@@ -44,7 +44,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       oracle:
-        image: gvenzl/oracle-free:23-slim
+        image: ghcr.io/gvenzl/oracle-free:23-slim
         env:
           ORACLE_PASSWORD: sysTest1
           APP_USER: subs

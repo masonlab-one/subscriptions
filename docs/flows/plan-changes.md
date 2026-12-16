@@ -70,9 +70,28 @@ subscription.ChangePlan(targetPrice.PlanId, targetPrice, seats);
 SubscriptionLifecycle.PayUpgrade(subscription, periodStart: now, periodEnd: BillingPeriods.End(now, targetPrice.Interval));
 ```
 
-`PayUpgrade` restarts the cycle on the upgrade day (recovering a PastDue subscription first). With a provider such as
-Polar, the provider prorates and charges; its order event arrives with `IsProrated` set and the subscription event moves
-your period.
+`PayUpgrade` restarts the cycle on the upgrade day (recovering a PastDue subscription first).
+
+Billing by hand, `ManualBilling` does all of the above in two calls. Nothing changes until the invoice is paid:
+
+```csharp
+var upgrade = ManualBilling.InvoiceUpgrade(
+    subscription, proPlan, currentPrice, targetPrice, quantity: seats, at: now, dueDays: 3, creditBalance: accountCredit);
+// upgrade.Value.Invoice: a Charge line, less an UnusedTimeCredit line and an AccountCredit line when they apply.
+// upgrade.Value.ExcessCredit: unused credit beyond the total, to keep as account credit.
+// Both come back as an UpgradeInvoice.
+
+var payment = ManualBilling.RecordUpgradePayment(
+    subscription, upgrade.Value!.Invoice, targetPrice, seats, amount, "bank transfer", reference, receivedAt);
+```
+
+A zero total needs no payment: `ManualBilling.CompleteUpgrade(subscription, invoice, targetPrice, seats, now)`. A
+downgrade, a change during a trial and an unchanged price are refused (`Conflict`); change or schedule those directly.
+If the current period was billed at an introductory price, pass what was paid as `paidForCurrentPeriod`, so the credit
+is not worked out from the full price.
+
+With a provider such as Polar, the provider prorates and charges; its order event arrives with `IsProrated` set and
+the subscription event moves your period.
 
 ## At the renewal
 

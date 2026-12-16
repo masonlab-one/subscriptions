@@ -65,6 +65,10 @@ MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Applied = 0 -> Mason
 MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.AwaitingPayment = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
 MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Cleared = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
 MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome.Scheduled = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanChangeOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind.Excluded = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind.Included = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind
+MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind.Limit = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PlanLineKind
 MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
 MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode.Graduated = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
 MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode.WholeQuantity = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PriceBandMode
@@ -131,6 +135,8 @@ MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.FieldErrors.get ->
 MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.FieldErrors.init -> void
 MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Message.get -> string!
 MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.Message.init -> void
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.RetryAt.get -> System.DateTime?
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.RetryAt.init -> void
 MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.SubscriptionError(string! Code, string! Message, System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>? FieldErrors = null) -> void
 MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes
 const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Manual = "Manual" -> string!

@@ -1,5 +1,6 @@
 using MasonLab.SharedKernel.Entities.Extensions;
 using MasonLab.SharedKernel.Entities.Models;
+using MasonLab.Subscriptions.Domain.Events;
 using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Enums;
 using MasonLab.Subscriptions.SharedKernel.Results;
@@ -11,7 +12,7 @@ namespace MasonLab.Subscriptions.Domain.Entities;
 /// transfer, wallet or cash receipt). <see cref="NormalizedReference"/> is what a unique index should cover, so one
 /// receipt is never recorded twice.
 /// </summary>
-public sealed class Payment : Entity
+public sealed class Payment : AggregateEntity
 {
     private Payment(Guid invoiceId, string subscriberId, string provider, string method, string currency, string reference)
     {
@@ -97,7 +98,9 @@ public sealed class Payment : Entity
             ReceivedAt = receivedAt,
             Status = PaymentStatus.Received,
         };
-        return Result.Success(payment.WithId(id));
+        payment = payment.WithId(id);
+        payment.RaiseDomainEvent(new PaymentRecorded(payment.Id, invoice.Id, payment.SubscriberId, amount, payment.Currency));
+        return Result.Success(payment);
     }
 
     /// <summary>The reference as the unique index compares it: trimmed and upper case.</summary>
@@ -121,6 +124,7 @@ public sealed class Payment : Entity
 
         Status = PaymentStatus.Disputed;
         DisputedAt = at;
+        RaiseDomainEvent(new PaymentDisputed(Id, InvoiceId, SubscriberId, at));
         return null;
     }
 
@@ -135,6 +139,7 @@ public sealed class Payment : Entity
 
         Status = PaymentStatus.Received;
         DisputedAt = null;
+        RaiseDomainEvent(new PaymentDisputeCleared(Id, InvoiceId, SubscriberId));
         return null;
     }
 

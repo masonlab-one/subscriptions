@@ -27,6 +27,8 @@ var refund = await refunds.Value!.RefundAsync(request, ct);
   refused (`Validation`). It succeeds at once.
 - **Polar**: the refund is usually `Pending` at first. Polar then sends `refund.created` and `refund.updated` webhooks,
   mapped to `PaymentEventKind.Refund` with a `ProviderRefundReport` (amount in minor units, status, order id).
+  `ProviderPayments.CheckRefund(report, payment)` confirms it matches the payment's order and currency and is no more
+  than was paid.
 - Polar refunds are POSTs and are never retried: check the result before trying again, or the money goes back twice.
 
 Use `Invoice.MoneyBackDays` and the payment's `ReceivedAt` to decide whether a request is inside the window.

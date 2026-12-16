@@ -61,6 +61,23 @@ type and payload). `MapEvent` turns it into `PaymentEventFacts`:
 are ordered. Map statuses onto `ProviderStatus`, and set `Ended` when the provider will never bill it again.
 `GetSubscriptionAsync` returns the same record read fresh, because the payload of an old event may be stale.
 
+## Turning orders into invoices
+
+`ProviderPayments` keeps your invoices and payments in step with the provider, one invoice per paid order:
+
+```csharp
+var invoice = ProviderPayments.InvoiceOrder(order, subscription, plan);            // one line, the provider's discount shown
+var payment = ProviderPayments.RecordOrder(order, invoice.Value!, provider, "card"); // marks the invoice paid
+```
+
+`RecordOrder` refuses an order in another currency or one that paid less than the invoice total, unless the provider's
+discount covers the gap or the order is prorated (`IsProrated`, a mid-period change). `CheckOrder(order, invoice)`
+runs that check alone, against an invoice you issued yourself, and `DiscountTaken(order, invoice)` says how much of the
+discount the invoice needed. Neither moves the subscription: the provider's subscription event does that.
+
+For a reported refund, `CheckRefund(refund, payment)` confirms it is for the payment's order, in its currency, and no
+more than was paid.
+
 ## Registering
 
 ```csharp

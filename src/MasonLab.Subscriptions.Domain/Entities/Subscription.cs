@@ -1,4 +1,5 @@
 using MasonLab.SharedKernel.Entities.Models;
+using MasonLab.Subscriptions.Domain.Events;
 using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Enums;
 using MasonLab.Subscriptions.SharedKernel.Results;
@@ -11,8 +12,8 @@ namespace MasonLab.Subscriptions.Domain.Entities;
 /// <see cref="SubscriptionErrorCodes.Conflict"/> error and changes nothing.
 /// </summary>
 /// <remarks>
-/// Every instant is UTC. The object does no I/O: store it however you like, and raise your own events from the
-/// transitions you call. The README lists every edge of the state machine.
+/// Every instant is UTC. The object does no I/O: store it however you like. Each successful transition raises a domain
+/// event from <c>MasonLab.Subscriptions.Domain.Events</c> into <c>DomainEvents</c>; dispatch and clear them after saving.
 /// </remarks>
 public sealed class Subscription : AggregateEntity
 {
@@ -196,13 +197,15 @@ public sealed class Subscription : AggregateEntity
         }
 
         SetPeriod(start, trialEndsAt);
+        RaiseDomainEvent(new SubscriptionTrialStarted(Id, SubscriberId, trialEndsAt));
         return null;
     }
 
     /// <summary>Incomplete, Trialing or Grace to Active, on a payment or by an operator, starting a new cycle.</summary>
     public SubscriptionError? Activate(DateTime periodStart, DateTime periodEnd)
     {
-        var lapsed = State == SubscriptionState.Grace;
+        var previous = State;
+        var lapsed = previous == SubscriptionState.Grace;
         var refused = RequireOrdered(periodStart, periodEnd) ?? Move(ActivatableFrom, SubscriptionState.Active, ProviderStatus.Active);
         if (refused is not null)
         {
@@ -216,24 +219,45 @@ public sealed class Subscription : AggregateEntity
         }
 
         StartCycle(periodStart, periodEnd, restart: true);
+        RaiseDomainEvent(new SubscriptionActivated(Id, SubscriberId, previous, CycleId));
         return null;
     }
 
     /// <summary>Active to PastDue: a renewal payment failed.</summary>
-    public SubscriptionError? MarkPastDue() => Move(ActiveOnly, SubscriptionState.PastDue, ProviderStatus.PastDue);
+    public SubscriptionError? MarkPastDue()
+    {
+        if (Move(ActiveOnly, SubscriptionState.PastDue, ProviderStatus.PastDue) is { } refused)
+        {
+            return refused;
+        }
+
+        RaiseDomainEvent(new SubscriptionPastDue(Id, SubscriberId));
+        return null;
+    }
 
     /// <summary>PastDue to Active: the retried payment succeeded.</summary>
-    public SubscriptionError? Recover() => Move(PastDueOnly, SubscriptionState.Active, ProviderStatus.Active);
+    public SubscriptionError? Recover()
+    {
+        if (Move(PastDueOnly, SubscriptionState.Active, ProviderStatus.Active) is { } refused)
+        {
+            return refused;
+        }
+
+        RaiseDomainEvent(new SubscriptionRecovered(Id, SubscriberId));
+        return null;
+    }
 
     /// <summary>Trialing (the trial ended unpaid) or PastDue (retries ran out) to Grace, until <paramref name="graceEndsAt"/>.</summary>
     public SubscriptionError? EnterGrace(DateTime graceEndsAt)
     {
+        var previous = State;
         if (Move(GraceableFrom, SubscriptionState.Grace, ProviderStatus.Unpaid) is { } refused)
         {
             return refused;
         }
 
         GraceEndsAt = graceEndsAt;
+        RaiseDomainEvent(new SubscriptionGraceEntered(Id, SubscriberId, previous, graceEndsAt));
         return null;
     }
 
@@ -254,11 +278,13 @@ public sealed class Subscription : AggregateEntity
         };
         var providerStatus = reason == LockReason.GraceEnded ? ProviderStatus.Unpaid : ProviderStatus.Canceled;
 
+        var previous = State;
         var refused = Move(allowedFrom, SubscriptionState.Locked, providerStatus);
         if (refused is null)
         {
             // A lapsed subscription comes back on full prices: its introduction ended with it.
             ForfeitIntro();
+            RaiseDomainEvent(new SubscriptionLocked(Id, SubscriberId, previous, reason));
         }
 
         return refused;
@@ -270,6 +296,7 @@ public sealed class Subscription : AggregateEntity
     /// </summary>
     public SubscriptionError? End()
     {
+        var previous = State;
         if (Move(EndableFrom, SubscriptionState.Locked, ProviderStatus.Canceled) is { } refused)
         {
             return refused;
@@ -279,6 +306,7 @@ public sealed class Subscription : AggregateEntity
         PendingPriceId = null;
         PendingQuantity = null;
         ForfeitIntro();
+        RaiseDomainEvent(new SubscriptionEnded(Id, SubscriberId, previous));
         return null;
     }
 
@@ -293,6 +321,7 @@ public sealed class Subscription : AggregateEntity
 
         CancelAtPeriodEnd = false;
         StartCycle(periodStart, periodEnd, restart: true);
+        RaiseDomainEvent(new SubscriptionUnlocked(Id, SubscriberId, CycleId));
         return null;
     }
 
@@ -325,6 +354,7 @@ public sealed class Subscription : AggregateEntity
         PendingPriceId = null;
         PendingQuantity = null;
         EntitlementVersion++;
+        RaiseDomainEvent(new SubscriptionCancelScheduled(Id, SubscriberId, PeriodEnd));
         return null;
     }
 
@@ -341,6 +371,7 @@ public sealed class Subscription : AggregateEntity
         CancellationNote = null;
         CancelRequestedAt = null;
         EntitlementVersion++;
+        RaiseDomainEvent(new SubscriptionCancelUndone(Id, SubscriberId));
         return null;
     }
 
@@ -355,8 +386,10 @@ public sealed class Subscription : AggregateEntity
             return refused;
         }
 
-        StartCycle(PeriodEnd, periodEnd, restart: false);
+        var periodStart = PeriodEnd;
+        StartCycle(periodStart, periodEnd, restart: false);
         EntitlementVersion++;
+        RaiseDomainEvent(new SubscriptionRenewed(Id, SubscriberId, CycleId, periodStart, periodEnd));
         return null;
     }
 
@@ -374,6 +407,7 @@ public sealed class Subscription : AggregateEntity
 
         CancelAtPeriodEnd = false;
         StartCycle(periodStart, periodEnd, restart: true);
+        RaiseDomainEvent(new SubscriptionCycleRestarted(Id, SubscriberId, CycleId, periodStart, periodEnd));
         return null;
     }
 
@@ -392,6 +426,7 @@ public sealed class Subscription : AggregateEntity
 
         SetPeriod(PeriodStart, trialEndsAt);
         EntitlementVersion++;
+        RaiseDomainEvent(new SubscriptionTrialExtended(Id, SubscriberId, trialEndsAt));
         return null;
     }
 
@@ -420,6 +455,8 @@ public sealed class Subscription : AggregateEntity
         }
 
         var eligible = IsIntroEligible(planId);
+        var previousPlanId = PlanId;
+        var previousPriceId = PriceId;
 
         // Leaving the plan forfeits what is left of its introductory price; coming back never grants another.
         if (planId != PlanId)
@@ -439,6 +476,11 @@ public sealed class Subscription : AggregateEntity
         PendingQuantity = null;
         Quantity = price?.FitQuantity(quantity ?? Quantity);
         EntitlementVersion++;
+        if (previousPlanId != planId || previousPriceId != PriceId)
+        {
+            RaiseDomainEvent(new SubscriptionPlanChanged(Id, SubscriberId, previousPlanId, planId, previousPriceId, PriceId));
+        }
+
         if (!eligible || price is not { HasIntro: true })
         {
             return false;

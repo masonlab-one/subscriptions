@@ -25,7 +25,8 @@ Common problems, what causes them and the fix. Each links to the page with the d
 | Webhooks fail right after a secret rotation | Deliveries signed with the old secret are still arriving. | Keep the old secret in `PreviousWebhookSecret` until they stop ([Polar](flows/polar.md)). |
 | Some deliveries are refused as replays | The server clock is off, or deliveries were retried late. | Sync the clock; widen `WebhookTolerance` only if you must ([Polar](flows/polar.md)). |
 | The same event seems to arrive twice | Providers retry deliveries. | The inbox stores each provider event once and returns null for a repeat: skip it ([Webhooks](flows/webhooks.md)). |
-| A result fails with `ProviderUnavailable` | The provider was down, throttled or timed out. | Try again later ([Polar](flows/polar.md)). |
+| A result fails with `ProviderUnavailable` | The provider was down, throttled or timed out. | Try again later; when the error's `RetryAt` is set, not before then ([Polar](flows/polar.md)). |
+| Queries return nothing for another subscriber, or an admin screen sees one subscriber only | `SubscriberFilter` is set and scopes every query to the current subscriber. | For admin screens and jobs, call `IgnoreQueryFilters([SubscriptionModelBuilderExtensions.SubscriberFilterName])` ([EF Core storage](flows/ef-core.md#scoping-to-one-subscriber)). |
 | A result fails with `ProviderSetup` | The access token is missing, wrong or lacks a scope. | Fix the token in configuration ([Polar](flows/polar.md)). |
 
 ## Renewals and access

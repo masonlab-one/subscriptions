@@ -8,7 +8,7 @@ namespace MasonLab.Subscriptions.Tests;
 
 /// <summary>
 /// Each state-machine edge moves the state, derives access and bumps the entitlement version; a missing edge is a
-/// Conflict that leaves it untouched. The entity raises no events; its handlers do.
+/// Conflict that leaves it untouched. Domain events are covered in DomainEventTests.
 /// </summary>
 public class SubscriptionStateTests
 {

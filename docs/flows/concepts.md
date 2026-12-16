@@ -27,13 +27,16 @@ flowchart LR
 
 | Entity | What it is |
 | --- | --- |
-| `Plan` | What subscribers choose: name, trial, grace and money-back days, retired flag. |
+| `Plan` | What subscribers choose: name, trial, grace and money-back days, display position, retired flag. |
 | `Price` | What a plan costs in one currency and interval: flat, volume step, per unit (with bands) or one-off; an optional intro offer. |
 | `Subscription` | One subscriber on one plan: state, period, cycle anchor, pending changes, cancellation, provider binding. |
 | `Invoice` | A bill for a period or a one-off purchase: lines, total, open/paid/void, a number assigned once. |
 | `Payment` | Money received against an invoice, with a normalized reference so the same transfer is never recorded twice. |
 
 The subscriber is any string id: an organization, a tenant, a team or a user. The engine never looks it up.
+
+`Subscription`, `Invoice` and `Payment` raise domain events as they change, for your own dispatcher; see
+[Subscription lifecycle](lifecycle.md#domain-events).
 
 ## Results, not exceptions
 
@@ -48,7 +51,8 @@ if (subscription.Cancel(now) is { } refused)
 ```
 
 Error codes are PascalCase constants in `SubscriptionErrorCodes`, each equal to its name: `Validation`, `Conflict`,
-`NotFound`, `Unauthorized`, `ProviderUnavailable`, `ProviderSetup`.
+`NotFound`, `Unauthorized`, `ProviderUnavailable`, `ProviderSetup`. A `ProviderUnavailable` error may carry `RetryAt`,
+the time the provider asked to be called again.
 
 ## Time
 
