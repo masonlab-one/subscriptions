@@ -19,6 +19,8 @@ Thanks for helping. A few rules keep the engine small and dependable:
 5. **Providers never retry a POST** unless the provider takes an idempotency key: a retried checkout or refund can
    happen twice. Failures come back as `SubscriptionError` values, not exceptions.
 6. **Changelog.** Add a line under `[Unreleased]` in `CHANGELOG.md`.
+7. **Link the issue.** Write `For #16` on its own line in the pull request, not `Fixes #16`: an issue closes when the
+   release with its fix is published, not at merge.
 
 ## Contributor License Agreement
 
