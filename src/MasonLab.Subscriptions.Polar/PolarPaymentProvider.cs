@@ -470,7 +470,8 @@ public sealed partial class PolarPaymentProvider
         }, cancellationToken);
     }
 
-    // A subscriber who holds a running subscription may start another only where the organization allows several.
+    // A subscriber who holds a billable subscription (trialing, active or past due) may start another only where the
+    // organization allows several: the same statuses Polar's own checkout counts.
     private async Task<SubscriptionError?> SecondSubscriptionRefusalAsync(string subscriberId, CancellationToken ct)
     {
         var held = await ListCustomerSubscriptionsAsync(subscriberId, ct).ConfigureAwait(false);
@@ -479,7 +480,7 @@ public sealed partial class PolarPaymentProvider
             return held.Error;
         }
 
-        if (held.Value!.All(subscription => subscription.Ended))
+        if (!held.Value!.Any(subscription => !subscription.Ended && subscription.Status is ProviderStatus.Trialing or ProviderStatus.Active or ProviderStatus.PastDue))
         {
             return null;
         }
@@ -497,7 +498,9 @@ public sealed partial class PolarPaymentProvider
             return allowed.Error;
         }
 
-        return allowed.Value!.Value ? null : SubscriptionError.Conflict(
+        // A setting of your Polar organization, not a clash in this request: ProviderSetup keeps it apart from the
+        // Conflict a refused field (422) answers.
+        return allowed.Value!.Value ? null : SubscriptionError.ProviderSetup(
             "This subscriber already has a Polar subscription, and the Polar organization allows one per customer: change "
             + "that subscription's plan, or turn on \"Allow multiple subscriptions\" in Polar's settings.");
     }

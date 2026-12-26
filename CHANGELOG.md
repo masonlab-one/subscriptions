@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
 ### Added
 - `IPaymentSubscriptionDiscounts.SetSubscriptionDiscountAsync`: set or remove the provider's discount on a running
   subscription. Polar implements it.
@@ -14,7 +16,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - `PaymentCheckoutRequest.MinQuantity` and `MaxQuantity`, so the buyer can choose the seats on the checkout page: Polar
   sends `min_seats` and `max_seats`, Stripe an adjustable quantity.
 - `PolarOptions.CheckMultipleSubscriptions`: before a second subscription checkout, read whether the Polar organization
-  allows several subscriptions per customer, and refuse with `Conflict` if not. Off by default.
+  allows several subscriptions per customer, and refuse with `ProviderSetup` if not. Only trialing, active and past-due
+  subscriptions count, as at Polar. Off by default.
 
 ### Changed
 - Polar refuses a checkout for fewer than one seat itself, instead of sending it.
@@ -181,7 +184,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...v0.1.1

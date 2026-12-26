@@ -36,7 +36,7 @@ services.AddSingleton(sp => new PaymentProviderRegistry(sp.GetServices<IPaymentP
 | `WebhookTolerance` | 5 minutes | How old a delivery may be before it is refused as a replay. |
 | `CallTimeout` | 10 seconds | Bound on every API call. |
 | `BusinessCustomers` | `false` | Checkouts ask for a company name and tax id. |
-| `CheckMultipleSubscriptions` | `false` | Before a checkout for a subscriber who already holds a running Polar subscription, read whether the organization allows several per customer, and refuse with `Conflict` if not. Needs the `organizations:read` scope. |
+| `CheckMultipleSubscriptions` | `false` | Before a checkout for a subscriber who already holds a trialing, active or past-due Polar subscription, read whether the organization allows several per customer, and refuse with `ProviderSetup` if not. Needs the `organizations:read` scope. |
 
 `AddPolarPayments` (in `PolarServiceCollectionExtensions`) registers the provider as `IPaymentProvider` and returns its
 `IHttpClientBuilder`. The provider registers under `PolarOptions.ProviderName`. Use that name (or the provider's `Name`)
@@ -109,9 +109,10 @@ The discount in force is read into `ProviderSubscriptionState.ProviderDiscountId
 ## A second subscription per customer
 
 Polar lets a customer hold one subscription unless the organization turns on "Allow multiple subscriptions". With
-`CheckMultipleSubscriptions`, a subscription checkout for a subscriber who already holds a running one first reads that
-setting, and answers `Conflict` when it is off: change the existing subscription's plan instead. Subscribers whose
-subscriptions have all ended check out without the extra read.
+`CheckMultipleSubscriptions`, a subscription checkout for a subscriber who already holds a trialing, active or past-due
+one (the subscriptions Polar itself counts) first reads that setting, and answers `ProviderSetup` when it is off, so it
+is not mistaken for a refused field: change the existing subscription's plan, or turn the setting on. Subscribers
+whose subscriptions are all ended, paused, unpaid or incomplete check out without the extra read.
 
 ## Plan and seat changes
 

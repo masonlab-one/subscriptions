@@ -207,7 +207,7 @@ public sealed class ProviderTests
 
         var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
 
-        result.Error!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        result.Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderSetup);
         result.Error.Message.Should().Contain("Allow multiple subscriptions");
         fake.Requests.Select(r => r.Uri.AbsolutePath).Should().Equal("/v1/subscriptions/", "/v1/organizations/");
     }
@@ -225,6 +225,23 @@ public sealed class ProviderTests
 
         result.IsSuccess.Should().BeTrue();
         fake.Requests.Select(r => r.Uri.AbsolutePath).Should().Equal("/v1/subscriptions/", "/v1/organizations/", "/v1/customers/external/acct-42", "/v1/checkouts/");
+    }
+
+    [Theory]
+    [InlineData("paused")]
+    [InlineData("unpaid")]
+    [InlineData("incomplete")]
+    public async Task A_subscription_polar_does_not_bill_does_not_count_as_a_first_one(string status)
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson(status: status)}} ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.OK)
+            .Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/again" }""");
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        fake.Requests.Select(r => r.Uri.AbsolutePath).Should().NotContain("/v1/organizations/");
     }
 
     [Fact]

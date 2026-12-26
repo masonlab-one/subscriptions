@@ -63,10 +63,10 @@ public sealed class PolarOptions
     public bool BusinessCustomers { get; set; }
 
     /// <summary>
-    /// Before a checkout for a subscriber who already holds a Polar subscription, reads whether your Polar organization
-    /// allows several subscriptions per customer, and refuses the checkout with <c>Conflict</c> when it does not, rather
-    /// than sending the buyer to a checkout Polar would turn down. Needs the <c>organizations:read</c> scope. Off by
-    /// default: no extra calls.
+    /// Before a checkout for a subscriber who already holds a trialing, active or past-due Polar subscription (the ones
+    /// Polar counts), reads whether your Polar organization allows several subscriptions per customer, and refuses the
+    /// checkout with <c>ProviderSetup</c> when it does not, rather than sending the buyer to a checkout Polar would turn
+    /// down. Needs the <c>organizations:read</c> scope. Off by default: no extra calls.
     /// </summary>
     public bool CheckMultipleSubscriptions { get; set; }
 
