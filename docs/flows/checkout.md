@@ -1,6 +1,6 @@
 # Checkout and first payment
 
-_Step 8 of 18 in the [reading order](../README.md#reading-order)._
+_Step 9 of 20 in the [reading order](../README.md#reading-order)._
 
 A subscriber picks a plan and a price. You create an `Incomplete` subscription, send the subscriber to pay, and the
 payment activates it. Who collects the money decides how the payment arrives: an online provider reports it by webhook,
@@ -78,6 +78,12 @@ var request = new PaymentCheckoutRequest(
 {
     // Intro price at the provider, if you linked one:
     ProviderDiscountId = price.IntroProviderDiscountIds.GetValueOrDefault(checkout.Value!.Name),
+
+    // Seats on a per-unit price (Polar sells these as seat-based products):
+    Quantity = price.FitQuantity(seats),
+
+    // Lets a provider that supports it (Stripe) run a repeated call once:
+    IdempotencyKey = $"checkout-{subscription.Id}",
 };
 
 var session = await checkout.Value!.CreateCheckoutAsync(request, cancellationToken);

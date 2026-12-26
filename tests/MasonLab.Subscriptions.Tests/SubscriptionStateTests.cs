@@ -123,6 +123,21 @@ public class SubscriptionStateTests
         AssertState(subscription, SubscriptionState.Locked, AccessState.Locked, ProviderStatus.Canceled);
     }
 
+    [Theory]
+    [InlineData(SubscriptionState.Active)]
+    [InlineData(SubscriptionState.PastDue)]
+    [InlineData(SubscriptionState.Grace)]
+    public void Lock_on_a_lost_dispute_locks_and_keeps_the_providers_status(SubscriptionState from)
+    {
+        var subscription = In(from);
+        var providerStatus = subscription.ProviderStatus;
+
+        subscription.Lock(LockReason.DisputeLost).Should().BeNull();
+
+        AssertState(subscription, SubscriptionState.Locked, AccessState.Locked, providerStatus);
+        In(SubscriptionState.Trialing).Lock(LockReason.DisputeLost).Should().NotBeNull();
+    }
+
     [Fact]
     public void Lock_for_an_undefined_reason_is_refused_like_an_absent_edge()
     {

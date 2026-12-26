@@ -5,13 +5,14 @@ using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions;
 using MasonLab.Subscriptions.Infrastructure.Payments;
 using MasonLab.Subscriptions.Polar;
+using MasonLab.Subscriptions.Stripe;
 using MasonLab.Subscriptions.SharedKernel.Results;
 
 namespace MasonLab.Subscriptions.Architecture.Tests;
 
 /// <summary>
 /// The layers point inwards (SharedKernel, then Domain, Application, Infrastructure) and the core takes no framework
-/// dependency: the EF Core and Polar adapters depend on it, never the other way round. The one package it takes is
+/// dependency: the EF Core, Polar and Stripe adapters depend on it, never the other way round. The one package it takes is
 /// MasonLab.SharedKernel, the base entity types the domain builds on, which itself depends on nothing.
 /// </summary>
 public sealed class LayerTests
@@ -24,6 +25,7 @@ public sealed class LayerTests
     private static readonly Assembly Infrastructure = typeof(PaymentProviderRegistry).Assembly;
     private static readonly Assembly Persistence = typeof(SubscriptionModelBuilderExtensions).Assembly;
     private static readonly Assembly Polar = typeof(PolarPaymentProvider).Assembly;
+    private static readonly Assembly Stripe = typeof(StripePaymentProvider).Assembly;
 
     public static TheoryData<string, string[]> Allowed => new()
     {
@@ -64,8 +66,12 @@ public sealed class LayerTests
     [Fact]
     public void The_adapters_depend_on_the_core_and_not_on_each_other()
     {
-        Persistence.GetReferencedAssemblies().Select(name => name.Name).Should().NotContain(Polar.GetName().Name);
-        Polar.GetReferencedAssemblies().Select(name => name.Name).Should().NotContain(Persistence.GetName().Name);
+        Assembly[] adapters = [Persistence, Polar, Stripe];
+        foreach (var adapter in adapters)
+        {
+            adapter.GetReferencedAssemblies().Select(name => name.Name).Should()
+                .NotContain(adapters.Where(other => other != adapter).Select(other => other.GetName().Name));
+        }
     }
 
     private static Assembly Layer(string name) => name switch

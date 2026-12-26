@@ -24,8 +24,8 @@ internal sealed class SubscriptionConfiguration(SubscriptionModelOptions options
         subscription.Property(s => s.AccessState).HasConversion<string>().HasMaxLength(ColumnLengths.Enum);
         subscription.Property(s => s.CancellationReason).HasConversion<string>().HasMaxLength(ColumnLengths.Enum);
         subscription.Property(s => s.CancellationNote).HasMaxLength(500);
-        subscription.Property(s => s.ProviderSubscriptionId).HasMaxLength(ColumnLengths.ProviderId);
-        subscription.Property(s => s.ProviderCustomerId).HasMaxLength(ColumnLengths.ProviderId);
+        subscription.Property(s => s.ProviderSubscriptionId).HasMaxLength(Subscription.MaxProviderIdLength);
+        subscription.Property(s => s.ProviderCustomerId).HasMaxLength(Subscription.MaxProviderIdLength);
         MoneyColumns.Money(subscription.Property(s => s.IntroAmount), options);
         subscription.Ignore(s => s.PlansHeld);
         subscription.Property<List<Guid>>("_plansHeld").HasColumnName("PlansHeld").AsJson(options, () => []).IsRequired();
@@ -38,8 +38,10 @@ internal sealed class SubscriptionConfiguration(SubscriptionModelOptions options
         subscription.HasIndex(s => s.RenewalAt);
         // One provider subscription binds one subscription. A composite unique index over a nullable column treats NULLs
         // differently per database (Oracle refuses a second ('Manual', NULL)), so the pair is kept in one nullable column,
-        // set on save, which every database indexes alike.
-        subscription.Property<string?>(SubscriptionModelBuilderExtensions.ProviderKeyProperty).HasMaxLength(ColumnLengths.Enum + 1 + ColumnLengths.ProviderId);
+        // set on save, which every database indexes alike. It holds a hash: a full id is too long for an index key on SQL
+        // Server and MySQL.
+        subscription.Property<string?>(SubscriptionModelBuilderExtensions.ProviderKeyProperty)
+            .HasMaxLength(SubscriptionModelBuilderExtensions.ProviderKeyLength).IsUnicode(false);
         subscription.HasIndex(SubscriptionModelBuilderExtensions.ProviderKeyProperty).IsUnique();
         subscription.HasOne<Plan>().WithMany().HasForeignKey(s => s.PlanId).OnDelete(DeleteBehavior.Restrict);
         subscription.HasOne<Price>().WithMany().HasForeignKey(s => s.PriceId).OnDelete(DeleteBehavior.Restrict);

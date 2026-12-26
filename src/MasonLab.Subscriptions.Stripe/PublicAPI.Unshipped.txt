@@ -1,0 +1,68 @@
+MasonLab.Subscriptions.Stripe.StripeEventMapper
+MasonLab.Subscriptions.Stripe.StripeMetadata
+MasonLab.Subscriptions.Stripe.StripeOptions
+MasonLab.Subscriptions.Stripe.StripeOptions.ApiVersion.get -> string!
+MasonLab.Subscriptions.Stripe.StripeOptions.ApiVersion.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.AutomaticTax.get -> bool
+MasonLab.Subscriptions.Stripe.StripeOptions.AutomaticTax.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.BaseAddress.get -> System.Uri?
+MasonLab.Subscriptions.Stripe.StripeOptions.BaseAddress.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.BusinessCustomers.get -> bool
+MasonLab.Subscriptions.Stripe.StripeOptions.BusinessCustomers.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.CallTimeout.get -> System.TimeSpan
+MasonLab.Subscriptions.Stripe.StripeOptions.CallTimeout.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.PreviousWebhookSecret.get -> string?
+MasonLab.Subscriptions.Stripe.StripeOptions.PreviousWebhookSecret.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.ResolveBaseAddress() -> System.Uri!
+MasonLab.Subscriptions.Stripe.StripeOptions.SecretKey.get -> string?
+MasonLab.Subscriptions.Stripe.StripeOptions.SecretKey.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.StripeOptions() -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.WebhookSecret.get -> string?
+MasonLab.Subscriptions.Stripe.StripeOptions.WebhookSecret.set -> void
+MasonLab.Subscriptions.Stripe.StripeOptions.WebhookTolerance.get -> System.TimeSpan
+MasonLab.Subscriptions.Stripe.StripeOptions.WebhookTolerance.set -> void
+MasonLab.Subscriptions.Stripe.StripePaymentProvider
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.CancelPendingChangeAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.ChangeSubscriptionAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.CreateCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.CreateOneOffCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.GetPortalLinkAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Uri!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.GetProductAsync(string! providerPriceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.GetSubscriptionAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.ListCustomerSubscriptionsAsync(string! subscriberId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.MapEvent(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.Name.get -> string!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.RefundAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.ResolveAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts! facts, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.StripePaymentProvider(System.Net.Http.HttpClient! http, Microsoft.Extensions.Options.IOptionsMonitor<MasonLab.Subscriptions.Stripe.StripeOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Stripe.StripePaymentProvider!>! logger) -> void
+MasonLab.Subscriptions.Stripe.StripePaymentProvider.VerifyWebhook(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>
+MasonLab.Subscriptions.Stripe.StripeProductMapper
+MasonLab.Subscriptions.Stripe.StripeResilience
+MasonLab.Subscriptions.Stripe.StripeSubscriptionMapper
+MasonLab.Subscriptions.Stripe.StripeWebhookVerifier
+Microsoft.Extensions.DependencyInjection.StripeServiceCollectionExtensions
+const MasonLab.Subscriptions.Stripe.StripeMetadata.PriceId = "price_id" -> string!
+const MasonLab.Subscriptions.Stripe.StripeMetadata.PurchaseId = "purchase_id" -> string!
+const MasonLab.Subscriptions.Stripe.StripeMetadata.RefundReason = "reason" -> string!
+const MasonLab.Subscriptions.Stripe.StripeMetadata.SubscriberId = "subscriber_id" -> string!
+const MasonLab.Subscriptions.Stripe.StripeMetadata.SubscriptionId = "subscription_id" -> string!
+const MasonLab.Subscriptions.Stripe.StripeOptions.DefaultApiVersion = "2026-12-16.endive" -> string!
+const MasonLab.Subscriptions.Stripe.StripeOptions.ProviderName = "Stripe" -> string!
+const MasonLab.Subscriptions.Stripe.StripePaymentProvider.IdempotencyHeader = "Idempotency-Key" -> string!
+const MasonLab.Subscriptions.Stripe.StripePaymentProvider.VersionHeader = "Stripe-Version" -> string!
+const MasonLab.Subscriptions.Stripe.StripeWebhookVerifier.SignatureHeader = "Stripe-Signature" -> string!
+static MasonLab.Subscriptions.Stripe.StripeEventMapper.Map(string! type, string! payload) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
+static MasonLab.Subscriptions.Stripe.StripeEventMapper.RefundStatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+static MasonLab.Subscriptions.Stripe.StripeEventMapper.TypeOf(string! payload) -> string?
+static MasonLab.Subscriptions.Stripe.StripeProductMapper.Map(System.Text.Json.JsonElement price) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct?
+static MasonLab.Subscriptions.Stripe.StripeResilience.Configure(Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions! options) -> void
+static MasonLab.Subscriptions.Stripe.StripeResilience.IsTransientFailure(Polly.Outcome<System.Net.Http.HttpResponseMessage!> outcome) -> bool
+static MasonLab.Subscriptions.Stripe.StripeResilience.UseStripeResilience(this Microsoft.Extensions.DependencyInjection.IHttpClientBuilder! builder) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static MasonLab.Subscriptions.Stripe.StripeSubscriptionMapper.Map(System.Text.Json.JsonElement subscription, System.DateTime observedAt) -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState?
+static MasonLab.Subscriptions.Stripe.StripeSubscriptionMapper.StatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
+static MasonLab.Subscriptions.Stripe.StripeWebhookVerifier.Sign(string! secret, System.DateTimeOffset timestamp, System.ReadOnlySpan<byte> body) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static MasonLab.Subscriptions.Stripe.StripeWebhookVerifier.Verify(System.Collections.Generic.IEnumerable<string!>! secrets, System.TimeSpan tolerance, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.ReadOnlySpan<byte> body, System.DateTimeOffset now) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+static Microsoft.Extensions.DependencyInjection.StripeServiceCollectionExtensions.AddStripePayments(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Subscriptions.Stripe.StripeOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static readonly MasonLab.Subscriptions.Stripe.StripeEventMapper.SubscriptionEvents -> System.Collections.Generic.IReadOnlySet<string!>!
+static readonly MasonLab.Subscriptions.Stripe.StripeOptions.ProductionBaseAddress -> System.Uri!

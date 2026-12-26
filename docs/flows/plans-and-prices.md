@@ -1,6 +1,6 @@
 # Plans and prices
 
-_Step 7 of 18 in the [reading order](../README.md#reading-order)._
+_Step 8 of 20 in the [reading order](../README.md#reading-order)._
 
 A `Plan` is what a subscriber chooses: its name, trial, grace and money-back days. A `Price` is what the plan costs in
 one currency and interval. A plan has as many prices as you sell it in: monthly and yearly, USD and PKR, or one per seat
@@ -203,6 +203,6 @@ invoice's `Total` is the sum of its lines.
 
 <!-- nav -->
 
-- Previous: [Polar](polar.md)
+- Previous: [Stripe](stripe.md)
 - [Documentation home](../README.md)
 - Next: [Checkout and first payment](checkout.md)

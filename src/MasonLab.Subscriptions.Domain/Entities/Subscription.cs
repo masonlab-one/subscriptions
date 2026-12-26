@@ -263,7 +263,7 @@ public sealed class Subscription : AggregateEntity
 
     /// <summary>
     /// To Locked: from Grace when it ends, from a canceling Active one at its period end, or from Active, PastDue or
-    /// Grace when its contract term ends.
+    /// Grace when its contract term ends or the payer wins a dispute.
     /// </summary>
     public SubscriptionError? Lock(LockReason reason)
     {
@@ -272,11 +272,19 @@ public sealed class Subscription : AggregateEntity
             LockReason.GraceEnded => GraceOnly,
             LockReason.CanceledAtPeriodEnd => CancelAtPeriodEnd ? ActiveOnly : NoState,
             LockReason.ContractTermEnded => ContractTermEnd is null ? NoState : ContractLockableFrom,
+            LockReason.DisputeLost => ContractLockableFrom,
 
             // An undefined reason names no edge, so it is refused like any absent one.
             _ => NoState,
         };
-        var providerStatus = reason == LockReason.GraceEnded ? ProviderStatus.Unpaid : ProviderStatus.Canceled;
+        var providerStatus = reason switch
+        {
+            LockReason.GraceEnded => ProviderStatus.Unpaid,
+
+            // The provider may still bill it; the lock is the app's own decision.
+            LockReason.DisputeLost => ProviderStatus,
+            _ => ProviderStatus.Canceled,
+        };
 
         var previous = State;
         var refused = Move(allowedFrom, SubscriptionState.Locked, providerStatus);
@@ -618,11 +626,22 @@ public sealed class Subscription : AggregateEntity
     }
 
     /// <summary>
+    /// The longest provider customer or subscription id accepted: room for an app store's purchase token (Google Play
+    /// documents none, and its tokens have run to hundreds of characters).
+    /// </summary>
+    public const int MaxProviderIdLength = 1024;
+
+    /// <summary>
     /// Hands the subscription to a payment provider that bills it from now on, under the provider's own customer and
     /// subscription ids (a new provider subscription replaces an ended one); the last report's instant starts over.
     /// </summary>
     public SubscriptionError? BindProvider(string provider, string customerId, string subscriptionId)
     {
+        if (customerId?.Length > MaxProviderIdLength || subscriptionId?.Length > MaxProviderIdLength)
+        {
+            return SubscriptionError.Validation($"A provider's customer and subscription ids are at most {MaxProviderIdLength} characters.");
+        }
+
         if (!PaymentProviders.IsValidName(provider)
             || provider == PaymentProviders.Manual
             || string.IsNullOrWhiteSpace(customerId)

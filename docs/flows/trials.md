@@ -1,6 +1,6 @@
 # Trials
 
-_Step 9 of 18 in the [reading order](../README.md#reading-order)._
+_Step 10 of 20 in the [reading order](../README.md#reading-order)._
 
 A plan's `TrialDays` is how long a new subscription may use the plan before paying. The trial is a period like any
 other: `PeriodStart` is when it began and `PeriodEnd` is when it ends.

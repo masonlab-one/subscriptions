@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Security.Cryptography;
 using System.Text;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities;
@@ -18,10 +19,24 @@ public static class SubscriptionModelBuilderExtensions
     public const string RevisionProperty = "Revision";
 
     /// <summary>
-    /// The shadow column holding <c>provider:providerSubscriptionId</c> once a subscription is bound to a provider, under a
-    /// unique index; set on save.
+    /// The shadow column holding <see cref="ProviderKeyFor"/> once a subscription is bound to a provider, under a unique
+    /// index; set on save. Find a bound subscription by it, since the provider's id itself is not indexed.
     /// </summary>
     public const string ProviderKeyProperty = "ProviderKey";
+
+    /// <summary>The length of <see cref="ProviderKeyProperty"/>: a SHA-256 hash in lower-case hex.</summary>
+    public const int ProviderKeyLength = 64;
+
+    /// <summary>The <see cref="ProviderKeyProperty"/> value of a subscription bound to a provider's subscription.</summary>
+    /// <param name="provider">The provider's name.</param>
+    /// <param name="providerSubscriptionId">The provider's subscription id.</param>
+    /// <returns>SHA-256 of <c>provider:providerSubscriptionId</c> (UTF-8), in lower-case hex.</returns>
+    public static string ProviderKeyFor(string provider, string providerSubscriptionId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(provider);
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerSubscriptionId);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(provider + ":" + providerSubscriptionId)));
+    }
 
     /// <summary>The shadow column a background sweep claims a subscription with (see <see cref="SubscriptionSweepClaims"/>).</summary>
     public const string ClaimedUntilProperty = "ClaimedUntil";
@@ -30,8 +45,8 @@ public static class SubscriptionModelBuilderExtensions
     public const string SubscriberFilterName = "MasonLab.Subscriptions.Subscriber";
 
     /// <summary>
-    /// Maps plans, prices, subscriptions, invoices, payments, plan grants, pricing-card lines, subscriber overrides and the webhook
-    /// inbox. Call it from <c>OnModelCreating</c>, and call
+    /// Maps plans, prices, subscriptions, invoices, payments, plan grants, pricing-card lines, subscriber overrides, the webhook
+    /// inbox and invoice number sequences. Call it from <c>OnModelCreating</c>, and call
     /// <see cref="SubscriptionDbContextOptionsExtensions.UseSubscriptions(DbContextOptionsBuilder)"/> where you configure the context.
     /// </summary>
     /// <param name="modelBuilder">Your context's model builder.</param>
@@ -52,6 +67,7 @@ public static class SubscriptionModelBuilderExtensions
         modelBuilder.ApplyConfiguration(new PlanFeatureLineConfiguration(options));
         modelBuilder.ApplyConfiguration(new SubscriberOverrideConfiguration(options));
         modelBuilder.ApplyConfiguration(new PaymentWebhookEventConfiguration(options));
+        modelBuilder.ApplyConfiguration(new InvoiceSequenceConfiguration(options));
 
         if (options.SubscriberFilter is { } filter)
         {
@@ -78,7 +94,7 @@ public static class SubscriptionModelBuilderExtensions
     private static readonly Type[] EngineTypes =
     [
         typeof(Plan), typeof(Price), typeof(Subscription), typeof(Invoice), typeof(Payment), typeof(PlanGrant),
-        typeof(PlanFeatureLine), typeof(SubscriberOverride), typeof(PaymentWebhookEvent),
+        typeof(PlanFeatureLine), typeof(SubscriberOverride), typeof(PaymentWebhookEvent), typeof(InvoiceSequence),
     ];
 
     // entity => filter(entity.SubscriberId), keeping the app's own expression (and its context references) intact.

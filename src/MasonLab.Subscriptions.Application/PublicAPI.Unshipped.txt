@@ -39,14 +39,28 @@ MasonLab.Subscriptions.Application.Interfaces.IPaymentCheckout
 MasonLab.Subscriptions.Application.Interfaces.IPaymentCheckout.CreateCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentCheckout.CreateOneOffCheckoutAsync(MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckout!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentCheckout.GetProductAsync(string! providerPriceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct!>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentCustomerSubscriptions
+MasonLab.Subscriptions.Application.Interfaces.IPaymentCustomerSubscriptions.ListCustomerSubscriptionsAsync(string! subscriberId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>!>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventConfirmation
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventConfirmation.ConfirmAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts! facts, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver
 MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver.GetSubscriptionAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver.MapEvent(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver.MapEventAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>>
 MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver.VerifyWebhook(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventReceiver.VerifyWebhookAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>>
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventResolver
+MasonLab.Subscriptions.Application.Interfaces.IPaymentEventResolver.ResolveAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts! facts, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentPlanChange
+MasonLab.Subscriptions.Application.Interfaces.IPaymentPlanChange.CancelPendingChangeAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentPlanChange.ChangeSubscriptionAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentProvider
 MasonLab.Subscriptions.Application.Interfaces.IPaymentProvider.Name.get -> string!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentRefunds
 MasonLab.Subscriptions.Application.Interfaces.IPaymentRefunds.RefundAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentStorePurchases
+MasonLab.Subscriptions.Application.Interfaces.IPaymentStorePurchases.ConfirmPurchaseAsync(string! subscriberId, MasonLab.Subscriptions.Application.Providers.Models.StorePurchase! purchase, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentStorePurchases.RestorePurchasesAsync(string! subscriberId, System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Application.Providers.Models.StorePurchase!>! purchases, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionControl
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionControl.GetPortalLinkAsync(MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<System.Uri!>>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionControl.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
@@ -93,6 +107,8 @@ MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.Custom
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.CustomerName.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.Deconstruct(out string! SubscriberId, out System.Guid PurchaseId, out System.Guid PriceId, out string! ProviderPriceId, out string! Currency, out string! CustomerName, out string? CustomerEmail, out System.Uri! ReturnUrl) -> void
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.Equals(MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.IdempotencyKey.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.IdempotencyKey.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.OneOffCheckoutRequest(string! SubscriberId, System.Guid PurchaseId, System.Guid PriceId, string! ProviderPriceId, string! Currency, string! CustomerName, string? CustomerEmail, System.Uri! ReturnUrl) -> void
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.PriceId.get -> System.Guid
 MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.PriceId.init -> void
@@ -122,6 +138,8 @@ MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Custo
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.CustomerName.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Deconstruct(out string! SubscriberId, out System.Guid SubscriptionId, out System.Guid PriceId, out string! ProviderPriceId, out string! Currency, out string! CustomerName, out string? CustomerEmail, out System.Uri! ReturnUrl) -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Equals(MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.IdempotencyKey.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.IdempotencyKey.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.PaymentCheckoutRequest(string! SubscriberId, System.Guid SubscriptionId, System.Guid PriceId, string! ProviderPriceId, string! Currency, string! CustomerName, string? CustomerEmail, System.Uri! ReturnUrl) -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.PriceId.get -> System.Guid
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.PriceId.init -> void
@@ -129,6 +147,8 @@ MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Provi
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.ProviderDiscountId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.ProviderPriceId.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.ProviderPriceId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.Quantity.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.ReturnUrl.get -> System.Uri!
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.ReturnUrl.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentCheckoutRequest.SubscriberId.get -> string!
@@ -161,6 +181,8 @@ MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.<Clone>
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.Deconstruct(out string! SubscriberId, out System.Uri! ReturnUrl) -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.Equals(MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest? other) -> bool
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.PaymentPortalRequest(string! SubscriberId, System.Uri! ReturnUrl) -> void
+MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.ProviderCustomerId.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.ProviderCustomerId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.ReturnUrl.get -> System.Uri!
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.ReturnUrl.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentPortalRequest.SubscriberId.get -> string!
@@ -185,6 +207,17 @@ MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.Paylo
 MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.PaymentWebhookEnvelope(string! ProviderEventId, string! EventType, string! Payload) -> void
 MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.ProviderEventId.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.ProviderEventId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus Status) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.EffectiveAt.get -> System.DateTime?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.EffectiveAt.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.PaymentUrl.get -> System.Uri?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.PaymentUrl.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.ProviderChangeResult(MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus Status) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.Status.get -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus
+MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.Status.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport
 MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.AmountMinor.get -> long
@@ -250,6 +283,19 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.SubscriberId.g
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.SubscriberId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.SubscriptionId.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.SubscriptionId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.At.get -> System.DateTime?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.At.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.AwaitingPayment.get -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.AwaitingPayment.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.Deconstruct(out string? ProviderPriceId, out int? Quantity, out bool AwaitingPayment, out System.DateTime? At) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.ProviderPendingChange(string? ProviderPriceId, int? Quantity, bool AwaitingPayment, System.DateTime? At) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.ProviderPriceId.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.ProviderPriceId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.Quantity.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.Cycle.get -> string!
@@ -277,7 +323,11 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.Currenc
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.Currency.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.Deconstruct(out string! Currency, out long? AmountMinor) -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.GraduatedSeatTiers.get -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.GraduatedSeatTiers.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.ProviderProductPrice(string! Currency, long? AmountMinor) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.SeatTiers.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier!>!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.SeatTiers.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund.Deconstruct(out string? RefundId, out MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus Status) -> void
@@ -314,6 +364,8 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Curren
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Currency.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Deconstruct(out string! PaymentReference, out decimal Amount, out string! Currency, out string! Reason) -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.IdempotencyKey.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.IdempotencyKey.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.PaymentReference.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.PaymentReference.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.PayoutReference.get -> string?
@@ -321,6 +373,34 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Payout
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.ProviderRefundRequest(string! PaymentReference, decimal Amount, string! Currency, string! Reason) -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Reason.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Reason.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.AmountPerSeatMinor.get -> long
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.AmountPerSeatMinor.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.Deconstruct(out int MinSeats, out int? MaxSeats, out long AmountPerSeatMinor) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.MaxSeats.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.MaxSeats.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.MinSeats.get -> int
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.MinSeats.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.ProviderSeatTier(int MinSeats, int? MaxSeats, long AmountPerSeatMinor) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Deconstruct(out string! ProviderSubscriptionId, out System.Guid PriceId, out string! ProviderPriceId, out int? Quantity, out MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration Proration) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.IdempotencyKey.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.IdempotencyKey.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.PriceId.get -> System.Guid
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.PriceId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Proration.get -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Proration.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ProviderPriceId.get -> string!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ProviderPriceId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ProviderSubscriptionChange(string! ProviderSubscriptionId, System.Guid PriceId, string! ProviderPriceId, int? Quantity, MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration Proration) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ProviderSubscriptionId.get -> string!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ProviderSubscriptionId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Quantity.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.CancelAtPeriodEnd.get -> bool
@@ -335,6 +415,8 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Lo
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.LocalSubscriptionId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ModifiedAt.get -> System.DateTime
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ModifiedAt.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PendingChange.get -> MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PendingChange.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PeriodEnd.get -> System.DateTime
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PeriodEnd.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.PeriodStart.get -> System.DateTime
@@ -344,13 +426,27 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Pr
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ProductId.get -> string?
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ProductId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ProviderSubscriptionState(string! SubscriptionId, string! CustomerId, string? SubscriberId, System.Guid? PriceId, string? ProductId, MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus Status, bool CancelAtPeriodEnd, bool Ended, System.DateTime PeriodStart, System.DateTime PeriodEnd, System.DateTime ModifiedAt) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Quantity.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Status.get -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Status.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.SubscriberId.get -> string?
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.SubscriberId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.SubscriptionId.get -> string!
 MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.SubscriptionId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.StorePurchase!
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.AccountId.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.AccountId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.Deconstruct(out string! ProductId, out string! PurchaseToken, out string? AccountId) -> void
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.Equals(MasonLab.Subscriptions.Application.Providers.Models.StorePurchase? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.ProductId.get -> string!
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.ProductId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.PurchaseToken.get -> string!
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.PurchaseToken.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.StorePurchase(string! ProductId, string! PurchaseToken, string? AccountId) -> void
 MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments
+MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync
 MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter
 MasonLab.Subscriptions.Application.Providers.Services.ProviderStateSync
 const MasonLab.Subscriptions.Application.Entitlements.Models.PlanScale.SeatsKey = "seats" -> string!
@@ -399,6 +495,9 @@ override MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDeliv
 override MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.ToString() -> string!
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.ToString() -> string!
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.ToString() -> string!
@@ -408,6 +507,9 @@ override MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.ToString() -> string!
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.ToString() -> string!
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.ToString() -> string!
@@ -423,9 +525,18 @@ override MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRepor
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.ToString() -> string!
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.ToString() -> string!
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.ToString() -> string!
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.ToString() -> string!
+override MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.ToString() -> string!
 static MasonLab.Subscriptions.Application.Billing.Models.BillingDials.Defaults.get -> MasonLab.Subscriptions.Application.Billing.Models.BillingDials!
 static MasonLab.Subscriptions.Application.Billing.Models.BillingDials.operator !=(MasonLab.Subscriptions.Application.Billing.Models.BillingDials? left, MasonLab.Subscriptions.Application.Billing.Models.BillingDials? right) -> bool
 static MasonLab.Subscriptions.Application.Billing.Models.BillingDials.operator ==(MasonLab.Subscriptions.Application.Billing.Models.BillingDials? left, MasonLab.Subscriptions.Application.Billing.Models.BillingDials? right) -> bool
@@ -498,12 +609,16 @@ static MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDeliver
 static MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery.operator ==(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery? left, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.operator !=(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope? left, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope.operator ==(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope? left, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderChangeResult? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderDisputeReport? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderPendingChange? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderProduct? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderProductPrice? right) -> bool
@@ -514,13 +629,22 @@ static MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundReport.
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundReport.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundReport? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundReport? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSeatTier? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionChange? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.operator !=(MasonLab.Subscriptions.Application.Providers.Models.StorePurchase? left, MasonLab.Subscriptions.Application.Providers.Models.StorePurchase? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.StorePurchase.operator ==(MasonLab.Subscriptions.Application.Providers.Models.StorePurchase? left, MasonLab.Subscriptions.Application.Providers.Models.StorePurchase? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.CheckOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.CheckRefund(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundReport! refund, MasonLab.Subscriptions.Domain.Entities.Payment! payment) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.DiscountTaken(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice) -> decimal
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.InvoiceOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.RecordOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, string! provider, string! method) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
+static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.Apply(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Price? price, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.ApplyPending(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Price? pendingPrice, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.FindPrice(System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.Entities.Price!>! prices, string! provider, string? providerPriceId) -> MasonLab.Subscriptions.Domain.Entities.Price?
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Until(string? headerValue, System.DateTime now) -> System.DateTime
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderStateSync.Apply(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode, bool firstReport, bool paymentRefused, System.DateTime now) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome>
 static readonly MasonLab.Subscriptions.Application.Billing.Services.BillingPeriods.SameBoundaryTolerance -> System.TimeSpan

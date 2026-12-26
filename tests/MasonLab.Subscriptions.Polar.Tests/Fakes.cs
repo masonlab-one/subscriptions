@@ -101,17 +101,8 @@ internal static class Polar
     public static PolarPaymentProvider Provider(FakePolar fake, PolarOptions? options = null) =>
         new(new HttpClient(fake), new StaticOptions(options ?? Options()), new FixedClock(Now), NullLogger<PolarPaymentProvider>.Instance);
 
-    public static Dictionary<string, string> SignedHeaders(byte[] key, string body, string id = "msg_1", DateTimeOffset? at = null)
-    {
-        var timestamp = (at ?? Now).ToUnixTimeSeconds();
-        var signature = Convert.ToBase64String(PolarWebhookVerifier.Sign(key, id, timestamp, Encoding.UTF8.GetBytes(body)));
-        return new Dictionary<string, string>
-        {
-            [PolarWebhookVerifier.IdHeader] = id,
-            [PolarWebhookVerifier.TimestampHeader] = timestamp.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            [PolarWebhookVerifier.SignatureHeader] = "v1," + signature,
-        };
-    }
+    public static Dictionary<string, string> SignedHeaders(byte[] key, string body, string id = "msg_1", DateTimeOffset? at = null) =>
+        new(PolarWebhookVerifier.Sign(key, id, at ?? Now, Encoding.UTF8.GetBytes(body)), StringComparer.Ordinal);
 
     public static string Event(string type, string data) => $$"""{"type":"{{type}}","timestamp":"2026-12-01T12:00:00Z","data":{{data}}}""";
 
@@ -123,12 +114,13 @@ internal static class Polar
 
     public static readonly Guid PurchaseId = Guid.Parse("33333333-3333-3333-3333-333333333333");
 
-    public static string SubscriptionJson(string status = "active", string? endedAt = null, bool cancelAtPeriodEnd = false) => $$"""
+    public static string SubscriptionJson(
+        string status = "active", string? endedAt = null, bool cancelAtPeriodEnd = false, string productId = "prod_1", string extra = "") => $$"""
         {
           "id": "sub_1",
           "customer_id": "cus_1",
-          "product_id": "prod_1",
-          "status": "{{status}}",
+          "product_id": "{{productId}}",
+          "status": "{{status}}",{{extra}}
           "cancel_at_period_end": {{(cancelAtPeriodEnd ? "true" : "false")}},
           "current_period_start": "2026-12-01T00:00:00Z",
           "current_period_end": "2027-01-01T00:00:00Z",

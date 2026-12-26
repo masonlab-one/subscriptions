@@ -1,6 +1,6 @@
 # Polar
 
-_Step 6 of 18 in the [reading order](../README.md#reading-order)._
+_Step 6 of 20 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.Polar` connects the engine to [Polar](https://polar.sh), a merchant of record: Polar takes the
 payment, handles sales tax and VAT, and reports back by webhook. It implements all four provider roles: checkout, event
@@ -81,6 +81,12 @@ with `ended_at` set, or `incomplete_expired`, is reported as ended.
 Webhooks are verified with Standard Webhooks: HMAC-SHA256 over `webhook-id`, `webhook-timestamp` and the body,
 compared in constant time, with the timestamp inside `WebhookTolerance`.
 
+## Finding a subscriber's subscriptions
+
+`ListCustomerSubscriptionsAsync(subscriberId)` (`IPaymentCustomerSubscriptions`) lists every Polar subscription of the
+customer whose external id is the subscriber id, ended ones included. Hosting's reconciliation uses it to find a first
+payment whose webhooks were all lost.
+
 ## Portal and cancellation
 
 ```csharp
@@ -92,13 +98,27 @@ await control.SetCancelAtPeriodEndAsync(subscription.ProviderSubscriptionId!, ca
 The portal is Polar's customer portal for the subscriber (cards, invoices, cancel). Changes made there come back as
 `subscription.updated` events.
 
+## Plan and seat changes
+
+`PolarPaymentProvider` implements `IPaymentPlanChange` (see [Plan changes](plan-changes.md#changes-billed-by-a-provider)).
+`ChargeNow` is Polar's `invoice`, `NextInvoice` its `prorate` and `NextPeriod` its `next_period`. Polar changes the
+product and the seats in separate calls, so a change of both is two calls, the product first; if the second is refused
+the first stands, and your subscription follows Polar's next report. A declined charge comes back as a `Conflict` with
+nothing changed, and so does a change while Polar holds another (withdraw it with `CancelPendingChangeAsync`). Seats are
+read from the subscription's `seats` and a held change from its `pending_update`; checkouts send `Quantity` as `seats`.
+Polar does not move a subscription's `modified_at` when it adds or changes a `pending_update`, so a report is ordered
+by the latest of `modified_at` and the pending update's `created_at` and `modified_at`.
+
+`GetProductAsync` reads a seat-based price's bands into `ProviderProductPrice.SeatTiers` (with `GraduatedSeatTiers`);
+a price with one band also reads as `AmountMinor`, the amount per seat, to compare with a per-unit price of yours.
+
 ## Lower-level helpers
 
 The provider uses these itself; they are public for tests, a custom webhook endpoint or a worker that only maps events.
 
 | Class | What it does |
 | --- | --- |
-| `PolarWebhookVerifier` | `Verify(keys, tolerance, headers, body, now)` checks the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers (Standard Webhooks) against the raw body; `KeyFor(secret, createdAt)` and `KeysForPrevious(secret)` build the keys; `Sign(...)` signs a body for your tests |
+| `PolarWebhookVerifier` | `Verify(keys, tolerance, headers, body, now)` checks the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers (Standard Webhooks) against the raw body; `KeyFor(secret, createdAt)` and `KeysForPrevious(secret)` build the keys; `Sign(key, id, timestamp, body)` returns the headers that sign a body, for your tests. The check runs on the Standard Webhooks scheme of [MasonLab.Webhooks.Signatures](https://www.nuget.org/packages/MasonLab.Webhooks.Signatures) |
 | `PolarEventMapper` | `TypeOf(payload)` reads the event type; `Map(type, payload)` turns it into `PaymentEventFacts`; `RefundStatusOf(status)` maps a refund status |
 | `PolarSubscriptionMapper` | `Map(json)` turns a Polar subscription into `ProviderSubscriptionState`; `StatusOf(status)` maps its status |
 | `PolarProductMapper` | `Map(json)` turns a Polar product into `ProviderProduct` |
@@ -108,11 +128,10 @@ A test that posts a signed delivery to your endpoint:
 
 ```csharp
 var key = PolarWebhookVerifier.KeyFor(options.WebhookSecret!, createdAt: null);
-var timestamp = time.GetUtcNow().ToUnixTimeSeconds();
-var signature = Convert.ToBase64String(PolarWebhookVerifier.Sign(key, "msg_1", timestamp, body));
-request.Headers.Add("webhook-id", "msg_1");
-request.Headers.Add("webhook-timestamp", timestamp.ToString(CultureInfo.InvariantCulture));
-request.Headers.Add("webhook-signature", "v1," + signature);
+foreach (var (name, value) in PolarWebhookVerifier.Sign(key, "msg_1", time.GetUtcNow(), body))
+{
+    request.Headers.Add(name, value);
+}
 ```
 
 ## Errors and retries
@@ -121,17 +140,17 @@ Every call returns a result, never throws for Polar's answers:
 
 | Code | Meaning |
 | --- | --- |
-| `ProviderUnavailable` | Polar was down, throttled or timed out. Try again later, after `RetryAt` when it is set. |
+| `ProviderUnavailable` | Polar was down, throttled or timed out, or the resilience pipeline refused the call (a timeout, an open circuit). Try again later, after `RetryAt` when it is set. |
 | `ProviderSetup` | The token is missing, wrong or lacks a scope. Tell an operator. |
-| `Conflict` | Polar refused the request; `FieldErrors` names the fields. |
+| `Conflict` | Polar refused the request; `FieldErrors` names the fields. A declined plan-change payment too. |
 | `NotFound` | The product, subscription or order does not exist. |
 
 `AddPolarPayments` adds Polar's own resilience pipeline (`PolarResilience`) and removes any default one your app adds
 to every client:
 
 - A read (GET) that fails with a 5xx, a 408 or a dropped connection is retried once, after half a second.
-- POSTs and PATCHes (checkouts, customer sessions, refunds, cancellation) are never retried, because Polar has no
-  idempotency key and a retried refund could pay twice.
+- POSTs and PATCHes (checkouts, customer sessions, refunds, cancellation, plan changes) are never retried, because
+  Polar has no idempotency key and a retried refund could pay twice. Requests' `IdempotencyKey` is not sent.
 - Each attempt may take 4 seconds and the whole call 9, inside `PolarOptions.CallTimeout`.
 - A 429 is answered at once and does not count toward opening the circuit breaker. The error's `RetryAt` says when
   Polar asked to be called again (its `Retry-After`, kept between 1 second and 15 minutes; 60 seconds when it names
@@ -146,4 +165,4 @@ If you build your own client, `UsePolarResilience()` adds the same pipeline to a
 
 - Previous: [Base entity types](shared-kernel.md)
 - [Documentation home](../README.md)
-- Next: [Plans and prices](plans-and-prices.md)
+- Next: [Stripe](stripe.md)

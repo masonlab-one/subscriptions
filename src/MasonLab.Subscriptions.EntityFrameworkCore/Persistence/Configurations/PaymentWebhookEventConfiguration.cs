@@ -18,6 +18,7 @@ internal sealed class PaymentWebhookEventConfiguration(SubscriptionModelOptions 
         webhook.Property(w => w.ProviderEventId).HasMaxLength(ColumnLengths.ProviderId).IsRequired();
         webhook.Property(w => w.EventType).HasMaxLength(ColumnLengths.ProviderId).IsRequired();
         webhook.Property(w => w.Error).HasMaxLength(2048);
+        webhook.Property(w => w.Outcome).HasConversion<string>().HasMaxLength(ColumnLengths.Enum);
         var payload = webhook.Property(w => w.Payload).IsRequired();
         if (options.JsonColumnType is { } type)
         {
@@ -27,5 +28,6 @@ internal sealed class PaymentWebhookEventConfiguration(SubscriptionModelOptions 
         // A redelivered event fails this index, which is how a duplicate is recognised.
         webhook.HasIndex(w => new { w.Provider, w.ProviderEventId }).IsUnique();
         webhook.HasIndex(w => new { w.ProcessedAt, w.ReceivedAt });
+        webhook.HasIndex(w => new { w.Outcome, w.NextAttemptAt });
     }
 }

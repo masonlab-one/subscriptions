@@ -1,0 +1,282 @@
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventApplier
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventApplier.ApplyAsync(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent! providerEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventConsumer
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventConsumer.Accepts(MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind kind) -> bool
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventConsumer.ConsumeAsync(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent! providerEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderReconcileRunner
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderReconcileRunner.PageAsync(int skip, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderReconcileRunner.ReconcileAsync(System.Guid subscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome?>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderReconcileRunner.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IReconcileStep
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IReconcileStep.Name.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IReconcileStep.RunAsync(System.DateTime now, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionNotifier
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionNotifier.NotifyAsync(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction reminder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionSweepRunner
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionSweepRunner.ClaimDueAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionSweepRunner.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.SweepReport!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionSweepRunner.SweepAsync(System.Guid subscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.SweepStep!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookDispatcher
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookDispatcher.DispatchAsync(System.Guid eventId, System.DateTime? notBefore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.ClaimAsync(System.Guid id, System.DateTime now, System.TimeSpan lease, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry?>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.CompleteAsync(System.Guid id, MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion! completion, System.DateTime now, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.ListAsync(MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome outcome, int skip, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry!>!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.ListDueAsync(System.DateTime now, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.ListStaleAsync(System.DateTime receivedBefore, System.DateTime now, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.ReopenAsync(System.Guid id, System.DateTime now, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox.StoreAsync(string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.DateTime receivedAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Guid?>!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Deconstruct(out MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry! Entry, out MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts! Facts, out MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? State) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Entry.get -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Entry.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Equals(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Facts.get -> MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Facts.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Provider.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.ProviderEvent(MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry! Entry, MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts! Facts, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState? State) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.State.get -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState?
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.State.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Deconstruct(out string! Provider, out System.DateTime Until, out string! Reason) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Equals(MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Provider.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Provider.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.ProviderHealthStatus(string! Provider, System.DateTime Until, string! Reason) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Reason.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Reason.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Until.get -> System.DateTime
+MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Until.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport!
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Changed.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Changed.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Checked.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Checked.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Deconstruct(out int Requeued, out int Checked, out int Changed, out int Drift, out int Skipped, out int Failed, out int Recovered) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Drift.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Drift.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Equals(MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Failed.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Failed.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.ReconcileReport(int Requeued, int Checked, int Changed, int Drift, int Skipped, int Failed, int Recovered = 0) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Recovered.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Recovered.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Requeued.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Requeued.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Skipped.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Skipped.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.BatchSize.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.BatchSize.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.Dials.get -> MasonLab.Subscriptions.Application.Billing.Models.BillingDials!
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.Dials.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.InvoiceNumberPrefix.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.InvoiceNumberPrefix.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.LostDisputePolicy.get -> MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.LostDisputePolicy.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ManualInvoiceDueDays.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ManualInvoiceDueDays.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.NextAttempt(int attempts, System.DateTime now, System.DateTime? notBefore) -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.PollInterval.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.PollInterval.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderCooldown.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderCooldown.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderPaymentMethod.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderPaymentMethod.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderRenewalRecheck.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ProviderRenewalRecheck.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ReconcileTimeOfDay.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.ReconcileTimeOfDay.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.RecoverFirstPaymentsWithin.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.RecoverFirstPaymentsWithin.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.RetryDelays.get -> System.Collections.Generic.IList<System.TimeSpan>!
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.StaleAfter.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.StaleAfter.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.SubscriptionHostingOptions() -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.SweepInterval.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.SweepInterval.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.SweepLease.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.SweepLease.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.WebhookLease.get -> System.TimeSpan
+MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions.WebhookLease.set -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.SweepReport!
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Acted.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Acted.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Claimed.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Claimed.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Deconstruct(out int Claimed, out int Acted, out int Refused, out int Failed) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Equals(MasonLab.Subscriptions.Hosting.Application.Models.SweepReport? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Failed.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Failed.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Refused.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Refused.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.SweepReport(int Claimed, int Acted, int Refused, int Failed) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.SweepStep!
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Action.get -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction?
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Action.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction? Action, out MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? Refused) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Equals(MasonLab.Subscriptions.Hosting.Application.Models.SweepStep? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Refused.get -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Refused.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.SweepStep(MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction? Action, MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? Refused = null) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome, out string? Message) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Equals(MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Message.get -> string?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Message.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Outcome.get -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Outcome.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.RetryAt.get -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.RetryAt.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Transient.get -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Transient.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.WebhookApplyResult(MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome, string? Message = null) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion!
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Deconstruct(out MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome, out string? Error, out System.DateTime? NextAttemptAt) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Equals(MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Error.get -> string?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Error.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.NextAttemptAt.get -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.NextAttemptAt.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Outcome.get -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Outcome.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.WebhookCompletion(MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome, string? Error, System.DateTime? NextAttemptAt) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.<Clone>$() -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry!
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Attempts.get -> int
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Attempts.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Deconstruct(out System.Guid Id, out string! Provider, out MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! Envelope, out System.DateTime ReceivedAt, out int Attempts, out MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome) -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Envelope.get -> MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Envelope.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Equals(MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry? other) -> bool
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Error.get -> string?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Error.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Id.get -> System.Guid
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Id.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.NextAttemptAt.get -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.NextAttemptAt.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Outcome.get -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Outcome.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.ProcessedAt.get -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.ProcessedAt.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Provider.get -> string!
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Provider.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.ReceivedAt.get -> System.DateTime
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.ReceivedAt.init -> void
+MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.WebhookInboxEntry(System.Guid Id, string! Provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! Envelope, System.DateTime ReceivedAt, int Attempts, MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome Outcome) -> void
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.AvailableAt(string! provider, System.DateTime now) -> System.DateTime?
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.IsAvailable(string! provider, System.DateTime now) -> bool
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.ProviderHealth(System.TimeSpan cooldown) -> void
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.Report(string! provider, MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError! error, System.DateTime now) -> void
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.ReportAvailable(string! provider) -> void
+MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth.Unavailable(System.DateTime now) -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus!>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor.ProcessAsync(System.Guid eventId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome?>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor.ProcessDueAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor.ReplayAsync(System.Guid eventId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor.RequeueStaleAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor.WebhookProcessor(MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry! providers, MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox! inbox, MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookDispatcher! dispatcher, MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventApplier! applier, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Hosting.Application.Interfaces.IProviderEventConsumer!>! consumers, MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth! health, Microsoft.Extensions.Options.IOptions<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor!>! logger) -> void
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookReceiver
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookReceiver.ReceiveAsync(string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt>>!
+MasonLab.Subscriptions.Hosting.Application.Services.WebhookReceiver.WebhookReceiver(MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry! providers, MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookInbox! inbox, MasonLab.Subscriptions.Hosting.Application.Interfaces.IWebhookDispatcher! dispatcher, System.TimeProvider! time) -> void
+MasonLab.Subscriptions.Hosting.Infrastructure.Dispatch.InboxPollingDispatcher
+MasonLab.Subscriptions.Hosting.Infrastructure.Dispatch.InboxPollingDispatcher.DispatchAsync(System.Guid eventId, System.DateTime? notBefore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+MasonLab.Subscriptions.Hosting.Infrastructure.Dispatch.InboxPollingDispatcher.InboxPollingDispatcher() -> void
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.AddEventConsumer<TConsumer>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.AddReconcileStep<TStep>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.AddWorker() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.SubscriptionHostingBuilder(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.UseApplier<TApplier>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.UseDispatcher<TDispatcher>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.UseInbox<TInbox>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder.UseNotifier<TNotifier>() -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!
+MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingServiceCollectionExtensions
+MasonLab.Subscriptions.Hosting.Infrastructure.Notifications.NoSubscriptionNotifier
+MasonLab.Subscriptions.Hosting.Infrastructure.Notifications.NoSubscriptionNotifier.NoSubscriptionNotifier() -> void
+MasonLab.Subscriptions.Hosting.Infrastructure.Notifications.NoSubscriptionNotifier.NotifyAsync(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction reminder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Subscriptions.Hosting.Infrastructure.Workers.SubscriptionHostingWorker
+MasonLab.Subscriptions.Hosting.Infrastructure.Workers.SubscriptionHostingWorker.SubscriptionHostingWorker(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory! services, Microsoft.Extensions.Options.IOptions<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Hosting.Infrastructure.Workers.SubscriptionHostingWorker!>! logger) -> void
+MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext>
+MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext>.PageAsync(int skip, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext>.ProviderReconcileRunner(Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, MasonLab.Subscriptions.Infrastructure.Payments.PaymentProviderRegistry! providers, MasonLab.Subscriptions.Hosting.Application.Services.WebhookProcessor! webhooks, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Hosting.Application.Interfaces.IReconcileStep!>! steps, MasonLab.Subscriptions.Hosting.Application.Services.ProviderHealth! health, Microsoft.Extensions.Options.IOptions<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext!>!>! logger) -> void
+MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext>.ReconcileAsync(System.Guid subscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome?>!
+MasonLab.Subscriptions.Hosting.Persistence.Runners.ProviderReconcileRunner<TContext>.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport!>!
+MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext>
+MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext>.ClaimDueAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext>.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.SweepReport!>!
+MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext>.SubscriptionSweepRunner(Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, MasonLab.Subscriptions.Hosting.Application.Interfaces.ISubscriptionNotifier! notifier, Microsoft.Extensions.Options.IOptions<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext!>!>! logger) -> void
+MasonLab.Subscriptions.Hosting.Persistence.Runners.SubscriptionSweepRunner<TContext>.SweepAsync(System.Guid subscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.SweepStep!>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfProviderEventApplier<TContext>
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfProviderEventApplier<TContext>.ApplyAsync(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent! providerEvent, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfProviderEventApplier<TContext>.EfProviderEventApplier(Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, Microsoft.Extensions.Options.IOptions<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>! options, System.TimeProvider! time) -> void
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.ClaimAsync(System.Guid id, System.DateTime now, System.TimeSpan lease, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry?>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.CompleteAsync(System.Guid id, MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion! completion, System.DateTime now, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.EfWebhookInbox(Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts) -> void
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.ListAsync(MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome outcome, int skip, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry!>!>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.ListDueAsync(System.DateTime now, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.ListStaleAsync(System.DateTime receivedBefore, System.DateTime now, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Guid>!>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.ReopenAsync(System.Guid id, System.DateTime now, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.StoreAsync(string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.DateTime receivedAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Guid?>!
+MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt
+MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt.Accepted = 0 -> MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt
+MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt.Duplicate = 1 -> MasonLab.Subscriptions.Hosting.SharedKernel.Enums.WebhookReceipt
+const MasonLab.Subscriptions.Hosting.Persistence.Stores.EfWebhookInbox<TContext>.MaxErrorLength = 2048 -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.ToString() -> string!
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.GetHashCode() -> int
+override MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.ToString() -> string!
+static MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent? left, MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent? left, MasonLab.Subscriptions.Hosting.Application.Models.ProviderEvent? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus? left, MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus? left, MasonLab.Subscriptions.Hosting.Application.Models.ProviderHealthStatus? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport? left, MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport? left, MasonLab.Subscriptions.Hosting.Application.Models.ReconcileReport? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.SweepReport? left, MasonLab.Subscriptions.Hosting.Application.Models.SweepReport? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.SweepReport.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.SweepReport? left, MasonLab.Subscriptions.Hosting.Application.Models.SweepReport? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.Nothing.get -> MasonLab.Subscriptions.Hosting.Application.Models.SweepStep!
+static MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.SweepStep? left, MasonLab.Subscriptions.Hosting.Application.Models.SweepStep? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.SweepStep.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.SweepStep? left, MasonLab.Subscriptions.Hosting.Application.Models.SweepStep? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Applied.get -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Failed(string! message) -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.From(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError! error) -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Ignored(string! message) -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Retry(string! message) -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.Unmatched(string! message) -> MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult!
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookApplyResult? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookCompletion? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.operator !=(MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry? right) -> bool
+static MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry.operator ==(MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry? left, MasonLab.Subscriptions.Hosting.Application.Models.WebhookInboxEntry? right) -> bool
+static MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingServiceCollectionExtensions.AddSubscriptionHosting<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Subscriptions.Hosting.Application.Models.SubscriptionHostingOptions!>? configure = null) -> MasonLab.Subscriptions.Hosting.Infrastructure.Extensions.SubscriptionHostingBuilder!

@@ -8,4 +8,7 @@ public enum PaymentStatus
 
     /// <summary>The payer disputed it with their bank.</summary>
     Disputed = 1,
+
+    /// <summary>The payer won the dispute: the money went back to them.</summary>
+    DisputeLost = 2,
 }

@@ -1,10 +1,13 @@
 # Webhooks and provider sync
 
-_Step 10 of 18 in the [reading order](../README.md#reading-order)._
+_Step 11 of 20 in the [reading order](../README.md#reading-order)._
 
 An online provider owns the money and tells you what happened by webhook. The flow is the same for every provider:
-verify, store once, map to the engine's terms, apply, mark processed. Polar is the provider shipped today; see
-[Polar](polar.md) for its setup.
+verify, store once, map to the engine's terms, apply, mark processed. Polar and Stripe are the providers shipped
+today; see [Polar](polar.md) and [Stripe](stripe.md) for their setup.
+
+This page shows each step, for apps that write the loop themselves. The [Hosting](hosting.md) package runs all of it
+for you, with retries, an unmatched list, replay and daily reconciliation.
 
 ```mermaid
 sequenceDiagram

@@ -23,7 +23,7 @@ public static class PolarSubscriptionMapper
         }
 
         var ended = Instant(subscription, "ended_at") is not null || status == "incomplete_expired";
-        var modifiedAt = Instant(subscription, "modified_at") ?? Instant(subscription, "created_at") ?? start;
+        var modifiedAt = ReportedAt(subscription, start);
         return new ProviderSubscriptionState(
             id,
             customerId,
@@ -38,8 +38,39 @@ public static class PolarSubscriptionMapper
             modifiedAt)
         {
             LocalSubscriptionId = Id(Metadata(subscription, PolarMetadata.SubscriptionId)),
+            Quantity = Seats(subscription),
+            PendingChange = PendingOf(subscription),
         };
     }
+
+    // Polar holds a change for the next period in pending_update; it never waits for a payment there, since a declined
+    // charge refuses the change outright.
+    private static ProviderPendingChange? PendingOf(JsonElement subscription) =>
+        Child(subscription, "pending_update") is { ValueKind: JsonValueKind.Object } pending
+            ? new ProviderPendingChange(Text(pending, "product_id"), Seats(pending), AwaitingPayment: false, Instant(pending, "applies_at"))
+            : null;
+
+    // Polar leaves the subscription's modified_at alone when it adds or changes a pending_update, so the report is
+    // ordered by the latest of the two; otherwise a report that only schedules a change reads as one already applied.
+    private static DateTime ReportedAt(JsonElement subscription, DateTime start)
+    {
+        var at = Instant(subscription, "modified_at") ?? Instant(subscription, "created_at") ?? start;
+        if (Child(subscription, "pending_update") is { ValueKind: JsonValueKind.Object } pending)
+        {
+            foreach (var name in (ReadOnlySpan<string>)["created_at", "modified_at"])
+            {
+                if (Instant(pending, name) is { } changed && changed > at)
+                {
+                    at = changed;
+                }
+            }
+        }
+
+        return at;
+    }
+
+    private static int? Seats(JsonElement element) =>
+        Number(element, "seats") is { } seats and > 0 and <= int.MaxValue ? (int)seats : null;
 
     /// <summary>Polar's status in this library's terms; an unknown status reads as incomplete.</summary>
     /// <param name="status">Polar's status string.</param>

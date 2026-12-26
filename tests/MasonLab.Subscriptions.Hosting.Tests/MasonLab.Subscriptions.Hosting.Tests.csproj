@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+  <!-- MySQL and Oracle ship no EF Core 11 provider yet. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net11.0'">
+    <DefineConstants>$(DefineConstants);MYSQL;ORACLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">
+    <PackageReference Include="MySql.EntityFrameworkCore" />
+    <PackageReference Include="Oracle.EntityFrameworkCore" />
+    <!-- Lift what the MySQL and Oracle providers bring in past known vulnerabilities (tests only). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Hosting/MasonLab.Subscriptions.Hosting.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.EntityFrameworkCore/MasonLab.Subscriptions.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same five databases as the EF Core tests. -->
+    <Compile Include="../MasonLab.Subscriptions.EntityFrameworkCore.Tests/TestDatabases.cs" Link="Shared/TestDatabases.cs" />
+    <Compile Include="../MasonLab.Subscriptions.EntityFrameworkCore.Tests/AuditInterceptor.cs" Link="Shared/AuditInterceptor.cs" />
+  </ItemGroup>
+</Project>

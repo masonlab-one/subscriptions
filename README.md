@@ -22,7 +22,7 @@ network. You pass every instant in, store the objects however you like, and call
 ## Documentation
 
 Every flow (checkout, trials, renewals and the sweep, plan changes, cancellation, manual billing, refunds, webhooks,
-Polar, entitlements, EF Core storage) has its own page with diagrams in
+Polar, Stripe, entitlements, EF Core storage, running it in the background) has its own page with diagrams in
 [docs](https://github.com/masonlab-one/subscriptions/blob/main/docs/README.md).
 
 ## Packages
@@ -31,15 +31,19 @@ Polar, entitlements, EF Core storage) has its own page with diagrams in
 | --- | --- | --- |
 | `MasonLab.Subscriptions` | The rules: state machine, prices, periods, plan changes, schedule, entitlements, invoices, manual billing and the payment-provider contract. No I/O. | nothing |
 | `MasonLab.Subscriptions.EntityFrameworkCore` | One call maps everything onto your own `DbContext`, plus optimistic concurrency, sweep claims and a webhook inbox. Tested on PostgreSQL, SQL Server, MySQL, Oracle and SQLite. | EF Core (relational) |
-| `MasonLab.Subscriptions.Polar` | [Polar](https://polar.sh) checkouts, webhooks, portal, cancellation, refunds and product checks. | `Microsoft.Extensions.Http` |
+| `MasonLab.Subscriptions.Polar` | [Polar](https://polar.sh) checkouts, webhooks, portal, cancellation, plan and seat changes, refunds and product checks. | `Microsoft.Extensions.Http`, `MasonLab.Webhooks.Signatures` |
+| `MasonLab.Subscriptions.Stripe` | [Stripe](https://stripe.com) checkouts, webhooks, portal, cancellation, plan and seat changes, refunds and price checks. | `Microsoft.Extensions.Http`, `MasonLab.Webhooks.Signatures` |
+| `MasonLab.Subscriptions.Hosting` | The background work on the EF Core tables: webhook receipt and processing with retries, an unmatched list and replay; the sweep; daily reconciliation; provider health. Run it from its built-in worker or from your own queue. | EF Core package, `Microsoft.Extensions.Hosting.Abstractions` |
 
 ```sh
 dotnet add package MasonLab.Subscriptions
 dotnet add package MasonLab.Subscriptions.EntityFrameworkCore   # optional
 dotnet add package MasonLab.Subscriptions.Polar                 # optional
+dotnet add package MasonLab.Subscriptions.Stripe                # optional
+dotnet add package MasonLab.Subscriptions.Hosting               # optional
 ```
 
-All three target .NET 10 and 11. The core and Polar packages are trim- and AOT-safe.
+All five target .NET 10 and 11. The core, Polar and Stripe packages are trim- and AOT-safe.
 
 ## Layout
 
@@ -53,7 +57,9 @@ The core package ships four assemblies, one per layer, and each layer only refer
 | `MasonLab.Subscriptions.Infrastructure` | `PaymentProviderRegistry` and the Manual provider | `.Infrastructure.Payments` |
 
 The EF Core package is the persistence adapter (`.EntityFrameworkCore.Domain.Entities` for its own rows,
-`.EntityFrameworkCore.Persistence.*` for mappings and extensions) and the Polar package is a payment adapter. Every
+`.EntityFrameworkCore.Persistence.*` for mappings and extensions), the Polar and Stripe packages are payment
+adapters, and the Hosting package keeps its layers in folders (`.Hosting.Application` for its contracts and
+services, `.Infrastructure` for the worker and registration, `.Persistence` for the EF Core stores and runners). Every
 type lives in its own file, named after it, and the layer rules are checked by tests.
 
 ### Base entity types
@@ -262,11 +268,25 @@ if (envelope.IsSuccess && await contexts.ReceiveAsync(PaymentProviders.Polar, en
   no idempotency key, so a retried checkout or refund can happen twice), and a 429 comes back at once with `RetryAt`
   set from Polar's `Retry-After`.
 
+## Stripe
+
+```csharp
+services.AddOptions<StripeOptions>().BindConfiguration("Stripe");
+services.AddStripePayments();
+```
+
+Set `SecretKey` and `WebhookSecret` from your secret store (a test-mode key for Stripe's test mode), and set the
+webhook endpoint to the API version in `StripeOptions.ApiVersion`. It is used like Polar, with
+`PaymentProviders.Stripe`. Every POST carries an idempotency key, so failed calls are retried safely; a refund or
+dispute is resolved to the invoice it was paid under. See
+[Stripe](https://github.com/masonlab-one/subscriptions/blob/main/docs/flows/stripe.md).
+
 ## Not included (yet)
 
 Metered usage quotas and overage billing, add-ons, coupons and discounts beyond an intro price, tax calculation, and
-app-store billing (Apple, Google Play).
-Providers other than Manual and Polar can be added by implementing the roles in
+app-store providers (Apple, Google Play); the contracts for one (`IPaymentStorePurchases`, `IPaymentEventConfirmation`)
+are in place.
+Providers other than Manual, Polar and Stripe can be added by implementing the roles in
 `MasonLab.Subscriptions.Application.Interfaces`; see
 [Writing a payment provider](https://github.com/masonlab-one/subscriptions/blob/main/docs/flows/providers.md).
 

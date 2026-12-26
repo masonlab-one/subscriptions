@@ -1,8 +1,8 @@
 # Writing a payment provider
 
-_Step 17 of 18 in the [reading order](../README.md#reading-order)._
+_Step 19 of 20 in the [reading order](../README.md#reading-order)._
 
-Manual and Polar ship with the engine. Another provider (Stripe, Paddle, a local gateway) is a class implementing one or
+Manual, Polar and Stripe ship with the engine. Another provider (Paddle, a local gateway) is a class implementing one or
 more role interfaces from `MasonLab.Subscriptions.Application.Interfaces`. The engine and your app talk to every provider
 through these roles, so nothing else changes.
 
@@ -10,8 +10,13 @@ through these roles, so nothing else changes.
 | --- | --- | --- |
 | `IPaymentProvider` | always (every role extends it) | `Name` |
 | `IPaymentCheckout` | hosts a checkout page | `CreateCheckoutAsync`, `CreateOneOffCheckoutAsync`, `GetProductAsync` |
-| `IPaymentEventReceiver` | reports by webhook | `VerifyWebhook`, `MapEvent`, `GetSubscriptionAsync` |
+| `IPaymentEventReceiver` | reports by webhook | `VerifyWebhook`, `MapEvent`, `GetSubscriptionAsync`; override `VerifyWebhookAsync` or `MapEventAsync` when either needs a call |
 | `IPaymentSubscriptionControl` | lets you manage a subscription | `GetPortalLinkAsync`, `SetCancelAtPeriodEndAsync` |
+| `IPaymentPlanChange` | changes price or seats on a running subscription | `ChangeSubscriptionAsync`, `CancelPendingChangeAsync` |
+| `IPaymentEventResolver` | needs a call back to complete an event | `ResolveAsync` |
+| `IPaymentCustomerSubscriptions` | can list what one subscriber holds | `ListCustomerSubscriptionsAsync` |
+| `IPaymentEventConfirmation` | must hear that an event was applied (an app store acknowledging a purchase) | `ConfirmAsync` |
+| `IPaymentStorePurchases` | is an app store: the purchase happens in the app | `ConfirmPurchaseAsync`, `RestorePurchasesAsync` |
 | `IPaymentRefunds` | can refund | `RefundAsync` |
 
 ```mermaid
@@ -22,13 +27,34 @@ classDiagram
     IPaymentProvider <|-- IPaymentCheckout
     IPaymentProvider <|-- IPaymentEventReceiver
     IPaymentProvider <|-- IPaymentSubscriptionControl
+    IPaymentProvider <|-- IPaymentPlanChange
+    IPaymentProvider <|-- IPaymentEventResolver
+    IPaymentProvider <|-- IPaymentEventConfirmation
+    IPaymentProvider <|-- IPaymentCustomerSubscriptions
+    IPaymentProvider <|-- IPaymentStorePurchases
     IPaymentProvider <|-- IPaymentRefunds
     IPaymentRefunds <|.. ManualPaymentProvider
     IPaymentCheckout <|.. PolarPaymentProvider
     IPaymentEventReceiver <|.. PolarPaymentProvider
     IPaymentSubscriptionControl <|.. PolarPaymentProvider
+    IPaymentPlanChange <|.. PolarPaymentProvider
     IPaymentRefunds <|.. PolarPaymentProvider
 ```
+
+## App stores
+
+An app store (Google Play, the App Store) sells inside the app, so it has no checkout page. Implement
+`IPaymentStorePurchases`: the app sends the purchase it made (`StorePurchase`: the store's product id, the purchase token
+or transaction id, and the account id the app passed to the store) to your server, which calls `ConfirmPurchaseAsync`
+to check it with the store, acknowledge it where the store asks for that, and read the subscription; bind your
+subscription to the result with `BindProvider` and apply it with `ProviderStateSync.Apply`. `RestorePurchasesAsync`
+does the same for the purchases an app finds after a reinstall or on a new device.
+
+Store notifications often carry only a token, and verifying them can need the signer's current keys: override
+`VerifyWebhookAsync` and `MapEventAsync`, and implement `IPaymentEventConfirmation` when the store needs a purchase
+acknowledged once its event is applied; the Hosting package calls `ConfirmAsync` after saving the changes and retries it
+until it succeeds. Provider customer and subscription ids may be up to `Subscription.MaxProviderIdLength` (1,024)
+characters, enough for a purchase token; `BindProvider` refuses a longer one.
 
 ## Rules every provider follows
 
@@ -37,7 +63,9 @@ classDiagram
 - **No exceptions for the provider's answers.** Return `Result<T>` or `SubscriptionError`:
   `ProviderUnavailable` (down, throttled, timeout: a retry may work), `ProviderSetup` (bad credentials or scopes),
   `Conflict` (refused, with `FieldErrors`), `NotFound`. Throw only for null arguments.
-- **No retries of non-idempotent calls.** Retry a POST only when the provider supports idempotency keys.
+- **No retries of non-idempotent calls.** Retry a POST only when the provider supports idempotency keys. Checkout,
+  one-off checkout, refund and plan-change requests carry an `IdempotencyKey`: send it when the provider takes one, and
+  make one per call when it is null.
 - **Bound every call** with a timeout, and take time from an injected `TimeProvider`.
 - **Amounts** come back in minor units (`long`), as the provider reports them, with the currency.
 - **Stamp your ids** (`SubscriberId`, `SubscriptionId`, `PriceId`, `PurchaseId`) into the provider's metadata on checkout,
@@ -57,9 +85,19 @@ type and payload). `MapEvent` turns it into `PaymentEventFacts`:
 | `Dispute` | `Dispute` (`ProviderDisputeReport`) |
 | `Ignored` | `PaymentEventFacts.Ignored` for anything the engine does not follow |
 
-`ProviderSubscriptionState.ModifiedAt` must be the provider's own last-modified instant: it is how out-of-order events
-are ordered. Map statuses onto `ProviderStatus`, and set `Ended` when the provider will never bill it again.
-`GetSubscriptionAsync` returns the same record read fresh, because the payload of an old event may be stale.
+`ProviderSubscriptionState.ModifiedAt` orders reports, so an older one never overwrites a newer one. Use the
+provider's own last-modified instant; a provider that keeps none (Stripe) reports the time it read the subscription,
+which is safe because events are applied from a fresh read. Map statuses onto `ProviderStatus`, and set `Ended` when
+the provider will never bill it again. `GetSubscriptionAsync` returns the same record read fresh, because the payload
+of an old event may be stale.
+
+Fill `ProductId` with the provider's price id that your prices list, `Quantity` with the seats billed, and
+`PendingChange` with a change the provider holds, so plan and seat changes made at the provider reach your subscription.
+`ModifiedAt` must move when only the pending change does, or the report reads as one already applied.
+
+When an event names something `MapEvent` cannot turn into your records without a call (a refund that names the payment
+but not the invoice it paid), implement `IPaymentEventResolver` too. The Hosting package calls `ResolveAsync` after
+`MapEvent`, retrying while the provider is down.
 
 ## Turning orders into invoices
 

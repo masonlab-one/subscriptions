@@ -123,6 +123,38 @@ public sealed class ProviderTests
     }
 
     [Fact]
+    public async Task A_subscribers_subscriptions_are_listed_by_external_customer_id_across_pages()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson()}} ], "pagination": { "total_count": 2, "max_page": 2 } }""")
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson(status: "canceled", endedAt: "2026-12-20T00:00:00Z")}} ], "pagination": { "total_count": 2, "max_page": 2 } }""");
+
+        var listed = await Polar.Provider(fake).ListCustomerSubscriptionsAsync("acct 42", Ct);
+
+        listed.Value.Should().HaveCount(2);
+        listed.Value![1].Ended.Should().BeTrue();
+        fake.Requests.Select(r => r.Uri.PathAndQuery).Should().Equal(
+            "/v1/subscriptions/?external_customer_id=acct%2042&limit=100&page=1",
+            "/v1/subscriptions/?external_customer_id=acct%2042&limit=100&page=2");
+    }
+
+    public static TheoryData<Exception> PipelineRefusals() =>
+    [
+        new Polly.Timeout.TimeoutRejectedException(),
+        new Polly.CircuitBreaker.BrokenCircuitException(),
+        new Polly.CircuitBreaker.IsolatedCircuitException(),
+    ];
+
+    [Theory]
+    [MemberData(nameof(PipelineRefusals))]
+    public async Task A_call_the_resilience_pipeline_refuses_is_unavailable_not_an_exception(Exception refusal)
+    {
+        var fake = new FakePolar().Throw(refusal);
+
+        (await Polar.Provider(fake).GetSubscriptionAsync("sub_1", Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderUnavailable);
+    }
+
+    [Fact]
     public async Task A_slow_Polar_is_cut_off_at_the_call_timeout()
     {
         var provider = new PolarPaymentProvider(

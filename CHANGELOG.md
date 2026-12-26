@@ -7,6 +7,79 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- New package `MasonLab.Subscriptions.Hosting`: the background work on the EF Core tables. `WebhookReceiver`
+  verifies, stores once and dispatches; `WebhookProcessor` claims a delivery with a lease, reads the subscription back
+  from the provider, applies it and records the outcome (`Applied`, `Ignored`, `Unmatched`, `Failed`), retrying
+  failures that may pass after 1, 5 and 30 seconds (or a provider's `Retry-After`); staff list unmatched and failed
+  deliveries and replay them. `ISubscriptionSweepRunner` sweeps (manual renewals with numbered invoices, reminders
+  through `ISubscriptionNotifier`); `IProviderReconcileRunner` requeues lost deliveries, reconciles every bound
+  subscription without taking access away, and runs `IReconcileStep`s. `ProviderHealth` holds off a provider that is
+  down. Every step is a unit of work safe to run twice: run them from the optional built-in worker (`AddWorker`) or
+  your own queue (`UseDispatcher`), and swap the inbox, applier, notifier or add event consumers.
+- `LostDisputePolicy` (`Flag`, `Lock`, `End`), `PaymentStatus.DisputeLost`, `Payment.MarkDisputeLost` with the
+  `PaymentDisputeLost` event, and `LockReason.DisputeLost` (from Active, PastDue or Grace).
+- `WebhookOutcome`.
+- EF Core: `PaymentWebhookEvent.Outcome`, `ClaimedUntil` and `NextAttemptAt`; an `invoice_sequences` table and
+  `context.AssignInvoiceNumberAsync(invoice, prefix)`, which draws the next number in the same save. Both need a
+  migration.
+- Provider plan and seat changes: `IPaymentPlanChange` (`ChangeSubscriptionAsync`, `CancelPendingChangeAsync`) with
+  `ProviderSubscriptionChange`, `ProviderProration` (`ChargeNow`, `NextInvoice`, `NextPeriod`), `ProviderChangeResult`
+  and `ProviderChangeStatus` (`Applied`, `AwaitingPayment`, `Scheduled`). Polar implements it.
+- `ProviderSubscriptionState.Quantity` and `PendingChange` (`ProviderPendingChange`); Polar reads `seats` and
+  `pending_update`.
+- `ProviderPlanSync`: follows the price and seats the provider bills, including changes made in its portal. Hosting
+  runs it on every event; a reconciliation reports the difference as drift.
+- `IPaymentEventResolver`, for providers whose events need a call back before they can be applied; Hosting calls it
+  after `MapEvent`.
+- `PaymentCheckoutRequest.Quantity` (Polar sends it as `seats`), `PaymentPortalRequest.ProviderCustomerId`, and an
+  `IdempotencyKey` on checkout, one-off checkout and refund requests, for providers that take one.
+- App-store contracts (#16): `IPaymentStorePurchases` (`ConfirmPurchaseAsync`, `RestorePurchasesAsync`, with
+  `StorePurchase`), `IPaymentEventConfirmation` (Hosting calls it after an event is applied and retries it), and
+  `IPaymentEventReceiver.VerifyWebhookAsync` and `MapEventAsync` for providers that need a call to verify or read an
+  event (default to the synchronous ones, so existing providers are unchanged; Hosting calls them).
+- `IPaymentCustomerSubscriptions.ListCustomerSubscriptionsAsync(subscriberId)`, implemented by Polar (by external
+  customer id) and Stripe (by the stamped metadata). Hosting's reconciliation uses it to find a first payment whose
+  webhooks were all lost, binds it and applies it (`ReconcileReport.Recovered`,
+  `SubscriptionHostingOptions.RecoverFirstPaymentsWithin`). (#16)
+- EF Core: `FindBoundToAsync(provider, id)` finds a bound subscription through its indexed key, falling back to the
+  full id for a row whose key 0.2 saved (Hosting uses it, so webhooks keep finding those); `WhereBoundTo` is the
+  key-only query, and `RefreshProviderKeysAsync` rewrites keys saved by 0.2.
+- New package `MasonLab.Subscriptions.Stripe`: checkouts (subscription and one-off, with quantity, coupons or
+  promotion codes, Stripe Tax and tax-id collection), signed webhooks (secret rotation, replay window), events for
+  subscriptions, paid invoices, one-off checkouts, refunds and disputes, refunds and disputes resolved to their invoice,
+  portal and cancellation, plan and seat changes (charged now and held until paid, on the next invoice, or from the
+  next period by a schedule), refunds, and price checks. Every POST carries an idempotency key, so failed calls are
+  retried. `PaymentProviders.Stripe`.
+  It is tested against recorded Stripe API answers and Stripe's documented webhook signing, but has not yet been run
+  against a Stripe account, live or test mode: try it in test mode before taking payments.
+
+### Fixed
+- Polar per-seat subscriptions: seats and changes scheduled for the renewal (`pending_update`) are read, and a report
+  that only adds or changes a scheduled change is no longer skipped as already applied (it is ordered by the pending
+  update's time too). `ProviderPlanSync.ApplyPending` schedules the change on your subscription; Hosting runs it.
+  Seat-based Polar prices read their bands (`ProviderProductPrice.SeatTiers`, `ProviderSeatTier`). (#15)
+
+- Polar and Stripe calls that the resilience pipeline refuses (an attempt or total timeout, an open circuit) return
+  `ProviderUnavailable` instead of throwing. (#16)
+- A provider id longer than its column failed only at save time; `BindProvider` now refuses one longer than
+  `Subscription.MaxProviderIdLength`. (#16)
+
+### Changed
+- Polar and Stripe check webhook signatures with
+  [MasonLab.Webhooks.Signatures](https://www.nuget.org/packages/MasonLab.Webhooks.Signatures) (its Standard Webhooks
+  and Stripe schemes), a new dependency of both packages. What they accept is unchanged. `PolarWebhookVerifier.Sign`
+  and `StripeWebhookVerifier.Sign` now take a `DateTimeOffset` and return the headers to send, not the raw HMAC.
+- Polar answers a 402 (declined plan-change payment) and a 409 (a change already held) with `Conflict`.
+- Provider customer and subscription ids may be up to 1,024 characters (`Subscription.MaxProviderIdLength`, room for an
+  app store's purchase token), and the unique `ProviderKey` holds a SHA-256 hash of `provider:id` (64 characters)
+  rather than the pair itself, since a full id is too long for an index key on SQL Server and MySQL. Needs a migration;
+  then run `RefreshProviderKeysAsync` once so lookups use the index (until then they fall back to the full id). (#16)
+- `ProviderSubscriptionState.ModifiedAt` may be the time the connector read the subscription, for providers that keep
+  no last-modified time.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
@@ -96,7 +169,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/masonlab-one/subscriptions/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/masonlab-one/subscriptions/releases/tag/v0.1.0

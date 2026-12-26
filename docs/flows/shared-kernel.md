@@ -1,6 +1,6 @@
 # Base entity types
 
-_Step 5 of 18 in the [reading order](../README.md#reading-order)._
+_Step 5 of 20 in the [reading order](../README.md#reading-order)._
 
 The engine's entities derive from the base types in
 [MasonLab.SharedKernel](https://github.com/masonlab-one/shared-kernel), a small separate package. Build your own entities

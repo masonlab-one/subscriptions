@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Subscriptions.Stripe</PackageId>
+    <Description>Stripe payment provider for MasonLab.Subscriptions: hosted Checkout, webhook signature verification with secret rotation, event mapping (subscriptions, paid invoices, refunds, disputes, one-off payments), the billing portal, cancel at period end, plan and seat changes (charged now, on the next invoice, or at the renewal), refunds with idempotency keys and price checks. A small typed HttpClient with no generated SDK, safe for trimming and native AOT.</Description>
+    <PackageTags>subscriptions;billing;saas;stripe;payments;webhooks;checkout</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MasonLab.Webhooks.Signatures" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package dependency; the layers it ships are referenced directly for compiling. -->
+    <ProjectReference Include="../MasonLab.Subscriptions/MasonLab.Subscriptions.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Subscriptions.Stripe.Tests" />
+  </ItemGroup>
+</Project>

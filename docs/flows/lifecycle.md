@@ -1,6 +1,6 @@
 # Subscription lifecycle
 
-_Step 3 of 18 in the [reading order](../README.md#reading-order)._
+_Step 3 of 20 in the [reading order](../README.md#reading-order)._
 
 A `Subscription` is a state machine. Each edge is a method that returns `null` when it moved and a `SubscriptionError`
 (code `Conflict` or `Validation`) when it did not; a refused edge changes nothing. Every edge that moves also sets
@@ -24,7 +24,8 @@ A `Subscription` is a state machine. Each edge is a method that returns `null` w
 has locked, else `Payment`.
 
 A locked subscription records why in `LockReason`: `GraceEnded` (no payment by the end of grace),
-`CanceledAtPeriodEnd` (a cancellation took effect) or `ContractTermEnded`.
+`CanceledAtPeriodEnd` (a cancellation took effect), `ContractTermEnded` or `DisputeLost` (the payer won a dispute and
+the app locks on that).
 
 ## Edges
 

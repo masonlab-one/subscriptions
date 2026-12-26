@@ -1,6 +1,6 @@
 # Entitlements
 
-_Step 11 of 18 in the [reading order](../README.md#reading-order)._
+_Step 12 of 20 in the [reading order](../README.md#reading-order)._
 
 Entitlements answer "may this subscriber use this?". The engine resolves them from the plan, the price in force,
 add-ons and operator overrides into an `EntitlementSet`: a list of feature keys and a seat limit. It does not count
