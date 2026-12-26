@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using MasonLab.Subscriptions.Application.Invoices.Services;
 using MasonLab.Subscriptions.Domain.Entities;
+using MasonLab.Subscriptions.Domain.Events;
 using MasonLab.Subscriptions.Domain.ValueObjects;
 using MasonLab.Subscriptions.SharedKernel.Enums;
 using MasonLab.Subscriptions.SharedKernel.Results;
@@ -73,6 +74,21 @@ public sealed class InvoiceTests
         payment.MarkDisputed(Now)!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
         payment.ClearDispute().Should().BeNull();
         payment.Status.Should().Be(PaymentStatus.Received);
+    }
+
+    [Fact]
+    public void A_lost_dispute_is_final_and_keeps_when_it_was_opened()
+    {
+        var invoice = Issue([new InvoiceLine(InvoiceLineKind.Charge, "Pro", 1, 5m, 5m)]);
+        var payment = Payment.Record(invoice, "Manual", "cash", 5m, "r-9", Now).Value!;
+        payment.MarkDisputed(Now).Should().BeNull();
+
+        payment.MarkDisputeLost(Now.AddDays(30)).Should().BeNull();
+
+        (payment.Status, payment.DisputedAt).Should().Be((PaymentStatus.DisputeLost, Now));
+        payment.MarkDisputeLost(Now.AddDays(31))!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        payment.ClearDispute()!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        payment.DomainEvents.Last().Should().Be(new PaymentDisputeLost(payment.Id, invoice.Id, "subscriber-1", Now.AddDays(30)));
     }
 
     private static Invoice Issue(InvoiceLine[] lines) =>

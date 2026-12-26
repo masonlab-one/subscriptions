@@ -18,6 +18,8 @@
     <ProjectReference Include="../../src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
     <ProjectReference Include="../../src/MasonLab.Subscriptions.EntityFrameworkCore/MasonLab.Subscriptions.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../src/MasonLab.Subscriptions.Polar/MasonLab.Subscriptions.Polar.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Stripe/MasonLab.Subscriptions.Stripe.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Hosting/MasonLab.Subscriptions.Hosting.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

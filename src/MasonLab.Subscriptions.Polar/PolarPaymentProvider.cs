@@ -1,3 +1,4 @@
+using Polly;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -8,6 +9,7 @@ using MasonLab.Subscriptions.Application.Interfaces;
 using MasonLab.Subscriptions.Application.Providers.Models;
 using MasonLab.Subscriptions.Application.Providers.Services;
 using MasonLab.Subscriptions.SharedKernel.Constants;
+using MasonLab.Subscriptions.SharedKernel.Enums;
 using MasonLab.Subscriptions.SharedKernel.Results;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -20,13 +22,19 @@ namespace MasonLab.Subscriptions.Polar;
 /// subscription and orders, so each event finds its records.
 /// </summary>
 /// <remarks>
-/// A POST is never retried: Polar takes no idempotency key, so a retried checkout or refund can happen twice.
+/// A POST or PATCH is never retried: Polar takes no idempotency key, so a retried checkout, change or refund could
+/// happen twice, and the requests' <c>IdempotencyKey</c> is not sent.
 /// <see cref="PolarResilience"/> retries reads once and answers a 429 at once with the time to call again.
 /// </remarks>
-public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentRefunds
+public sealed partial class PolarPaymentProvider
+    : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions
 {
     /// <summary>The header carrying <see cref="PolarOptions.ApiVersion"/>.</summary>
     public const string VersionHeader = "Polar-Version";
+
+    // A subscriber holds a handful of subscriptions; the page cap only bounds a runaway answer.
+    private const int ListPageSize = 100;
+    private const int MaxListPages = 10;
 
     private static int _deprecationReported;
 
@@ -64,6 +72,12 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
         if (request.ProviderDiscountId is { Length: > 0 } discount)
         {
             body["discount_id"] = discount;
+        }
+
+        if (request.Quantity is { } seats)
+        {
+            // Polar sells per-unit prices as seat-based products.
+            body["seats"] = seats;
         }
 
         return CheckoutAsync("checkout", request.SubscriberId, request.CustomerName, body, cancellationToken);
@@ -146,6 +160,52 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
     }
 
     /// <inheritdoc />
+    /// <remarks>Polar finds the customer by external id, which every checkout sets to the subscriber id.</remarks>
+    public Task<Result<IReadOnlyList<ProviderSubscriptionState>>> ListCustomerSubscriptionsAsync(string subscriberId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(subscriberId);
+        return CallAsync<IReadOnlyList<ProviderSubscriptionState>>("customer subscriptions", async ct =>
+        {
+            var found = new List<ProviderSubscriptionState>();
+            for (var page = 1; page <= MaxListPages; page++)
+            {
+                var path = string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"v1/subscriptions/?external_customer_id={Uri.EscapeDataString(subscriberId)}&limit={ListPageSize}&page={page}");
+                var response = await SendAsync(HttpMethod.Get, path, null, ct).ConfigureAwait(false);
+                var read = Read(response, "customer subscriptions", PageOf);
+                if (!read.IsSuccess)
+                {
+                    return Result.Failure<IReadOnlyList<ProviderSubscriptionState>>(read.Error!);
+                }
+
+                found.AddRange(read.Value!.Items);
+                if (page >= read.Value.MaxPage)
+                {
+                    break;
+                }
+            }
+
+            return Result.Success<IReadOnlyList<ProviderSubscriptionState>>(found);
+        }, cancellationToken);
+    }
+
+    // One page of a list answer: its readable subscriptions and how many pages there are.
+    private static SubscriptionPage? PageOf(JsonElement body)
+    {
+        if (!body.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var maxPage = body.TryGetProperty("pagination", out var pagination) && pagination.TryGetProperty("max_page", out var max)
+            && max.TryGetInt64(out var pages) ? pages : 1;
+        return new SubscriptionPage(items.EnumerateArray().Select(PolarSubscriptionMapper.Map).OfType<ProviderSubscriptionState>().ToList(), maxPage);
+    }
+
+    private sealed record SubscriptionPage(List<ProviderSubscriptionState> Items, long MaxPage);
+
+    /// <inheritdoc />
     public Task<Result<Uri>> GetPortalLinkAsync(PaymentPortalRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -170,6 +230,72 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
             var body = new JsonObject { ["cancel_at_period_end"] = cancel };
             var response = await SendAsync(HttpMethod.Patch, "v1/subscriptions/" + Uri.EscapeDataString(providerSubscriptionId), body, ct).ConfigureAwait(false);
             return Read(response, "cancel", PolarSubscriptionMapper.Map);
+        }, cancellationToken).ConfigureAwait(false);
+        return result.Error;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Polar changes the product and the seats in separate calls, so a change of both is two calls: the product first,
+    /// then the seats. If the second is refused the first stands, and your subscription follows Polar's next report.
+    /// </remarks>
+    public Task<Result<ProviderChangeResult>> ChangeSubscriptionAsync(ProviderSubscriptionChange request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.ProviderSubscriptionId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.ProviderPriceId);
+        if (request.Quantity is < 1)
+        {
+            return Task.FromResult(Result.Failure<ProviderChangeResult>(
+                SubscriptionError.Validation("A subscription holds at least one seat.", nameof(request.Quantity))));
+        }
+
+        var path = "v1/subscriptions/" + Uri.EscapeDataString(request.ProviderSubscriptionId);
+        var proration = ProrationOf(request.Proration);
+        return CallAsync("plan change", async ct =>
+        {
+            var read = Read(await SendAsync(HttpMethod.Get, path, null, ct).ConfigureAwait(false), "plan change", PolarSubscriptionMapper.Map);
+            if (!read.IsSuccess)
+            {
+                return Result.Failure<ProviderChangeResult>(read.Error!);
+            }
+
+            var state = read.Value!;
+            if (!string.Equals(state.ProductId, request.ProviderPriceId, StringComparison.Ordinal))
+            {
+                var body = new JsonObject { ["product_id"] = request.ProviderPriceId, ["proration_behavior"] = proration };
+                read = Read(await SendAsync(HttpMethod.Patch, path, body, ct).ConfigureAwait(false), "plan change", PolarSubscriptionMapper.Map);
+                if (!read.IsSuccess)
+                {
+                    return Result.Failure<ProviderChangeResult>(read.Error!);
+                }
+            }
+
+            if (request.Quantity is { } seats && seats != (read.Value!.PendingChange?.Quantity ?? read.Value.Quantity))
+            {
+                var body = new JsonObject { ["seats"] = seats, ["proration_behavior"] = proration };
+                read = Read(await SendAsync(HttpMethod.Patch, path, body, ct).ConfigureAwait(false), "seat change", PolarSubscriptionMapper.Map);
+                if (!read.IsSuccess)
+                {
+                    return Result.Failure<ProviderChangeResult>(read.Error!);
+                }
+            }
+
+            return Result.Success(read.Value!.PendingChange is { } pending
+                ? new ProviderChangeResult(ProviderChangeStatus.Scheduled) { EffectiveAt = pending.At }
+                : new ProviderChangeResult(ProviderChangeStatus.Applied));
+        }, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<SubscriptionError?> CancelPendingChangeAsync(string providerSubscriptionId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerSubscriptionId);
+        var result = await CallAsync("pending change withdrawal", async ct =>
+        {
+            var body = new JsonObject { ["pending_update"] = null };
+            var response = await SendAsync(HttpMethod.Patch, "v1/subscriptions/" + Uri.EscapeDataString(providerSubscriptionId), body, ct).ConfigureAwait(false);
+            return Read(response, "pending change withdrawal", PolarSubscriptionMapper.Map);
         }, cancellationToken).ConfigureAwait(false);
         return result.Error;
     }
@@ -204,6 +330,14 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
                 : null);
         }, cancellationToken);
     }
+
+    private static string ProrationOf(ProviderProration proration) => proration switch
+    {
+        ProviderProration.ChargeNow => "invoice",
+        ProviderProration.NextInvoice => "prorate",
+        ProviderProration.NextPeriod => "next_period",
+        _ => throw new ArgumentOutOfRangeException(nameof(proration), proration, "Unknown proration."),
+    };
 
     // The checkout's metadata, copied by Polar onto the subscription and its orders.
     private static Dictionary<string, string> Stamp(string subscriberId) => new(StringComparer.Ordinal) { [PolarMetadata.SubscriberId] = subscriberId };
@@ -335,6 +469,9 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
             HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
                 SubscriptionError.ProviderSetup("Polar refused the access token; check the token and its scopes."),
             HttpStatusCode.NotFound => SubscriptionError.NotFound("Polar has no such object."),
+            HttpStatusCode.PaymentRequired =>
+                SubscriptionError.Conflict("Polar could not take the payment for this change (declined, or the bank asked the subscriber to confirm); nothing changed."),
+            HttpStatusCode.Conflict => SubscriptionError.Conflict("Polar holds a pending change for this subscription; withdraw it first."),
             HttpStatusCode.TooManyRequests => SubscriptionError.ProviderUnavailable("Polar is throttling calls; try again later.") with
             {
                 RetryAt = ProviderRetryAfter.Until(response.RetryAfter, _time.GetUtcNow().UtcDateTime),
@@ -363,9 +500,11 @@ public sealed partial class PolarPaymentProvider : IPaymentCheckout, IPaymentEve
         {
             return await call(bounded.Token).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        catch (Exception ex) when (ex is HttpRequestException or ExecutionRejectedException
+            || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
-            // A refused connection, a timeout, or this call's bound: Polar is down for now.
+            // A refused connection, a timeout, this call's bound, or the resilience pipeline refusing the call (an
+            // attempt or total timeout, an open circuit, the concurrency limit): Polar is down for now.
             LogUnreachable(_logger, ex, operation);
             return Result.Failure<T>(SubscriptionError.ProviderUnavailable("Polar could not be reached; try again later."));
         }

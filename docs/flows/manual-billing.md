@@ -1,6 +1,6 @@
 # Manual billing
 
-_Step 15 of 18 in the [reading order](../README.md#reading-order)._
+_Step 17 of 20 in the [reading order](../README.md#reading-order)._
 
 For customers who pay by bank transfer, wallet, cash or cheque, with no payment provider. You issue invoices, an
 operator records each payment, and the overdue clock handles the ones that never arrive. Everything is in
@@ -41,8 +41,9 @@ context.Add(invoice);
 - One-off prices are refused: they never bill a subscription.
 
 Numbers: `InvoiceNumber.Format(prefix, sequence)` pads to six digits. Keep the sequence in your own table and draw it in
-the same transaction; `AssignNumber` refuses a second number, and the EF Core mapping makes numbers unique. A prefix is
-up to 16 characters (`InvoiceNumber.IsValidPrefix`).
+the same transaction, or let the EF Core package do it with `context.AssignInvoiceNumberAsync(invoice, "INV-", ct)`
+([EF Core storage](ef-core.md#invoice-numbers)). `AssignNumber` refuses a second number, and the EF Core mapping makes
+numbers unique. A prefix is up to 16 characters (`InvoiceNumber.IsValidPrefix`).
 
 ## Recording a payment
 

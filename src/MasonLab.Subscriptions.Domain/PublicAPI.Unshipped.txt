@@ -21,6 +21,7 @@ MasonLab.Subscriptions.Domain.Entities.Payment.ClearDispute() -> MasonLab.Subscr
 MasonLab.Subscriptions.Domain.Entities.Payment.Currency.get -> string!
 MasonLab.Subscriptions.Domain.Entities.Payment.DisputedAt.get -> System.DateTime?
 MasonLab.Subscriptions.Domain.Entities.Payment.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Entities.Payment.MarkDisputeLost(System.DateTime at) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 MasonLab.Subscriptions.Domain.Entities.Payment.MarkDisputed(System.DateTime at) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 MasonLab.Subscriptions.Domain.Entities.Payment.Method.get -> string!
 MasonLab.Subscriptions.Domain.Entities.Payment.NormalizedReference.get -> string!
@@ -181,6 +182,19 @@ MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.PaymentId.get -> Syst
 MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.PaymentId.init -> void
 MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.SubscriberId.get -> string!
 MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.SubscriberId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.Deconstruct(out System.Guid PaymentId, out System.Guid InvoiceId, out string! SubscriberId, out System.DateTime LostAt) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.Equals(MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost? other) -> bool
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.InvoiceId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.InvoiceId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.LostAt.get -> System.DateTime
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.LostAt.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.PaymentDisputeLost(System.Guid PaymentId, System.Guid InvoiceId, string! SubscriberId, System.DateTime LostAt) -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.PaymentId.get -> System.Guid
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.PaymentId.init -> void
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.SubscriberId.get -> string!
+MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.SubscriberId.init -> void
 MasonLab.Subscriptions.Domain.Events.PaymentDisputed
 MasonLab.Subscriptions.Domain.Events.PaymentDisputed.<Clone>$() -> MasonLab.Subscriptions.Domain.Events.PaymentDisputed!
 MasonLab.Subscriptions.Domain.Events.PaymentDisputed.Deconstruct(out System.Guid PaymentId, out System.Guid InvoiceId, out string! SubscriberId, out System.DateTime DisputedAt) -> void
@@ -470,6 +484,7 @@ const MasonLab.Subscriptions.Domain.Entities.Payment.MaxReferenceLength = 128 ->
 const MasonLab.Subscriptions.Domain.Entities.Plan.MaxNameLength = 200 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxBands = 20 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxProviderPriceIdLength = 128 -> int
+const MasonLab.Subscriptions.Domain.Entities.Subscription.MaxProviderIdLength = 1024 -> int
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.GetHashCode() -> int
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.ToString() -> string!
@@ -482,6 +497,9 @@ override MasonLab.Subscriptions.Domain.Events.InvoiceVoided.ToString() -> string
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.GetHashCode() -> int
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.ToString() -> string!
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.GetHashCode() -> int
+override MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.ToString() -> string!
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.GetHashCode() -> int
 override MasonLab.Subscriptions.Domain.Events.PaymentDisputed.ToString() -> string!
@@ -566,6 +584,8 @@ static MasonLab.Subscriptions.Domain.Events.InvoiceVoided.operator !=(MasonLab.S
 static MasonLab.Subscriptions.Domain.Events.InvoiceVoided.operator ==(MasonLab.Subscriptions.Domain.Events.InvoiceVoided? left, MasonLab.Subscriptions.Domain.Events.InvoiceVoided? right) -> bool
 static MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? right) -> bool
 static MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeCleared? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost? right) -> bool
+static MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputeLost? right) -> bool
 static MasonLab.Subscriptions.Domain.Events.PaymentDisputed.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentDisputed? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputed? right) -> bool
 static MasonLab.Subscriptions.Domain.Events.PaymentDisputed.operator ==(MasonLab.Subscriptions.Domain.Events.PaymentDisputed? left, MasonLab.Subscriptions.Domain.Events.PaymentDisputed? right) -> bool
 static MasonLab.Subscriptions.Domain.Events.PaymentRecorded.operator !=(MasonLab.Subscriptions.Domain.Events.PaymentRecorded? left, MasonLab.Subscriptions.Domain.Events.PaymentRecorded? right) -> bool

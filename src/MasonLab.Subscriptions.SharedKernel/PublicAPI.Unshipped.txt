@@ -41,7 +41,12 @@ MasonLab.Subscriptions.SharedKernel.Enums.InvoiceStatus.Void = 2 -> MasonLab.Sub
 MasonLab.Subscriptions.SharedKernel.Enums.LockReason
 MasonLab.Subscriptions.SharedKernel.Enums.LockReason.CanceledAtPeriodEnd = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
 MasonLab.Subscriptions.SharedKernel.Enums.LockReason.ContractTermEnded = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.LockReason.DisputeLost = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
 MasonLab.Subscriptions.SharedKernel.Enums.LockReason.GraceEnded = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.LockReason
+MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy
+MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy.End = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy
+MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy.Flag = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy
+MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy.Lock = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.LostDisputePolicy
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Dispute = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Ignored = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
@@ -50,6 +55,7 @@ MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.OrderPaid = 2 -> Maso
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Refund = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind.Subscription = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentEventKind
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
+MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus.DisputeLost = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus.Disputed = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus.Received = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.PaymentStatus
 MasonLab.Subscriptions.SharedKernel.Enums.PaymentStep
@@ -77,6 +83,14 @@ MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.Flat = 0 -> MasonLab.Subs
 MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.OneOff = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
 MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.PerUnit = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
 MasonLab.Subscriptions.SharedKernel.Enums.PricingModel.VolumeStep = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.PricingModel
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus.Applied = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus.AwaitingPayment = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus.Scheduled = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderChangeStatus
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration.ChargeNow = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration.NextInvoice = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration
+MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration.NextPeriod = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderProration
 MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
 MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Active = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
 MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus.Canceled = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderStatus
@@ -118,6 +132,12 @@ MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
 MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Normal = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
 MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Reached = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
 MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel.Warning = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome.Applied = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome.Failed = 4 -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome.Ignored = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome.Pending = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome.Unmatched = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
 MasonLab.Subscriptions.SharedKernel.Results.Result
 MasonLab.Subscriptions.SharedKernel.Results.Result<T>
 MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Equals(MasonLab.Subscriptions.SharedKernel.Results.Result<T> other) -> bool
@@ -142,6 +162,7 @@ MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes
 const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Manual = "Manual" -> string!
 const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.MaxNameLength = 64 -> int
 const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Polar = "Polar" -> string!
+const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Stripe = "Stripe" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Conflict = "Conflict" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.NotFound = "NotFound" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.ProviderSetup = "ProviderSetup" -> string!

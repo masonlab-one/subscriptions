@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 18 in the [reading order](README.md#reading-order)._
+_Step 1 of 20 in the [reading order](README.md#reading-order)._
 
 This guide builds billing into one ASP.NET Core app from nothing to a paying subscriber, in the order you would do it.
 Each step does the minimum and links to the page with the details. The example app sells a "Pro" plan monthly through

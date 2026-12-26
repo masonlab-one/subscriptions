@@ -7,11 +7,15 @@
     <Project Path="src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
     <Project Path="src/MasonLab.Subscriptions.EntityFrameworkCore/MasonLab.Subscriptions.EntityFrameworkCore.csproj" />
     <Project Path="src/MasonLab.Subscriptions.Polar/MasonLab.Subscriptions.Polar.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Stripe/MasonLab.Subscriptions.Stripe.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Hosting/MasonLab.Subscriptions.Hosting.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MasonLab.Subscriptions.Tests/MasonLab.Subscriptions.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.EntityFrameworkCore.Tests/MasonLab.Subscriptions.EntityFrameworkCore.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.Polar.Tests/MasonLab.Subscriptions.Polar.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.Stripe.Tests/MasonLab.Subscriptions.Stripe.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.Hosting.Tests/MasonLab.Subscriptions.Hosting.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.Architecture.Tests/MasonLab.Subscriptions.Architecture.Tests.csproj" />
   </Folder>
 </Solution>

@@ -143,6 +143,25 @@ public sealed class Payment : AggregateEntity
         return null;
     }
 
+    /// <summary>
+    /// Received or Disputed to DisputeLost: the payer won the dispute. A dispute reported only when it is settled is
+    /// opened and lost in one step.
+    /// </summary>
+    /// <param name="at">When the dispute was settled (UTC).</param>
+    /// <returns>Null on success, else the refusal.</returns>
+    public SubscriptionError? MarkDisputeLost(DateTime at)
+    {
+        if (Status == PaymentStatus.DisputeLost)
+        {
+            return SubscriptionError.Conflict($"Payment {Id} already lost its dispute.");
+        }
+
+        Status = PaymentStatus.DisputeLost;
+        DisputedAt ??= at;
+        RaiseDomainEvent(new PaymentDisputeLost(Id, InvoiceId, SubscriberId, at));
+        return null;
+    }
+
     private static SubscriptionError? Check(string provider, string method, decimal amount, string reference, decimal withheldAmount)
     {
         if (!PaymentProviders.IsValidName(provider))

@@ -41,7 +41,7 @@ internal sealed class SubscriptionRevisionInterceptor : SaveChangesInterceptor
             {
                 var subscription = entry.Entity;
                 entry.Property<string?>(SubscriptionModelBuilderExtensions.ProviderKeyProperty).CurrentValue =
-                    subscription.ProviderSubscriptionId is { } id ? subscription.Provider + ":" + id : null;
+                    subscription.ProviderSubscriptionId is { } id ? SubscriptionModelBuilderExtensions.ProviderKeyFor(subscription.Provider, id) : null;
             }
 
             // A model whose own concurrency token replaced the revision has no such property: that token does the work.

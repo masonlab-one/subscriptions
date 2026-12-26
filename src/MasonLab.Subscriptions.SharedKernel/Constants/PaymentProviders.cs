@@ -12,6 +12,9 @@ public static class PaymentProviders
     /// <summary>Polar (polar.sh), a merchant of record.</summary>
     public const string Polar = "Polar";
 
+    /// <summary>Stripe (stripe.com).</summary>
+    public const string Stripe = "Stripe";
+
     /// <summary>The longest provider name accepted.</summary>
     public const int MaxNameLength = 64;
 

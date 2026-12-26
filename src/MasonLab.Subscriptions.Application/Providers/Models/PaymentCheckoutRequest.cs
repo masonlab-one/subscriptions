@@ -21,4 +21,13 @@ public sealed record PaymentCheckoutRequest(
 {
     /// <summary>The provider's discount to apply, such as an introductory offer's; null for none.</summary>
     public string? ProviderDiscountId { get; init; }
+
+    /// <summary>The units bought on a per-unit (seat) price, or null for one.</summary>
+    public int? Quantity { get; init; }
+
+    /// <summary>
+    /// A key the provider uses to run a repeated call only once, such as your request's id; null lets the connector make
+    /// one per call.
+    /// </summary>
+    public string? IdempotencyKey { get; init; }
 }

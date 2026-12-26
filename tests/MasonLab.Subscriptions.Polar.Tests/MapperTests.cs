@@ -174,6 +174,69 @@ public sealed class MapperTests
         product.Prices.Should().Equal(new ProviderProductPrice("USD", 2500), new ProviderProductPrice("EUR", null));
     }
 
+    [Fact]
+    public void A_subscription_reads_its_seats_and_the_change_scheduled_for_the_renewal()
+    {
+        var state = PolarSubscriptionMapper.Map(Parse(Polar.SubscriptionJson(extra: """
+            "seats": 5,
+            "pending_update": { "id": "pu_1", "product_id": "prod_2", "seats": 4, "applies_at": "2027-01-01T00:00:00Z",
+                                "created_at": "2026-12-10T08:00:00Z", "modified_at": null },
+            """)))!;
+
+        state.Quantity.Should().Be(5);
+        state.PendingChange.Should().Be(new ProviderPendingChange("prod_2", 4, false, new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+    }
+
+    [Fact]
+    public void A_report_that_only_adds_or_changes_a_pending_update_is_ordered_after_the_last_one()
+    {
+        var before = PolarSubscriptionMapper.Map(Parse(Polar.SubscriptionJson(extra: "\"seats\": 5,")))!;
+        var added = PolarSubscriptionMapper.Map(Parse(Polar.SubscriptionJson(extra: """
+            "seats": 5,
+            "pending_update": { "seats": 4, "applies_at": "2027-01-01T00:00:00Z", "created_at": "2026-12-10T08:00:00Z", "modified_at": null },
+            """)))!;
+        var changed = PolarSubscriptionMapper.Map(Parse(Polar.SubscriptionJson(extra: """
+            "seats": 5,
+            "pending_update": { "seats": 3, "applies_at": "2027-01-01T00:00:00Z", "created_at": "2026-12-10T08:00:00Z",
+                                "modified_at": "2026-12-11T09:00:00Z" },
+            """)))!;
+
+        before.ModifiedAt.Should().Be(new DateTime(2026, 12, 1, 0, 0, 5, DateTimeKind.Utc), "Polar's modified_at stays put");
+        added.ModifiedAt.Should().Be(new DateTime(2026, 12, 10, 8, 0, 0, DateTimeKind.Utc));
+        changed.ModifiedAt.Should().Be(new DateTime(2026, 12, 11, 9, 0, 0, DateTimeKind.Utc));
+
+        var subscription = new Subscription("org-1", Guid.CreateVersion7(), Guid.CreateVersion7(), "Polar");
+        subscription.RecordProviderReport(before.ModifiedAt);
+        subscription.IsNewerProviderReport(added.ModifiedAt).Should().BeTrue();
+        subscription.RecordProviderReport(added.ModifiedAt);
+        subscription.IsNewerProviderReport(changed.ModifiedAt).Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_seat_based_price_keeps_its_bands_and_one_band_reads_as_an_amount_per_seat()
+    {
+        var product = PolarProductMapper.Map(Parse("""
+            { "id": "prod_1", "name": "Team", "is_recurring": true, "recurring_interval": "month",
+              "prices": [
+                { "amount_type": "seat_based", "price_currency": "usd", "is_archived": false,
+                  "seat_tiers": { "seat_tier_type": "volume", "tiers": [ { "min_seats": 1, "max_seats": null, "price_per_seat": 900 } ] } },
+                { "amount_type": "seat_based", "price_currency": "eur", "is_archived": false,
+                  "seat_tiers": { "seat_tier_type": "graduated", "tiers": [
+                    { "min_seats": 11, "max_seats": null, "price_per_seat": 600 },
+                    { "min_seats": 1, "max_seats": 10, "price_per_seat": 800 } ] } } ] }
+            """))!;
+
+        var usd = product.Prices[0];
+        usd.AmountMinor.Should().Be(900);
+        usd.SeatTiers.Should().Equal(new ProviderSeatTier(1, null, 900));
+        usd.GraduatedSeatTiers.Should().BeFalse();
+
+        var eur = product.Prices[1];
+        eur.AmountMinor.Should().BeNull("two bands have no single amount per seat");
+        eur.SeatTiers.Should().Equal(new ProviderSeatTier(1, 10, 800), new ProviderSeatTier(11, null, 600));
+        eur.GraduatedSeatTiers.Should().BeTrue();
+    }
+
     [Theory]
     [InlineData("""{ "id": "p", "is_recurring": true, "recurring_interval": "month", "recurring_interval_count": 3 }""", null, "every 3 months")]
     [InlineData("""{ "id": "p", "is_recurring": true, "prices": [ { "recurring_interval": "year" } ] }""", BillingInterval.Yearly, "yearly")]

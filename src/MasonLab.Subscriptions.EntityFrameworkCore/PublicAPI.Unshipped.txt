@@ -1,12 +1,24 @@
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence.InvoiceSequence() -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence.Next.get -> long
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence.Next.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence.Prefix.get -> string!
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.InvoiceSequence.Prefix.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Attempts.get -> int
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Attempts.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ClaimedUntil.get -> System.DateTime?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.ClaimedUntil.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Error.get -> string?
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Error.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.EventType.get -> string!
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.EventType.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Id.get -> System.Guid
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Id.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.NextAttemptAt.get -> System.DateTime?
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.NextAttemptAt.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Outcome.get -> MasonLab.Subscriptions.SharedKernel.Enums.WebhookOutcome
+MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Outcome.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Payload.get -> string!
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.Payload.set -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent.PaymentWebhookEvent() -> void
@@ -85,22 +97,30 @@ MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.Subscripti
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.SubscriptionModelOptions() -> void
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.get -> string?
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions.TablePrefix.set -> void
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.InvoiceSequences
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions
+MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionProviderKeys
 MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims
 const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxEntitlementKeyLength = 128 -> int
 const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxTextLength = 200 -> int
 const MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanFeatureLine.MaxTooltipLength = 500 -> int
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ClaimedUntilProperty = "ClaimedUntil" -> string!
+const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ProviderKeyLength = 64 -> int
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ProviderKeyProperty = "ProviderKey" -> string!
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.RevisionProperty = "Revision" -> string!
 const MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.SubscriberFilterName = "MasonLab.Subscriptions.Subscriber" -> string!
 static MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant.For(System.Guid planId, MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant! grant) -> MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PlanGrant!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.InvoiceSequences.AssignInvoiceNumberAsync(this Microsoft.EntityFrameworkCore.DbContext! context, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, string! prefix = "INV-", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ReceiveAsync<TContext>(this Microsoft.EntityFrameworkCore.IDbContextFactory<TContext!>! contexts, string! provider, MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope! envelope, System.DateTime receivedAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent?>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.PaymentWebhookInbox.ToEnvelope(this MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities.PaymentWebhookEvent! row) -> MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions.UseSubscriptions(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionDbContextOptionsExtensions.UseSubscriptions<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ApplySubscriptionModel(this Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder, System.Action<MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Configurations.SubscriptionModelOptions!>? configure = null) -> Microsoft.EntityFrameworkCore.ModelBuilder!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionModelBuilderExtensions.ProviderKeyFor(string! provider, string! providerSubscriptionId) -> string!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionProviderKeys.FindBoundToAsync(this System.Linq.IQueryable<MasonLab.Subscriptions.Domain.Entities.Subscription!>! subscriptions, string! provider, string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.Domain.Entities.Subscription?>!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionProviderKeys.RefreshProviderKeysAsync(this Microsoft.EntityFrameworkCore.DbContext! context, int batchSize = 500, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionProviderKeys.WhereBoundTo(this System.Linq.IQueryable<MasonLab.Subscriptions.Domain.Entities.Subscription!>! subscriptions, string! provider, string! providerSubscriptionId) -> System.Linq.IQueryable<MasonLab.Subscriptions.Domain.Entities.Subscription!>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims.ClaimDueAsync(this Microsoft.EntityFrameworkCore.DbContext! context, System.DateTime now, System.TimeSpan lease, int take, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.Entities.Subscription!>!>!
 static MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions.SubscriptionSweepClaims.ReleaseClaim(this Microsoft.EntityFrameworkCore.DbContext! context, MasonLab.Subscriptions.Domain.Entities.Subscription! subscription) -> void

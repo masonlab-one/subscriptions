@@ -1,6 +1,6 @@
 # Plan changes
 
-_Step 13 of 18 in the [reading order](../README.md#reading-order)._
+_Step 15 of 20 in the [reading order](../README.md#reading-order)._
 
 Subscribers move between plans, between monthly and yearly, and between seat counts. `PlanChangePolicy.Decide` says
 what a change does; your app carries it out. The rule of thumb: an upgrade can happen now (the subscriber pays the
@@ -90,8 +90,7 @@ downgrade, a change during a trial and an unchanged price are refused (`Conflict
 If the current period was billed at an introductory price, pass what was paid as `paidForCurrentPeriod`, so the credit
 is not worked out from the full price.
 
-With a provider such as Polar, the provider prorates and charges; its order event arrives with `IsProrated` set and
-the subscription event moves your period.
+With a provider, the provider prorates and charges: see [Changes billed by a provider](#changes-billed-by-a-provider).
 
 ## At the renewal
 
@@ -110,6 +109,53 @@ the next period; with a provider, apply it when the provider reports the renewal
 A per-unit price fits the count into its `MinUnits` and `MaxUnits` (`FitQuantity`) and quotes the amount
 (`AmountFor`, `Quote`). `CheckQuantity(seats)` tells you whether a count is allowed before you offer it.
 
+## Changes billed by a provider
+
+A provider that implements `IPaymentPlanChange` moves the subscription at its end, and your subscription follows its
+next report. Ask it with the price's provider id and the proration:
+
+```csharp
+var change = registry.Resolve<IPaymentPlanChange>(subscription);
+var result = await change.Value!.ChangeSubscriptionAsync(new ProviderSubscriptionChange(
+    ProviderSubscriptionId: subscription.ProviderSubscriptionId!,
+    PriceId: targetPrice.Id,
+    ProviderPriceId: targetPrice.ProviderPriceIds[subscription.Provider],
+    Quantity: seats,
+    Proration: ProviderProration.ChargeNow)
+{
+    IdempotencyKey = $"change-{changeRequestId}",
+}, cancellationToken);
+```
+
+| `ProviderProration` | The provider |
+| --- | --- |
+| `ChargeNow` | applies it now and charges the prorated difference; the change waits for that payment |
+| `NextInvoice` | applies it now and adds the difference to the next renewal's invoice |
+| `NextPeriod` | applies it at the next renewal, with no proration |
+
+The result's `ProviderChangeStatus`:
+
+| Status | What you do |
+| --- | --- |
+| `Applied` | Nothing: the subscription event moves your plan and seats. |
+| `AwaitingPayment` | Send the subscriber to `PaymentUrl` to pay or confirm; the change lapses unpaid at `EffectiveAt`. |
+| `Scheduled` | Show it as pending; it takes effect at `EffectiveAt`. |
+
+A declined payment comes back as a `Conflict` and nothing changes. `CancelPendingChangeAsync` withdraws a change the
+provider still holds, and `ProviderSubscriptionState.PendingChange` reports one.
+
+Your subscription follows the price and quantity the provider bills, including a change the subscriber made in the
+provider's portal. `ProviderPlanSync.Apply` does it (the Hosting package runs it for you on every event): it finds
+your price that lists the provider's price id (`ProviderPlanSync.FindPrice`) and calls `ChangePlan` or
+`ChangeQuantity`. A provider price that no price of yours lists is not followed. A reconciliation only reports the
+difference as `Drift`, since a move can take features away.
+
+A change the provider has scheduled for the renewal (fewer seats, or another plan) shows before it takes effect:
+`ProviderPlanSync.ApplyPending`, run after `Apply` (Hosting does both), calls `ScheduleQuantity` or `ScheduleChange`
+from the report's `PendingChange`. A change waiting for a payment is not scheduled; it applies once paid. A change
+withdrawn at the provider stays scheduled on your side until the renewal, when the subscription follows what the
+provider bills; withdraw it with `ClearPendingChange` when you withdraw it at the provider yourself.
+
 ## Introductory prices
 
 `ChangePlan` forfeits what is left of an intro price when leaving the plan, and grants the target price's intro terms
@@ -119,6 +165,6 @@ only on a plan the subscription never held (`IsIntroEligible`). It returns true 
 
 <!-- nav -->
 
-- Previous: [Renewals and the sweep](renewals-and-sweep.md)
+- Previous: [Running it in the background](hosting.md)
 - [Documentation home](../README.md)
 - Next: [Cancellation](cancellation.md)

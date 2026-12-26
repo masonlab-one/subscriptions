@@ -9,4 +9,10 @@ public sealed record ProviderRefundRequest(string PaymentReference, decimal Amou
 {
     /// <summary>For a refund paid out by hand: the transfer or receipt it was paid under. Required by Manual.</summary>
     public string? PayoutReference { get; init; }
+
+    /// <summary>
+    /// A key the provider uses to run a repeated call only once, such as your request's id; null lets the connector make
+    /// one per call.
+    /// </summary>
+    public string? IdempotencyKey { get; init; }
 }

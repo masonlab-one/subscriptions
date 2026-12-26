@@ -1,3 +1,5 @@
+using MasonLab.Subscriptions.SharedKernel.Enums;
+
 namespace MasonLab.Subscriptions.EntityFrameworkCore.Domain.Entities;
 
 /// <summary>
@@ -32,4 +34,13 @@ public sealed class PaymentWebhookEvent
 
     /// <summary>The last failure, if any.</summary>
     public string? Error { get; set; }
+
+    /// <summary>Where processing stands.</summary>
+    public WebhookOutcome Outcome { get; set; }
+
+    /// <summary>Until when (UTC) a worker holds it; null when nobody does. A worker that dies leaves it to lapse.</summary>
+    public DateTime? ClaimedUntil { get; set; }
+
+    /// <summary>When (UTC) a pending delivery may be tried again; null to try at once.</summary>
+    public DateTime? NextAttemptAt { get; set; }
 }

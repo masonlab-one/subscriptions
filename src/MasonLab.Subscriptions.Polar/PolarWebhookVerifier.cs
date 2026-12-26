@@ -1,13 +1,14 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using MasonLab.Subscriptions.SharedKernel.Results;
+using MasonLab.Webhooks.Signatures;
 
 namespace MasonLab.Subscriptions.Polar;
 
 /// <summary>
 /// Standard Webhooks verification of a Polar delivery: HMAC-SHA256 over <c>{id}.{timestamp}.{body}</c>, compared in
-/// constant time, with a timestamp window against replays.
+/// constant time, with a timestamp window against replays. The check itself is MasonLab.Webhooks.Signatures'
+/// Standard Webhooks scheme; this class picks the keys Polar's secrets stand for.
 /// </summary>
 public static class PolarWebhookVerifier
 {
@@ -21,8 +22,6 @@ public static class PolarWebhookVerifier
     public const string SignatureHeader = "webhook-signature";
 
     private const string SecretPrefix = "whsec_";
-
-    private const string SignatureVersion = "v1,";
 
     /// <summary>The HMAC key of <paramref name="secret"/> under the scheme its creation date selects.</summary>
     /// <param name="secret">The secret as Polar shows it.</param>
@@ -63,54 +62,29 @@ public static class PolarWebhookVerifier
     {
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(headers);
-        byte[][] usable = [.. keys.Where(key => key is { Length: > 0 })];
-        if (usable.Length == 0
-            || Header(headers, IdHeader) is not { } id || string.IsNullOrWhiteSpace(id)
-            || !long.TryParse(Header(headers, TimestampHeader), NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
-            || Header(headers, SignatureHeader) is not { } signatures)
+        WebhookKey[] usable = [.. keys.Where(key => key is { Length: > 0 }).Select(key => WebhookKey.FromBytes(key))];
+        if (usable.Length == 0 || string.IsNullOrWhiteSpace(Header(headers, IdHeader)))
         {
             return Refused();
         }
 
-        // A stale or future timestamp is a replay of a captured delivery, whatever its signature.
-        if (Math.Abs(now.ToUnixTimeSeconds() - seconds) > tolerance.TotalSeconds)
-        {
-            return Refused();
-        }
-
-        // During a rotation the previous secret still verifies, until it is cleared.
-        var expected = new List<byte[]>(usable.Length);
-        foreach (var key in usable)
-        {
-            expected.Add(Sign(key, id, seconds, body));
-        }
-
-        foreach (var candidate in signatures.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (candidate.StartsWith(SignatureVersion, StringComparison.Ordinal)
-                && TryDecode(candidate[SignatureVersion.Length..], out var signature)
-                && expected.Exists(sign => CryptographicOperations.FixedTimeEquals(signature, sign)))
-            {
-                return null;
-            }
-        }
-
-        return Refused();
+        // The scheme checks the timestamp window (a stale or future one is a replay of a captured delivery) and every
+        // v1 signature against every key in constant time; during a rotation the previous secret still verifies.
+        var verification = WebhookSchemes.StandardWebhooks.Verify(new WebhookRequest(headers, body.ToArray()), usable, now, tolerance);
+        return verification.IsValid ? null : Refused();
     }
 
-    /// <summary>The raw HMAC-SHA256 signature Standard Webhooks puts after <c>v1,</c> (base64).</summary>
-    /// <param name="key">The key.</param>
+    /// <summary>The three Standard Webhooks headers that sign <paramref name="body"/>: for tests and fixtures.</summary>
+    /// <param name="key">The key, from <see cref="KeyFor"/>.</param>
     /// <param name="id">The <c>webhook-id</c>.</param>
-    /// <param name="timestamp">The <c>webhook-timestamp</c>.</param>
+    /// <param name="timestamp">The signing time, sent as <c>webhook-timestamp</c>.</param>
     /// <param name="body">The raw body.</param>
-    /// <returns>The signature bytes.</returns>
-    public static byte[] Sign(byte[] key, string id, long timestamp, ReadOnlySpan<byte> body)
+    /// <returns>The headers to send with the body.</returns>
+    public static IReadOnlyDictionary<string, string> Sign(byte[] key, string id, DateTimeOffset timestamp, ReadOnlySpan<byte> body)
     {
-        var prefix = Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{id}.{timestamp}."));
-        var content = new byte[prefix.Length + body.Length];
-        prefix.CopyTo(content, 0);
-        body.CopyTo(content.AsSpan(prefix.Length));
-        return HMACSHA256.HashData(key, content);
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        return WebhookSchemes.StandardWebhooks.Sign(body, WebhookKey.FromBytes(key), timestamp, id);
     }
 
     internal static string? Header(IReadOnlyDictionary<string, string> headers, string name)
@@ -121,19 +95,6 @@ public static class PolarWebhookVerifier
         }
 
         return headers.FirstOrDefault(pair => string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
-    }
-
-    private static bool TryDecode(string value, out byte[] bytes)
-    {
-        var buffer = new byte[value.Length];
-        if (!Convert.TryFromBase64String(value, buffer, out var written) || written == 0)
-        {
-            bytes = [];
-            return false;
-        }
-
-        bytes = buffer[..written];
-        return true;
     }
 
     private static SubscriptionError Refused() => SubscriptionError.Unauthorized("The webhook signature did not verify.");

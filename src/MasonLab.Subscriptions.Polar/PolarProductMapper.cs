@@ -13,6 +13,7 @@ namespace MasonLab.Subscriptions.Polar;
 public static class PolarProductMapper
 {
     private const string FixedAmountType = "fixed";
+    private const string SeatAmountType = "seat_based";
 
     /// <summary>The product in this library's terms.</summary>
     /// <param name="product">The product object.</param>
@@ -29,7 +30,7 @@ public static class PolarProductMapper
         var live = product.TryGetProperty("prices", out var all) && all.ValueKind == JsonValueKind.Array
             ? all.EnumerateArray().Where(p => p.ValueKind == JsonValueKind.Object && !Flag(p, "is_archived")).ToList()
             : [];
-        var prices = live.Select(p => new ProviderProductPrice(Currency(p, "price_currency"), FixedAmountOf(p))).ToList();
+        var prices = live.Select(PriceOf).ToList();
 
         // A legacy recurring product states its cycle on each price rather than on the product.
         var unit = Text(product, "recurring_interval") ?? live.Select(p => Text(p, "recurring_interval")).FirstOrDefault(u => u is not null);
@@ -43,9 +44,42 @@ public static class PolarProductMapper
             prices);
     }
 
-    // Only a fixed price has one amount a checkout charges.
-    private static long? FixedAmountOf(JsonElement price) =>
-        Text(price, "amount_type") == FixedAmountType ? Number(price, "price_amount") : null;
+    private static ProviderProductPrice PriceOf(JsonElement price)
+    {
+        var currency = Currency(price, "price_currency");
+        var type = Text(price, "amount_type");
+        if (type == FixedAmountType)
+        {
+            return new ProviderProductPrice(currency, Number(price, "price_amount"));
+        }
+
+        if (type != SeatAmountType || Child(price, "seat_tiers") is not { ValueKind: JsonValueKind.Object } seats)
+        {
+            return new ProviderProductPrice(currency, null);
+        }
+
+        var tiers = seats.TryGetProperty("tiers", out var list) && list.ValueKind == JsonValueKind.Array
+            ? list.EnumerateArray().Select(TierOf).OfType<ProviderSeatTier>().OrderBy(t => t.MinSeats).ToList()
+            : [];
+
+        // One band means one amount per seat, which a per-unit price can be compared with.
+        return new ProviderProductPrice(currency, tiers.Count == 1 ? tiers[0].AmountPerSeatMinor : null)
+        {
+            SeatTiers = tiers,
+            GraduatedSeatTiers = Text(seats, "seat_tier_type") == "graduated",
+        };
+    }
+
+    private static ProviderSeatTier? TierOf(JsonElement tier)
+    {
+        if (Number(tier, "min_seats") is not { } min || min is < 0 or > int.MaxValue || Number(tier, "price_per_seat") is not { } amount)
+        {
+            return null;
+        }
+
+        int? top = Number(tier, "max_seats") is { } max and <= int.MaxValue ? (int)max : null;
+        return new ProviderSeatTier((int)min, top, amount);
+    }
 
     private static BillingInterval? IntervalOf(string? unit) => unit switch
     {

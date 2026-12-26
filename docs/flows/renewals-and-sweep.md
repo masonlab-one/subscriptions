@@ -1,10 +1,10 @@
 # Renewals and the sweep
 
-_Step 12 of 18 in the [reading order](../README.md#reading-order)._
+_Step 13 of 20 in the [reading order](../README.md#reading-order)._
 
 Everything that happens because time passed (a trial ends, a renewal is due, an invoice is overdue, grace runs out, a
 reminder is due) is found by one background job, the sweep. The engine decides what is due; your job loads the
-subscriptions, applies the action, sends the messages and saves.
+subscriptions, applies the action, sends the messages and saves. The [Hosting](hosting.md) package ships this job.
 
 ## When a subscription is due
 
@@ -119,4 +119,4 @@ renewal)` with the message you sent: it is one per cycle and price, so a later p
 
 - Previous: [Entitlements](entitlements.md)
 - [Documentation home](../README.md)
-- Next: [Plan changes](plan-changes.md)
+- Next: [Running it in the background](hosting.md)

@@ -1,6 +1,6 @@
 # Concepts
 
-_Step 2 of 18 in the [reading order](../README.md#reading-order)._
+_Step 2 of 20 in the [reading order](../README.md#reading-order)._
 
 ## Packages
 
@@ -9,6 +9,8 @@ _Step 2 of 18 in the [reading order](../README.md#reading-order)._
 | `MasonLab.Subscriptions` | The engine: entities, pricing, the lifecycle rules, invoices, the payment provider contract and the Manual provider. |
 | `MasonLab.Subscriptions.EntityFrameworkCore` | Storage on your own `DbContext`. |
 | `MasonLab.Subscriptions.Polar` | The Polar payment provider. |
+| `MasonLab.Subscriptions.Stripe` | The Stripe payment provider. |
+| `MasonLab.Subscriptions.Hosting` | Runs webhook processing, the sweep and reconciliation in the background, on the EF Core tables. |
 | `MasonLab.SharedKernel` | Base entity types the engine's entities derive from (installed with the engine). |
 
 Every namespace starts with `MasonLab.Subscriptions`; your editor adds the `using` lines as you type a type name.
@@ -17,9 +19,11 @@ Every namespace starts with `MasonLab.Subscriptions`; your editor adds the `usin
 flowchart LR
     app[Your app] --> ef[EntityFrameworkCore]
     app --> polar[Polar]
+    app --> stripe[Stripe]
     app --> core[MasonLab.Subscriptions]
     ef --> core
     polar --> core
+    stripe --> core
     core --> kernel[MasonLab.SharedKernel]
 ```
 

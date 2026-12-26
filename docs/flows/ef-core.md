@@ -1,6 +1,6 @@
 # EF Core storage
 
-_Step 4 of 18 in the [reading order](../README.md#reading-order)._
+_Step 4 of 20 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.EntityFrameworkCore` maps every entity onto your own `DbContext`, so subscriptions live in your
 database, your migrations and your transactions. It adds optimistic concurrency, sweep claims and a webhook inbox. Everything
@@ -144,6 +144,7 @@ empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit]
 | `SubscriptionDbContextOptionsExtensions` | `optionsBuilder.UseSubscriptions()`: the revision interceptor and the own-token convention |
 | `SubscriptionSweepClaims` | `context.ClaimDueAsync(now, lease, take, ct)`, `context.ReleaseClaim(subscription)` |
 | `PaymentWebhookInbox` | `contexts.ReceiveAsync(provider, envelope, receivedAt)` on your `IDbContextFactory` |
+| `InvoiceSequences` | `context.AssignInvoiceNumberAsync(invoice, prefix, ct)`: the next number, drawn in the same save |
 
 ## Tables
 
@@ -157,11 +158,21 @@ empty string as NULL, so `CreatedBy` must be filled by your interceptor ([Audit]
 | `invoices` | `Invoice` | unique `Number`; subscriber + issued; subscription + status |
 | `payments` | `Payment` | unique provider + normalized reference |
 | `subscriber_overrides` | `SubscriberOverride` | subscriber |
-| `payment_webhook_events` | `PaymentWebhookEvent` | unique provider + event id; processed + received |
+| `payment_webhook_events` | `PaymentWebhookEvent` | unique provider + event id; processed + received; outcome + next attempt |
+| `invoice_sequences` | `InvoiceSequence` | key prefix |
 
 Lists and maps (provider price ids, bands, invoice lines, plans held) are JSON columns. Shadow columns you do not see on
-the entities: `Revision` (concurrency), `ProviderKey` (`provider:subscriptionId`, unique once bound) and `ClaimedUntil`
+the entities: `Revision` (concurrency), `ProviderKey` (a SHA-256 hash of `provider:subscriptionId`,
+unique once bound) and `ClaimedUntil`
 (sweep leases).
+
+Provider ids can be as long as an app store's purchase token (`Subscription.MaxProviderIdLength`, 1,024 characters),
+too long for a unique index on SQL Server or MySQL, so `ProviderKey` holds a 64-character hash
+(`SubscriptionModelBuilderExtensions.ProviderKeyFor`). Find a bound subscription with
+`context.Set<Subscription>().FindBoundToAsync(provider, providerSubscriptionId)`: it uses the key, and falls back to the
+full id for a row whose key is still the plain `provider:id` of 0.2 (`WhereBoundTo` is the key-only query). Coming from
+0.2, add a migration (wider id columns, shorter key) and run `context.RefreshProviderKeysAsync()` once so lookups use
+the index; until then the fallback finds those rows, and saving one rewrites its key. It is safe to run again.
 
 ## Column names
 
@@ -231,8 +242,17 @@ worker's claim lapses with its lease. Make the lease longer than one batch takes
 ## Webhook inbox
 
 `contexts.ReceiveAsync(provider, envelope, receivedAt)` stores a verified delivery on a context of its own (it never
-saves your pending changes) and returns null for a redelivery. See
-[Webhooks](webhooks.md).
+saves your pending changes) and returns null for a redelivery. Each row also carries `Outcome` (`Pending`, `Applied`,
+`Ignored`, `Unmatched` or `Failed`), `ClaimedUntil` (a worker's lease) and `NextAttemptAt` (when a retry is due), which
+the [Hosting](hosting.md) package uses. See [Webhooks](webhooks.md).
+
+## Invoice numbers
+
+`context.AssignInvoiceNumberAsync(invoice, "INV-", ct)` gives the invoice the next number for the prefix from the
+`invoice_sequences` table and moves the counter on, both in the context: save them together. The counter is a
+concurrency token, so when two saves draw the same number the second throws `DbUpdateConcurrencyException` (or
+`DbUpdateException` the first time a prefix is used) and you run the unit of work again. When you move from your own
+counter, insert a row with `Next` after your highest number.
 
 ## Audit and soft delete
 
