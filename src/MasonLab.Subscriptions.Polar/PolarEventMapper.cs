@@ -120,6 +120,7 @@ public static class PolarEventMapper
             RequiredInstant(period, "current_period_end"))
         {
             DiscountAmountMinor = Number(data, "discount_amount") ?? 0,
+            ProviderDiscountId = Text(data, "discount_id"),
             IsProrated = IsProration(data),
             LocalSubscriptionId = Id(Metadata(data, PolarMetadata.SubscriptionId)),
         };

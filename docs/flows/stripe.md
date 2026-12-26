@@ -115,6 +115,12 @@ await control.SetCancelAtPeriodEndAsync(subscription.ProviderSubscriptionId!, ca
 
 Stripe opens the portal by customer, so `ProviderCustomerId` is required.
 
+## Quantity on the checkout page
+
+A checkout sends `Quantity` as the line item's quantity. `MinQuantity` and `MaxQuantity` turn on Stripe's adjustable
+quantity, so the buyer can change it on the checkout page within those bounds (from 1 when only a maximum is set, to 99
+when only a minimum is).
+
 ## Plan and seat changes
 
 `StripePaymentProvider` implements `IPaymentPlanChange` (see

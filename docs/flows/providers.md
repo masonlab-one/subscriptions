@@ -15,6 +15,7 @@ through these roles, so nothing else changes.
 | `IPaymentPlanChange` | changes price or seats on a running subscription | `ChangeSubscriptionAsync`, `CancelPendingChangeAsync` |
 | `IPaymentEventResolver` | needs a call back to complete an event | `ResolveAsync` |
 | `IPaymentCustomerSubscriptions` | can list what one subscriber holds | `ListCustomerSubscriptionsAsync` |
+| `IPaymentSubscriptionDiscounts` | can set or remove the discount on a running subscription | `SetSubscriptionDiscountAsync` |
 | `IPaymentEventConfirmation` | must hear that an event was applied (an app store acknowledging a purchase) | `ConfirmAsync` |
 | `IPaymentStorePurchases` | is an app store: the purchase happens in the app | `ConfirmPurchaseAsync`, `RestorePurchasesAsync` |
 | `IPaymentRefunds` | can refund | `RefundAsync` |
@@ -31,6 +32,7 @@ classDiagram
     IPaymentProvider <|-- IPaymentEventResolver
     IPaymentProvider <|-- IPaymentEventConfirmation
     IPaymentProvider <|-- IPaymentCustomerSubscriptions
+    IPaymentProvider <|-- IPaymentSubscriptionDiscounts
     IPaymentProvider <|-- IPaymentStorePurchases
     IPaymentProvider <|-- IPaymentRefunds
     IPaymentRefunds <|.. ManualPaymentProvider

@@ -27,7 +27,8 @@ namespace MasonLab.Subscriptions.Polar;
 /// <see cref="PolarResilience"/> retries reads once and answers a 429 at once with the time to call again.
 /// </remarks>
 public sealed partial class PolarPaymentProvider
-    : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions
+    : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions,
+      IPaymentSubscriptionDiscounts
 {
     /// <summary>The header carrying <see cref="PolarOptions.ApiVersion"/>.</summary>
     public const string VersionHeader = "Polar-Version";
@@ -65,6 +66,11 @@ public sealed partial class PolarPaymentProvider
     public Task<Result<PaymentCheckout>> CreateCheckoutAsync(PaymentCheckoutRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (SeatsRefusal(request) is { } invalid)
+        {
+            return Task.FromResult(Result.Failure<PaymentCheckout>(invalid));
+        }
+
         var metadata = Stamp(request.SubscriberId);
         metadata[PolarMetadata.PriceId] = request.PriceId.ToString();
         metadata[PolarMetadata.SubscriptionId] = request.SubscriptionId.ToString();
@@ -80,7 +86,55 @@ public sealed partial class PolarPaymentProvider
             body["seats"] = seats;
         }
 
-        return CheckoutAsync("checkout", request.SubscriberId, request.CustomerName, body, cancellationToken);
+        if (request.MinQuantity is { } fewest)
+        {
+            body["min_seats"] = fewest;
+        }
+
+        if (request.MaxQuantity is { } most)
+        {
+            body["max_seats"] = most;
+        }
+
+        return CheckoutAsync("checkout", request.SubscriberId, request.CustomerName, body, cancellationToken, startsSubscription: true);
+    }
+
+    // Polar takes 1 to 10,000 seats; the bounds must hold the seats asked for.
+    private static SubscriptionError? SeatsRefusal(PaymentCheckoutRequest request)
+    {
+        if (request.Quantity is < 1 || request.MinQuantity is < 1 || request.MaxQuantity is < 1)
+        {
+            return SubscriptionError.Validation("A checkout is for at least one seat.", nameof(request.Quantity));
+        }
+
+        if (request.MinQuantity > request.MaxQuantity)
+        {
+            return SubscriptionError.Validation("The fewest seats are more than the most seats.", nameof(request.MinQuantity));
+        }
+
+        return request.Quantity < request.MinQuantity || request.Quantity > request.MaxQuantity
+            ? SubscriptionError.Validation("The seats are outside the fewest and most the buyer may choose.", nameof(request.Quantity))
+            : null;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Polar applies the change from the next billing cycle.</remarks>
+    public Task<Result<ProviderSubscriptionState>> SetSubscriptionDiscountAsync(
+        string providerSubscriptionId, string? providerDiscountId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerSubscriptionId);
+        if (providerDiscountId is not null && string.IsNullOrWhiteSpace(providerDiscountId))
+        {
+            return Task.FromResult(Result.Failure<ProviderSubscriptionState>(
+                SubscriptionError.Validation("A discount id is not blank; pass null to remove the discount.", nameof(providerDiscountId))));
+        }
+
+        return CallAsync("discount change", async ct =>
+        {
+            var body = new JsonObject { ["discount_id"] = providerDiscountId };
+            var response = await SendAsync(HttpMethod.Patch, "v1/subscriptions/" + Uri.EscapeDataString(providerSubscriptionId), body, ct).ConfigureAwait(false);
+            return Read(response, "discount change", PolarSubscriptionMapper.Map);
+        }, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -392,11 +446,17 @@ public sealed partial class PolarPaymentProvider
         return body;
     }
 
-    private Task<Result<PaymentCheckout>> CheckoutAsync(string operation, string subscriberId, string customerName, JsonObject body, CancellationToken cancellationToken)
+    private Task<Result<PaymentCheckout>> CheckoutAsync(
+        string operation, string subscriberId, string customerName, JsonObject body, CancellationToken cancellationToken, bool startsSubscription = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subscriberId);
         return CallAsync(operation, async ct =>
         {
+            if (startsSubscription && Options.CheckMultipleSubscriptions && await SecondSubscriptionRefusalAsync(subscriberId, ct).ConfigureAwait(false) is { } second)
+            {
+                return Result.Failure<PaymentCheckout>(second);
+            }
+
             // A returning subscriber already has a customer: its name follows yours. A new one is created by the checkout.
             var customer = new JsonObject { ["name"] = customerName, ["metadata"] = Metadata(Stamp(subscriberId)) };
             var refreshed = await SendAsync(HttpMethod.Patch, "v1/customers/external/" + Uri.EscapeDataString(subscriberId), customer, ct).ConfigureAwait(false);
@@ -409,6 +469,50 @@ public sealed partial class PolarPaymentProvider
             return Read(response, operation, checkout => UrlOf(checkout, "url") is { } url ? new PaymentCheckout(url) : null);
         }, cancellationToken);
     }
+
+    // A subscriber who holds a billable subscription (trialing, active or past due) may start another only where the
+    // organization allows several: the same statuses Polar's own checkout counts.
+    private async Task<SubscriptionError?> SecondSubscriptionRefusalAsync(string subscriberId, CancellationToken ct)
+    {
+        var held = await ListCustomerSubscriptionsAsync(subscriberId, ct).ConfigureAwait(false);
+        if (!held.IsSuccess)
+        {
+            return held.Error;
+        }
+
+        if (!held.Value!.Any(subscription => !subscription.Ended && subscription.Status is ProviderStatus.Trialing or ProviderStatus.Active or ProviderStatus.PastDue))
+        {
+            return null;
+        }
+
+        var response = await SendAsync(HttpMethod.Get, "v1/organizations/?limit=1", null, ct).ConfigureAwait(false);
+        if (response.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            return SubscriptionError.ProviderSetup(
+                "Polar refused to read the organization; CheckMultipleSubscriptions needs the organizations:read scope.");
+        }
+
+        var allowed = Read(response, "organization read", AllowsMultipleSubscriptions);
+        if (!allowed.IsSuccess)
+        {
+            return allowed.Error;
+        }
+
+        // A setting of your Polar organization, not a clash in this request: ProviderSetup keeps it apart from the
+        // Conflict a refused field (422) answers.
+        return allowed.Value!.Value ? null : SubscriptionError.ProviderSetup(
+            "This subscriber already has a Polar subscription, and the Polar organization allows one per customer: change "
+            + "that subscription's plan, or turn on \"Allow multiple subscriptions\" in Polar's settings.");
+    }
+
+    // The organization an access token belongs to is the only one it lists.
+    private static bool? AllowsMultipleSubscriptions(JsonElement body) =>
+        body.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array && items.GetArrayLength() > 0
+            && items[0].TryGetProperty("subscription_settings", out var settings)
+            && settings.TryGetProperty("allow_multiple_subscriptions", out var allow)
+            && allow.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? allow.GetBoolean()
+            : null;
 
     private async Task<PolarResponse> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
     {

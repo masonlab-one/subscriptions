@@ -74,6 +74,31 @@ public sealed class ProviderTests
     }
 
     [Fact]
+    public async Task A_checkout_lets_the_buyer_change_the_quantity_within_the_bounds()
+    {
+        var fake = new FakeStripe().Answer(HttpStatusCode.OK, """{ "url": "https://checkout.stripe.test/c/cs_4" }""");
+
+        (await Stripe.Provider(fake).CreateCheckoutAsync(Checkout() with { MinQuantity = 2, MaxQuantity = 10 }, Ct)).IsSuccess.Should().BeTrue();
+
+        fake.Requests.Single().Form.Should().Contain(new Dictionary<string, string>
+        {
+            ["line_items[0][quantity]"] = "3",
+            ["line_items[0][adjustable_quantity][enabled]"] = "true",
+            ["line_items[0][adjustable_quantity][minimum]"] = "2",
+            ["line_items[0][adjustable_quantity][maximum]"] = "10",
+        });
+
+        var fixedQuantity = new FakeStripe().Answer(HttpStatusCode.OK, """{ "url": "https://checkout.stripe.test/c/cs_5" }""");
+        await Stripe.Provider(fixedQuantity).CreateCheckoutAsync(Checkout(), Ct);
+        fixedQuantity.Requests.Single().Form.Should().NotContainKey("line_items[0][adjustable_quantity][enabled]");
+
+        var refused = new FakeStripe();
+        (await Stripe.Provider(refused).CreateCheckoutAsync(Checkout() with { MinQuantity = 5, MaxQuantity = 10 }, Ct)).Error!.Code
+            .Should().Be(SubscriptionErrorCodes.Validation);
+        refused.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task A_price_is_read_with_its_product_and_currency_options()
     {
         var fake = new FakeStripe().Answer(HttpStatusCode.OK, """{ "id": "price_1", "active": true, "currency": "usd", "unit_amount": 900, "recurring": { "interval": "month", "interval_count": 1 }, "product": { "name": "Pro", "active": true } }""");

@@ -36,6 +36,7 @@ services.AddSingleton(sp => new PaymentProviderRegistry(sp.GetServices<IPaymentP
 | `WebhookTolerance` | 5 minutes | How old a delivery may be before it is refused as a replay. |
 | `CallTimeout` | 10 seconds | Bound on every API call. |
 | `BusinessCustomers` | `false` | Checkouts ask for a company name and tax id. |
+| `CheckMultipleSubscriptions` | `false` | Before a checkout for a subscriber who already holds a trialing, active or past-due Polar subscription, read whether the organization allows several per customer, and refuse with `ProviderSetup` if not. Needs the `organizations:read` scope. |
 
 `AddPolarPayments` (in `PolarServiceCollectionExtensions`) registers the provider as `IPaymentProvider` and returns its
 `IHttpClientBuilder`. The provider registers under `PolarOptions.ProviderName`. Use that name (or the provider's `Name`)
@@ -98,6 +99,21 @@ await control.SetCancelAtPeriodEndAsync(subscription.ProviderSubscriptionId!, ca
 The portal is Polar's customer portal for the subscriber (cards, invoices, cancel). Changes made there come back as
 `subscription.updated` events.
 
+## Discounts
+
+A checkout sends `ProviderDiscountId` as `discount_id`. On a running subscription, `SetSubscriptionDiscountAsync`
+(`IPaymentSubscriptionDiscounts`) sets a Polar discount, or removes it with `null`; Polar bills it from the next cycle.
+The discount in force is read into `ProviderSubscriptionState.ProviderDiscountId`, and each paid order carries
+`ProviderOrder.ProviderDiscountId` beside `DiscountAmountMinor`.
+
+## A second subscription per customer
+
+Polar lets a customer hold one subscription unless the organization turns on "Allow multiple subscriptions". With
+`CheckMultipleSubscriptions`, a subscription checkout for a subscriber who already holds a trialing, active or past-due
+one (the subscriptions Polar itself counts) first reads that setting, and answers `ProviderSetup` when it is off, so it
+is not mistaken for a refused field: change the existing subscription's plan, or turn the setting on. Subscribers
+whose subscriptions are all ended, paused, unpaid or incomplete check out without the extra read.
+
 ## Plan and seat changes
 
 `PolarPaymentProvider` implements `IPaymentPlanChange` (see [Plan changes](plan-changes.md#changes-billed-by-a-provider)).
@@ -105,7 +121,9 @@ The portal is Polar's customer portal for the subscriber (cards, invoices, cance
 product and the seats in separate calls, so a change of both is two calls, the product first; if the second is refused
 the first stands, and your subscription follows Polar's next report. A declined charge comes back as a `Conflict` with
 nothing changed, and so does a change while Polar holds another (withdraw it with `CancelPendingChangeAsync`). Seats are
-read from the subscription's `seats` and a held change from its `pending_update`; checkouts send `Quantity` as `seats`.
+read from the subscription's `seats` and a held change from its `pending_update`; checkouts send `Quantity` as `seats`,
+and `MinQuantity` and `MaxQuantity` as `min_seats` and `max_seats`, which let the buyer pick the seats on Polar's
+checkout page (seat-based products only).
 Polar does not move a subscription's `modified_at` when it adds or changes a `pending_update`, so a report is ordered
 by the latest of `modified_at` and the pending update's `created_at` and `modified_at`.
 
