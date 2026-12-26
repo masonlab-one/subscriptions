@@ -29,6 +29,18 @@ public sealed class MapperTests
         """;
 
     [Fact]
+    public void An_order_and_a_subscription_carry_the_discount_that_applies()
+    {
+        var order = Map("order.paid", PaidOrder.Replace("\"discount_amount\": 500,", "\"discount_amount\": 500, \"discount_id\": \"disc_1\",", StringComparison.Ordinal)).Order!;
+        var subscription = Map("subscription.updated", Polar.SubscriptionJson(extra: "\n  \"discount_id\": \"disc_1\",")).Subscription!;
+
+        order.ProviderDiscountId.Should().Be("disc_1");
+        order.DiscountAmountMinor.Should().Be(500);
+        subscription.ProviderDiscountId.Should().Be("disc_1");
+        Map("order.paid", PaidOrder).Order!.ProviderDiscountId.Should().BeNull();
+    }
+
+    [Fact]
     public void A_subscription_event_carries_the_subscription_and_its_subscriber()
     {
         var facts = Map("subscription.updated", Polar.SubscriptionJson());

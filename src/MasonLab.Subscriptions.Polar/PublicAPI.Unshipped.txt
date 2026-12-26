@@ -11,6 +11,8 @@ MasonLab.Subscriptions.Polar.PolarOptions.BusinessCustomers.get -> bool
 MasonLab.Subscriptions.Polar.PolarOptions.BusinessCustomers.set -> void
 MasonLab.Subscriptions.Polar.PolarOptions.CallTimeout.get -> System.TimeSpan
 MasonLab.Subscriptions.Polar.PolarOptions.CallTimeout.set -> void
+MasonLab.Subscriptions.Polar.PolarOptions.CheckMultipleSubscriptions.get -> bool
+MasonLab.Subscriptions.Polar.PolarOptions.CheckMultipleSubscriptions.set -> void
 MasonLab.Subscriptions.Polar.PolarOptions.PolarOptions() -> void
 MasonLab.Subscriptions.Polar.PolarOptions.PreviousWebhookSecret.get -> string?
 MasonLab.Subscriptions.Polar.PolarOptions.PreviousWebhookSecret.set -> void
@@ -37,6 +39,7 @@ MasonLab.Subscriptions.Polar.PolarPaymentProvider.Name.get -> string!
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.PolarPaymentProvider(System.Net.Http.HttpClient! http, Microsoft.Extensions.Options.IOptionsMonitor<MasonLab.Subscriptions.Polar.PolarOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<MasonLab.Subscriptions.Polar.PolarPaymentProvider!>! logger) -> void
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.RefundAsync(MasonLab.Subscriptions.Application.Providers.Models.ProviderRefundRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderRefund!>>!
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.SetSubscriptionDiscountAsync(string! providerSubscriptionId, string? providerDiscountId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
 MasonLab.Subscriptions.Polar.PolarPaymentProvider.VerifyWebhook(MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookDelivery! delivery) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentWebhookEnvelope!>
 MasonLab.Subscriptions.Polar.PolarProductMapper
 MasonLab.Subscriptions.Polar.PolarResilience

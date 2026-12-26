@@ -138,6 +138,122 @@ public sealed class ProviderTests
             "/v1/subscriptions/?external_customer_id=acct%2042&limit=100&page=2");
     }
 
+    [Fact]
+    public async Task A_checkout_lets_the_buyer_choose_seats_within_the_bounds()
+    {
+        var fake = new FakePolar().Answer(HttpStatusCode.OK).Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/seats" }""");
+
+        var result = await Polar.Provider(fake).CreateCheckoutAsync(Checkout() with { Quantity = 3, MinQuantity = 2, MaxQuantity = 10 }, Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        var body = fake.Requests[1].Json;
+        body.GetProperty("seats").GetInt32().Should().Be(3);
+        body.GetProperty("min_seats").GetInt32().Should().Be(2);
+        body.GetProperty("max_seats").GetInt32().Should().Be(10);
+    }
+
+    [Theory]
+    [InlineData(null, 5, 2)]
+    [InlineData(1, 2, 10)]
+    [InlineData(11, 2, 10)]
+    [InlineData(null, 0, null)]
+    public async Task Seat_bounds_that_cannot_hold_are_refused_before_any_call(int? seats, int? fewest, int? most)
+    {
+        var fake = new FakePolar();
+
+        var result = await Polar.Provider(fake).CreateCheckoutAsync(Checkout() with { Quantity = seats, MinQuantity = fewest, MaxQuantity = most }, Ct);
+
+        result.Error!.Code.Should().Be(SubscriptionErrorCodes.Validation);
+        fake.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_discount_is_set_on_a_running_subscription_and_removed_with_null()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, Polar.SubscriptionJson(extra: "\n  \"discount_id\": \"disc_9\","))
+            .Answer(HttpStatusCode.OK, Polar.SubscriptionJson());
+        var provider = Polar.Provider(fake);
+
+        var set = await provider.SetSubscriptionDiscountAsync("sub_1", "disc_9", Ct);
+        var removed = await provider.SetSubscriptionDiscountAsync("sub_1", null, Ct);
+
+        set.Value!.ProviderDiscountId.Should().Be("disc_9");
+        removed.Value!.ProviderDiscountId.Should().BeNull();
+        fake.Requests.Should().AllSatisfy(r =>
+        {
+            r.Method.Should().Be(HttpMethod.Patch);
+            r.Uri.AbsolutePath.Should().Be("/v1/subscriptions/sub_1");
+        });
+        fake.Requests[0].Json.GetProperty("discount_id").GetString().Should().Be("disc_9");
+        fake.Requests[1].Json.GetProperty("discount_id").ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task A_blank_discount_id_is_refused_rather_than_read_as_removal()
+    {
+        var fake = new FakePolar();
+
+        (await Polar.Provider(fake).SetSubscriptionDiscountAsync("sub_1", " ", Ct)).Error!.Code.Should().Be(SubscriptionErrorCodes.Validation);
+        fake.Requests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_second_subscription_is_refused_when_the_organization_allows_one_per_customer()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson()}} ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.OK, """{ "items": [ { "id": "org_1", "subscription_settings": { "allow_multiple_subscriptions": false } } ], "pagination": { "total_count": 1, "max_page": 1 } }""");
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.Error!.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        result.Error.Message.Should().Contain("Allow multiple subscriptions");
+        fake.Requests.Select(r => r.Uri.AbsolutePath).Should().Equal("/v1/subscriptions/", "/v1/organizations/");
+    }
+
+    [Fact]
+    public async Task A_second_subscription_checks_out_when_the_organization_allows_several()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson()}} ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.OK, """{ "items": [ { "id": "org_1", "subscription_settings": { "allow_multiple_subscriptions": true } } ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.OK)
+            .Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/second" }""");
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        fake.Requests.Select(r => r.Uri.AbsolutePath).Should().Equal("/v1/subscriptions/", "/v1/organizations/", "/v1/customers/external/acct-42", "/v1/checkouts/");
+    }
+
+    [Fact]
+    public async Task A_subscriber_whose_subscriptions_all_ended_checks_out_without_reading_the_organization()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson(status: "canceled", endedAt: "2026-12-20T00:00:00Z")}} ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.OK)
+            .Answer(HttpStatusCode.Created, """{ "url": "https://polar.test/checkout/again" }""");
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        fake.Requests.Select(r => r.Uri.AbsolutePath).Should().NotContain("/v1/organizations/");
+    }
+
+    [Fact]
+    public async Task Reading_the_organization_without_its_scope_is_a_setup_error()
+    {
+        var fake = new FakePolar()
+            .Answer(HttpStatusCode.OK, $$"""{ "items": [ {{Polar.SubscriptionJson()}} ], "pagination": { "total_count": 1, "max_page": 1 } }""")
+            .Answer(HttpStatusCode.Forbidden);
+
+        var result = await Polar.Provider(fake, Polar.Options(o => o.CheckMultipleSubscriptions = true)).CreateCheckoutAsync(Checkout(), Ct);
+
+        result.Error!.Code.Should().Be(SubscriptionErrorCodes.ProviderSetup);
+        result.Error.Message.Should().Contain("organizations:read");
+    }
+
     public static TheoryData<Exception> PipelineRefusals() =>
     [
         new Polly.Timeout.TimeoutRejectedException(),

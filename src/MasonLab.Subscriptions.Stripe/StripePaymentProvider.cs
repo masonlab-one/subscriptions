@@ -64,9 +64,15 @@ public sealed partial class StripePaymentProvider
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentException.ThrowIfNullOrWhiteSpace(request.SubscriberId);
-        if (request.Quantity is < 1)
+        if (request.Quantity is < 1 || request.MinQuantity is < 1 || request.MaxQuantity is < 1)
         {
             return Task.FromResult(Result.Failure<PaymentCheckout>(SubscriptionError.Validation("A checkout is for at least one unit.", nameof(request.Quantity))));
+        }
+
+        if (request.MinQuantity > request.MaxQuantity || (request.Quantity ?? 1) < request.MinQuantity || (request.Quantity ?? 1) > request.MaxQuantity)
+        {
+            return Task.FromResult(Result.Failure<PaymentCheckout>(
+                SubscriptionError.Validation("The units are outside the fewest and most the buyer may choose.", nameof(request.Quantity))));
         }
 
         var metadata = Stamp(request.SubscriberId);
@@ -77,6 +83,17 @@ public sealed partial class StripePaymentProvider
         if (request.ProviderDiscountId is { Length: > 0 } discount)
         {
             form.Add(discount.StartsWith("promo_", StringComparison.Ordinal) ? "discounts[0][promotion_code]" : "discounts[0][coupon]", discount);
+        }
+
+        if (request.MinQuantity is not null || request.MaxQuantity is not null)
+        {
+            // Stripe lets the buyer change the quantity on the checkout page, from 0 to 99 unless bounded.
+            form.Add("line_items[0][adjustable_quantity][enabled]", "true")
+                .Add("line_items[0][adjustable_quantity][minimum]", request.MinQuantity ?? 1);
+            if (request.MaxQuantity is { } most)
+            {
+                form.Add("line_items[0][adjustable_quantity][maximum]", most);
+            }
         }
 
         return CheckoutAsync("checkout", form, request.IdempotencyKey, cancellationToken);

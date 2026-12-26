@@ -26,6 +26,15 @@ public sealed record PaymentCheckoutRequest(
     public int? Quantity { get; init; }
 
     /// <summary>
+    /// The fewest units the buyer may choose on the provider's checkout page, on a per-unit (seat) price; null leaves
+    /// it to the provider. Setting it, or <see cref="MaxQuantity"/>, lets the buyer change the units there.
+    /// </summary>
+    public int? MinQuantity { get; init; }
+
+    /// <summary>The most units the buyer may choose on the provider's checkout page, on a per-unit (seat) price; null leaves it to the provider.</summary>
+    public int? MaxQuantity { get; init; }
+
+    /// <summary>
     /// A key the provider uses to run a repeated call only once, such as your request's id; null lets the connector make
     /// one per call.
     /// </summary>

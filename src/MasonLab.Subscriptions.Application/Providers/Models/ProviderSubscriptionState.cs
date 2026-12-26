@@ -41,4 +41,7 @@ public sealed record ProviderSubscriptionState(
 
     /// <summary>A change the provider holds but has not applied yet, or null.</summary>
     public ProviderPendingChange? PendingChange { get; init; }
+
+    /// <summary>The provider's discount on the subscription now, or null for none or when the provider does not say.</summary>
+    public string? ProviderDiscountId { get; init; }
 }

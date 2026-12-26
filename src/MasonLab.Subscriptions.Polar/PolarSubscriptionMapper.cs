@@ -40,6 +40,7 @@ public static class PolarSubscriptionMapper
             LocalSubscriptionId = Id(Metadata(subscription, PolarMetadata.SubscriptionId)),
             Quantity = Seats(subscription),
             PendingChange = PendingOf(subscription),
+            ProviderDiscountId = Text(subscription, "discount_id"),
         };
     }
 

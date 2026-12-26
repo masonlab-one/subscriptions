@@ -7,6 +7,18 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+- `IPaymentSubscriptionDiscounts.SetSubscriptionDiscountAsync`: set or remove the provider's discount on a running
+  subscription. Polar implements it.
+- `ProviderSubscriptionState.ProviderDiscountId` and `ProviderOrder.ProviderDiscountId`; Polar reads both.
+- `PaymentCheckoutRequest.MinQuantity` and `MaxQuantity`, so the buyer can choose the seats on the checkout page: Polar
+  sends `min_seats` and `max_seats`, Stripe an adjustable quantity.
+- `PolarOptions.CheckMultipleSubscriptions`: before a second subscription checkout, read whether the Polar organization
+  allows several subscriptions per customer, and refuse with `Conflict` if not. Off by default.
+
+### Changed
+- Polar refuses a checkout for fewer than one seat itself, instead of sending it.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
