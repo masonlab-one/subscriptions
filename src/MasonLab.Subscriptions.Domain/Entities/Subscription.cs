@@ -626,10 +626,11 @@ public sealed class Subscription : AggregateEntity
     }
 
     /// <summary>
-    /// The longest provider customer or subscription id accepted: room for an app store's purchase token (Google Play
-    /// documents none, and its tokens have run to hundreds of characters).
+    /// The longest provider customer or subscription id accepted: room for an app store's purchase token. Google Play
+    /// documents no limit; its tokens have run past 1,000 characters, and one with the app's package name in front past
+    /// 1,050.
     /// </summary>
-    public const int MaxProviderIdLength = 1024;
+    public const int MaxProviderIdLength = 1100;
 
     /// <summary>
     /// Hands the subscription to a payment provider that bills it from now on, under the provider's own customer and

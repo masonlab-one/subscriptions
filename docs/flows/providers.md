@@ -55,7 +55,7 @@ does the same for the purchases an app finds after a reinstall or on a new devic
 Store notifications often carry only a token, and verifying them can need the signer's current keys: override
 `VerifyWebhookAsync` and `MapEventAsync`, and implement `IPaymentEventConfirmation` when the store needs a purchase
 acknowledged once its event is applied; the Hosting package calls `ConfirmAsync` after saving the changes and retries it
-until it succeeds. Provider customer and subscription ids may be up to `Subscription.MaxProviderIdLength` (1,024)
+until it succeeds. Provider customer and subscription ids may be up to `Subscription.MaxProviderIdLength` (1,100)
 characters, enough for a purchase token; `BindProvider` refuses a longer one.
 
 ## Rules every provider follows
