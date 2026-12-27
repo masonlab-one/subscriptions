@@ -484,7 +484,7 @@ const MasonLab.Subscriptions.Domain.Entities.Payment.MaxReferenceLength = 128 ->
 const MasonLab.Subscriptions.Domain.Entities.Plan.MaxNameLength = 200 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxBands = 20 -> int
 const MasonLab.Subscriptions.Domain.Entities.Price.MaxProviderPriceIdLength = 128 -> int
-const MasonLab.Subscriptions.Domain.Entities.Subscription.MaxProviderIdLength = 1024 -> int
+const MasonLab.Subscriptions.Domain.Entities.Subscription.MaxProviderIdLength = 1100 -> int
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.GetHashCode() -> int
 override MasonLab.Subscriptions.Domain.Events.InvoiceIssued.ToString() -> string!

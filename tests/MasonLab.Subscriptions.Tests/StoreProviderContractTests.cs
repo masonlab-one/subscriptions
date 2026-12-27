@@ -24,6 +24,17 @@ public sealed class StoreProviderContractTests
     }
 
     [Fact]
+    public void A_google_play_token_with_the_package_name_in_front_binds()
+    {
+        var subscription = new Subscription("org-1", Guid.NewGuid(), Guid.NewGuid());
+        var token = "com.example.app.subscriptions:" + new string('t', 1021);
+
+        token.Should().HaveLength(1051);
+        subscription.BindProvider("GooglePlay", "acct-1", token).Should().BeNull();
+        subscription.ProviderSubscriptionId.Should().Be(token);
+    }
+
+    [Fact]
     public async Task A_provider_that_verifies_and_reads_without_a_call_gets_the_async_versions_for_free()
     {
         IPaymentEventReceiver receiver = new SyncReceiver();

@@ -166,13 +166,15 @@ the entities: `Revision` (concurrency), `ProviderKey` (a SHA-256 hash of `provid
 unique once bound) and `ClaimedUntil`
 (sweep leases).
 
-Provider ids can be as long as an app store's purchase token (`Subscription.MaxProviderIdLength`, 1,024 characters),
+Provider ids can be as long as an app store's purchase token (`Subscription.MaxProviderIdLength`, 1,100 characters),
 too long for a unique index on SQL Server or MySQL, so `ProviderKey` holds a 64-character hash
 (`SubscriptionModelBuilderExtensions.ProviderKeyFor`). Find a bound subscription with
 `context.Set<Subscription>().FindBoundToAsync(provider, providerSubscriptionId)`: it uses the key, and falls back to the
 full id for a row whose key is still the plain `provider:id` of 0.2 (`WhereBoundTo` is the key-only query). Coming from
 0.2, add a migration (wider id columns, shorter key) and run `context.RefreshProviderKeysAsync()` once so lookups use
-the index; until then the fallback finds those rows, and saving one rewrites its key. It is safe to run again.
+the index; until then the fallback finds those rows, and saving one rewrites its key. It is safe to run again. Coming
+from 0.4, add a migration: the provider customer and subscription id columns widen from 1,024 to 1,100 characters.
+Nothing else changes, and the key and its index stay as they are.
 
 ## Column names
 

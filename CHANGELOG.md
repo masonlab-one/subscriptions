@@ -7,6 +7,13 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Changed
+- `Subscription.MaxProviderIdLength` is 1,100 (was 1,024), so a Google Play purchase token with the app's package
+  name in front fits. EF Core: the provider customer and subscription id columns widen to match, which needs a
+  migration; the hashed `ProviderKey` and its unique index are unchanged.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
@@ -184,7 +191,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/masonlab-one/subscriptions/compare/v0.1.1...v0.2.0
