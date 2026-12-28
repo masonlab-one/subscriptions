@@ -18,8 +18,6 @@ namespace MasonLab.Subscriptions.Application.Invoices.Services;
 /// </summary>
 public static class ManualBilling
 {
-    private const string IntroLabel = "Introductory price";
-
     /// <summary>
     /// The invoice for a subscription's first paid period, from <paramref name="issuedAt"/>: for a subscription that is
     /// Incomplete, Trialing, in Grace or Locked. Paying it with <see cref="RecordPayment"/> starts the cycle.
@@ -32,20 +30,36 @@ public static class ManualBilling
     /// <param name="creditBalance">The subscriber's account credit to apply, in major units.</param>
     /// <returns>The open, unnumbered invoice, or the refusal.</returns>
     public static Result<Invoice> InvoiceFirstPeriod(
-        Subscription subscription, Plan plan, Price price, DateTime issuedAt, int dueDays, decimal creditBalance = 0m)
+        Subscription subscription, Plan plan, Price price, DateTime issuedAt, int dueDays, decimal creditBalance = 0m) =>
+        InvoiceFirstPeriod(subscription, plan, price, issuedAt, new FirstPeriodOptions(dueDays) { CreditBalance = creditBalance });
+
+    /// <summary>
+    /// The invoice for a subscription's first paid period, from <paramref name="issuedAt"/>, as
+    /// <paramref name="options"/> say: for a subscription that is Incomplete, Trialing, in Grace or Locked.
+    /// </summary>
+    /// <param name="subscription">The subscription billed; an introductory period is counted on it.</param>
+    /// <param name="plan">Its plan, for the line's name and the money-back window.</param>
+    /// <param name="price">The price billed: the subscription's.</param>
+    /// <param name="issuedAt">When the invoice is issued: the period starts here.</param>
+    /// <param name="options">The due days, the account credit and the line texts.</param>
+    /// <returns>The open, unnumbered invoice, or the refusal.</returns>
+    public static Result<Invoice> InvoiceFirstPeriod(
+        Subscription subscription, Plan plan, Price price, DateTime issuedAt, FirstPeriodOptions options)
     {
         ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(options);
         if (subscription.State is SubscriptionState.Active or SubscriptionState.PastDue)
         {
             return Result.Failure<Invoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is already running; renew it instead."));
         }
 
-        if (dueDays < 0)
+        if (options.DueDays < 0)
         {
-            return Result.Failure<Invoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(dueDays)));
+            return Result.Failure<Invoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(options.DueDays)));
         }
 
-        return InvoiceFor(subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, issuedAt.AddDays(dueDays), creditBalance);
+        return InvoiceFor(
+            subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, issuedAt.AddDays(options.DueDays), options.CreditBalance, options.Texts);
     }
 
     /// <summary>
@@ -100,7 +114,7 @@ public static class ManualBilling
         var start = subscription.PeriodEnd;
         var end = BillingCycle.NextPeriodEnd(subscription, price.Interval);
         var dueAt = (options.DueFrom == RenewalDueFrom.PeriodStart ? start : issuedAt).AddDays(options.DueDays);
-        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueAt, options.CreditBalance);
+        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueAt, options.CreditBalance, options.Texts);
         if (!invoice.IsSuccess)
         {
             return invoice;
@@ -313,22 +327,22 @@ public static class ManualBilling
 
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, $"{plan.Name} ({targetPrice.Interval})", units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
+            new(InvoiceLineKind.Charge, options.Texts.Charge(plan, targetPrice, units), units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
             {
                 DiscountAmount = intro ? full - amount : 0m,
-                DiscountLabel = intro ? IntroLabel : null,
+                DiscountLabel = intro ? options.Texts.IntroductoryPrice : null,
                 IntroPeriod = intro ? 1 : null,
                 IntroPeriods = intro ? targetPrice.IntroPeriods : null,
             },
         ];
         if (charge.UnusedTimeApplied > 0m)
         {
-            lines.Add(new InvoiceLine(InvoiceLineKind.UnusedTimeCredit, "Unused time on the previous plan", 1, -charge.UnusedTimeApplied, -charge.UnusedTimeApplied));
+            lines.Add(new InvoiceLine(InvoiceLineKind.UnusedTimeCredit, options.Texts.UnusedTimeCredit, 1, -charge.UnusedTimeApplied, -charge.UnusedTimeApplied));
         }
 
         if (charge.AccountCredit > 0m)
         {
-            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, "Account credit", 1, -charge.AccountCredit, -charge.AccountCredit));
+            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, options.Texts.AccountCredit, 1, -charge.AccountCredit, -charge.AccountCredit));
         }
 
         var invoice = Invoice.Issue(
@@ -472,11 +486,11 @@ public static class ManualBilling
         var charge = InvoiceCharge.Compose(amount, 0m, options.CreditBalance);
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, $"{plan.Name} ({price.Interval}): {added} more units", added, Math.Round(amount / added, 4), amount),
+            new(InvoiceLineKind.Charge, options.Texts.AddedUnits(plan, price, added), added, Math.Round(amount / added, 4), amount),
         ];
         if (charge.AccountCredit > 0m)
         {
-            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, "Account credit", 1, -charge.AccountCredit, -charge.AccountCredit));
+            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, options.Texts.AccountCredit, 1, -charge.AccountCredit, -charge.AccountCredit));
         }
 
         var invoice = Invoice.Issue(
@@ -594,7 +608,7 @@ public static class ManualBilling
     }
 
     private static Result<Invoice> InvoiceFor(
-        Subscription subscription, Plan plan, Price price, DateTime start, DateTime end, DateTime issuedAt, DateTime dueAt, decimal creditBalance)
+        Subscription subscription, Plan plan, Price price, DateTime start, DateTime end, DateTime issuedAt, DateTime dueAt, decimal creditBalance, InvoiceTexts texts)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(price);
@@ -611,17 +625,17 @@ public static class ManualBilling
 
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, $"{plan.Name} ({price.Interval})", units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
+            new(InvoiceLineKind.Charge, texts.Charge(plan, price, units), units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
             {
                 DiscountAmount = intro ? full - amount : 0m,
-                DiscountLabel = intro ? IntroLabel : null,
+                DiscountLabel = intro ? texts.IntroductoryPrice : null,
                 IntroPeriod = intro ? subscription.IntroPeriodsUsed + 1 : null,
                 IntroPeriods = intro ? subscription.IntroPeriods : null,
             },
         ];
         if (charge.AccountCredit > 0m)
         {
-            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, "Account credit", 1, -charge.AccountCredit, -charge.AccountCredit));
+            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, texts.AccountCredit, 1, -charge.AccountCredit, -charge.AccountCredit));
         }
 
         var invoice = Invoice.Issue(

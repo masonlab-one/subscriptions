@@ -19,4 +19,7 @@ public sealed record UpgradeInvoiceOptions(int DueDays)
     /// <see cref="UpgradeInvoice.ExcessCredit"/>, to keep as account credit.
     /// </summary>
     public decimal? UnusedTimeCredit { get; init; }
+
+    /// <summary>The words on the invoice's lines; English by default.</summary>
+    public InvoiceTexts Texts { get; init; } = InvoiceTexts.English;
 }

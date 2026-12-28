@@ -180,7 +180,10 @@ public static class StripeEventMapper
         }
 
         var subscriberId = Metadata(session, StripeMetadata.SubscriberId) ?? Text(session, "client_reference_id");
-        var order = new ProviderOneOffOrder(orderId, purchaseId, subscriberId, amount, Currency(session, "currency"), at);
+        var order = new ProviderOneOffOrder(orderId, purchaseId, subscriberId, amount, Currency(session, "currency"), at)
+        {
+            DiscountAmountMinor = Child(session, "total_details") is { } totals ? Number(totals, "amount_discount") ?? 0 : 0,
+        };
         return new PaymentEventFacts(PaymentEventKind.OneOffOrderPaid, null, subscriberId) { OneOffOrder = order };
     }
 

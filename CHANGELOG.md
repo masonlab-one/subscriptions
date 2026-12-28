@@ -7,6 +7,18 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+- `BillingCycle.QuoteRenewal`: what the next renewal bills, with the introductory amount and the scheduled units.
+- `InvoiceTexts`, on `FirstPeriodOptions`, `RenewalOptions`, `UpgradeInvoiceOptions` and `AddedUnitsOptions`: invoice
+  line texts in the app's own words. `ManualBilling.InvoiceFirstPeriod` overload with `FirstPeriodOptions`.
+- `ProviderOneOffOrder.DiscountAmountMinor`, filled by Polar (`discount_amount`) and Stripe (`total_details`).
+- `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
+- `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
+  included.
+
+### Changed
+- Polar: the log line for a refused request (422) names each refused field and Polar's reason.
+
 ## [0.6.0] - 2026-12-28
 
 ### Fixed

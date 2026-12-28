@@ -113,6 +113,10 @@ chargeChanges)` is true for every yearly renewal and for any renewal whose price
 price, an intro or discount ending), never for contracts or free renewals. Store `RenewalNotice.ChangeKey(subscription,
 renewal)` with the message you sent: it is one per cycle and price, so a later price change is announced again.
 
+`BillingCycle.QuoteRenewal(subscription, price)` says what the renewal will bill before account credit: the units it
+will hold (scheduled ones first), the full amount, and the introductory amount while periods are left
+(`IntroPeriod` of `IntroPeriods`, with `DiscountAmount`). It changes nothing, so it is safe to call for the notice.
+
 ---
 
 <!-- nav -->

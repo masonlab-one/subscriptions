@@ -1,3 +1,4 @@
+using MasonLab.Subscriptions.Application.Lifecycle.Models;
 using MasonLab.Subscriptions.Application.Billing.Services;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.SharedKernel.Enums;
@@ -12,6 +13,25 @@ public static class BillingCycle
 {
     /// <summary>The price the next period bills: the change scheduled for the renewal when there is one, else the current price.</summary>
     public static Price? RenewalBasis(Price? scheduled, Price? current) => scheduled ?? current;
+
+    /// <summary>
+    /// What the next renewal at <paramref name="price"/> bills before account credit: the units it will hold (a scheduled
+    /// quantity first) and the introductory amount while periods are left (<see cref="Subscription.IntroAppliesTo"/>).
+    /// Use it for a renewal notice; it changes nothing.
+    /// </summary>
+    /// <param name="subscription">The subscription renewing.</param>
+    /// <param name="price">The price the renewal bills (<see cref="RenewalBasis"/>).</param>
+    /// <returns>The quote, unrounded.</returns>
+    public static RenewalQuote QuoteRenewal(Subscription subscription, Price price)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(price);
+        var units = price.IsPerUnit ? subscription.PendingQuantity ?? subscription.Quantity ?? price.DefaultQuantity : null;
+        var full = price.AmountFor(units);
+        return subscription.IntroAppliesTo(price)
+            ? new RenewalQuote(units, full, subscription.IntroAmountFor(price, units), subscription.IntroPeriodsUsed + 1, subscription.IntroPeriods)
+            : new RenewalQuote(units, full, full, null, null);
+    }
 
     /// <summary>When the period after the current one ends, counted on the cycle's anchor so a clamped month-end does not stick.</summary>
     public static DateTime NextPeriodEnd(Subscription subscription, BillingInterval interval)

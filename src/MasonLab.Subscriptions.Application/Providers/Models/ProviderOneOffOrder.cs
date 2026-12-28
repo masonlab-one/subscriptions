@@ -13,4 +13,8 @@ public sealed record ProviderOneOffOrder(
     string? SubscriberId,
     long NetAmountMinor,
     string Currency,
-    DateTime PaidAt);
+    DateTime PaidAt)
+{
+    /// <summary>The discount the provider took off, in the currency's minor units; zero when none.</summary>
+    public long DiscountAmountMinor { get; init; }
+}

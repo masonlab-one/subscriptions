@@ -27,7 +27,7 @@ namespace MasonLab.Subscriptions.Stripe;
 /// yours (see <see cref="StripeOptions.AutomaticTax"/>).
 /// </remarks>
 public sealed partial class StripePaymentProvider
-    : IPaymentCheckout, IPaymentEventReceiver, IPaymentEventResolver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds,
+    : IPaymentCheckout, IPaymentProducts, IPaymentEventReceiver, IPaymentEventResolver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds,
         IPaymentCustomerSubscriptions
 {
     /// <summary>The header carrying <see cref="StripeOptions.ApiVersion"/>.</summary>
