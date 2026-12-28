@@ -90,6 +90,21 @@ downgrade, a change during a trial and an unchanged price are refused (`Conflict
 If the current period was billed at an introductory price, pass what was paid as `paidForCurrentPeriod`, so the credit
 is not worked out from the full price.
 
+The overload that takes `UpgradeInvoiceOptions` holds the same settings, plus a credit you work out yourself:
+
+```csharp
+var upgrade = ManualBilling.InvoiceUpgrade(
+    subscription, proPlan, currentPrice, targetPrice, quantity: seats, at: now,
+    new UpgradeInvoiceOptions(DueDays: 3) { CreditBalance = accountCredit, UnusedTimeCredit = creditFromPaidInvoices });
+```
+
+`UnusedTimeCredit` replaces the credit this library would work out, for instance a sum over several paid invoices,
+each over its own dates. It is never cut: what the invoice cannot absorb comes back as `ExcessCredit`, to keep as
+account credit.
+
+When the subscriber never held the target plan and its price has introductory terms, the upgrade invoice bills the
+first introductory period, and completing the upgrade counts it as used.
+
 With a provider, the provider prorates and charges: see [Changes billed by a provider](#changes-billed-by-a-provider).
 
 ## At the renewal
@@ -108,6 +123,24 @@ the next period; with a provider, apply it when the provider reports the renewal
 
 A per-unit price fits the count into its `MinUnits` and `MaxUnits` (`FitQuantity`) and quotes the amount
 (`AmountFor`, `Quote`). `CheckQuantity(seats)` tells you whether a count is allowed before you offer it.
+
+### More seats mid-period, billed by hand
+
+`ManualBilling.InvoiceAddedUnits` bills only the added seats, for the time left, and leaves the renewal date as it
+is. The charge is the difference between the full amounts at the new and the current seats, prorated to the rest of
+the period, with no introductory price:
+
+```csharp
+var invoice = ManualBilling.InvoiceAddedUnits(
+    subscription, plan, price, quantity: 8, at: now, new AddedUnitsOptions(DueDays: 3) { ApplyAtIssue = false });
+
+ManualBilling.RecordAddedUnitsPayment(subscription, invoice.Value!, 8, amount, "bank transfer", reference, receivedAt);
+// or, at zero: ManualBilling.CompleteAddedUnits(subscription, invoice.Value!, 8, now);
+```
+
+With 5 seats at 100 a month, adding 3 on day 16 of a 31-day period bills 3 × 100 × 16 / 31 = 154.84. The seats are
+held once the invoice is paid, or at once with `ApplyAtIssue`. The overdue clock does not follow this invoice: chase
+or void it yourself.
 
 ## Changes billed by a provider
 

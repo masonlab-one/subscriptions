@@ -66,6 +66,17 @@ MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionControl.GetPor
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionControl.SetCancelAtPeriodEndAsync(string! providerSubscriptionId, bool cancel, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?>!
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionDiscounts
 MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionDiscounts.SetSubscriptionDiscountAsync(string! providerSubscriptionId, string? providerDiscountId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState!>>!
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.<Clone>$() -> MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions!
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.AddedUnitsOptions(int DueDays) -> void
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.ApplyAtIssue.get -> bool
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.ApplyAtIssue.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.CreditBalance.get -> decimal
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.CreditBalance.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.Deconstruct(out int DueDays) -> void
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.DueDays.get -> int
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.DueDays.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.Equals(MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions? other) -> bool
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.<Clone>$() -> MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge!
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.AccountCredit.get -> decimal
@@ -80,6 +91,19 @@ MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.InvoiceCharge(d
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.Total.get -> decimal
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.UnusedTimeApplied.get -> decimal
 MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.UnusedTimeApplied.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.<Clone>$() -> MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions!
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.CreditBalance.get -> decimal
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.CreditBalance.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.Deconstruct(out int DueDays) -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.DueDays.get -> int
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.DueDays.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.DueFrom.get -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.DueFrom.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.Equals(MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions? other) -> bool
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.Mode.get -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.Mode.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.RenewalOptions(int DueDays) -> void
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.<Clone>$() -> MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice!
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.Deconstruct(out MasonLab.Subscriptions.Domain.Entities.Invoice! Invoice, out decimal ExcessCredit) -> void
@@ -89,6 +113,21 @@ MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.ExcessCredit.i
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.Invoice.get -> MasonLab.Subscriptions.Domain.Entities.Invoice!
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.Invoice.init -> void
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.UpgradeInvoice(MasonLab.Subscriptions.Domain.Entities.Invoice! Invoice, decimal ExcessCredit) -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.<Clone>$() -> MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions!
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.CreditBalance.get -> decimal
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.CreditBalance.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.CurrentPeriodUnpaid.get -> bool
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.CurrentPeriodUnpaid.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.Deconstruct(out int DueDays) -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.DueDays.get -> int
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.DueDays.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.Equals(MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions? other) -> bool
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.PaidForCurrentPeriod.get -> decimal?
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.PaidForCurrentPeriod.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.UnusedTimeCredit.get -> decimal?
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.UnusedTimeCredit.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.UpgradeInvoiceOptions(int DueDays) -> void
 MasonLab.Subscriptions.Application.Invoices.Services.InvoiceNumber
 MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling
 MasonLab.Subscriptions.Application.Lifecycle.Services.BillingCycle
@@ -478,12 +517,21 @@ override MasonLab.Subscriptions.Application.Entitlements.Models.EntitlementSet.T
 override MasonLab.Subscriptions.Application.Entitlements.Models.PlanScale.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Entitlements.Models.PlanScale.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Entitlements.Models.PlanScale.ToString() -> string!
+override MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.ToString() -> string!
 override MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.ToString() -> string!
+override MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.ToString() -> string!
 override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.ToString() -> string!
+override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.ToString() -> string!
 override MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Providers.Models.OneOffCheckoutRequest.ToString() -> string!
@@ -566,18 +614,29 @@ static MasonLab.Subscriptions.Application.Entitlements.Services.EntitlementResol
 static MasonLab.Subscriptions.Application.Entitlements.Services.EntitlementResolver.Resolve(System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!>! plan, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!>! overrides, System.DateTime now, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.ValueObjects.EntitlementGrant!>? addOns = null, System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Application.Entitlements.Models.PlanScale!>? scales = null, System.Collections.Generic.IEnumerable<string!>? baseline = null) -> MasonLab.Subscriptions.Application.Entitlements.Models.EntitlementSet!
 static MasonLab.Subscriptions.Application.Entitlements.Services.UsageLevels.Of(long used, long? limit, int warningPercent = 80) -> MasonLab.Subscriptions.SharedKernel.Enums.UsageLevel
 static MasonLab.Subscriptions.Application.Entitlements.Services.UsageLevels.Rises(long before, long after, long? limit, int warningPercent = 80) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.operator !=(MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions? right) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions.operator ==(MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions? right) -> bool
 static MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.Compose(decimal amount, decimal unusedTimeCredit, decimal creditBalance) -> MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge!
 static MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.operator !=(MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge? left, MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge? right) -> bool
 static MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge.operator ==(MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge? left, MasonLab.Subscriptions.Application.Invoices.Models.InvoiceCharge? right) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.operator !=(MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions? right) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.operator ==(MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions? right) -> bool
 static MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.operator !=(MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice? left, MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice? right) -> bool
 static MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice.operator ==(MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice? left, MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice? right) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.operator !=(MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions? right) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.operator ==(MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions? left, MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions? right) -> bool
 static MasonLab.Subscriptions.Application.Invoices.Services.InvoiceNumber.Format(string! prefix, long sequence) -> string!
 static MasonLab.Subscriptions.Application.Invoices.Services.InvoiceNumber.IsValidPrefix(string? prefix) -> bool
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.CompleteAddedUnits(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, int quantity, System.DateTime paidAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.CompleteUpgrade(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, MasonLab.Subscriptions.Domain.Entities.Price! targetPrice, int? quantity, System.DateTime paidAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.InvoiceAddedUnits(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, int quantity, System.DateTime at, MasonLab.Subscriptions.Application.Invoices.Models.AddedUnitsOptions! options) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.InvoiceFirstPeriod(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, System.DateTime issuedAt, int dueDays, decimal creditBalance = 0) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.InvoiceUpgrade(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price? currentPrice, MasonLab.Subscriptions.Domain.Entities.Price! targetPrice, int? quantity, System.DateTime at, MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions! options) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.InvoiceUpgrade(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price? currentPrice, MasonLab.Subscriptions.Domain.Entities.Price! targetPrice, int? quantity, System.DateTime at, int dueDays, bool currentPeriodUnpaid = false, decimal creditBalance = 0, decimal? paidForCurrentPeriod = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoice!>
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.RecordAddedUnitsPayment(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, int quantity, decimal amount, string! method, string! reference, System.DateTime receivedAt) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.RecordPayment(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, decimal amount, string! method, string! reference, System.DateTime receivedAt) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.RecordUpgradePayment(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, MasonLab.Subscriptions.Domain.Entities.Price! targetPrice, int? quantity, decimal amount, string! method, string! reference, System.DateTime receivedAt) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
+static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.Renew(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, System.DateTime issuedAt, MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions! options) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.Renew(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price! price, System.DateTime issuedAt, int dueDays, decimal creditBalance = 0) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>
 static MasonLab.Subscriptions.Application.Invoices.Services.ManualBilling.SettleZeroTotal(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, System.DateTime settledAt) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Lifecycle.Services.BillingCycle.NextPeriodEnd(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval interval) -> System.DateTime

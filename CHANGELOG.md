@@ -7,6 +7,36 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Fixed
+- Manual billing with an introductory price on a per-unit price billed only the introductory amount, whatever the
+  number of units. The introductory amount now takes the place of the base amount, and units beyond the included ones
+  bill in full. Invoice totals for such subscriptions change.
+- An immediate upgrade to a plan with an introductory price billed the full price, and the introductory periods only
+  began at the next renewal. The upgrade invoice now bills the first introductory period.
+- EF Core on MySQL: a save that failed its concurrency check could keep the rows written before the check in the same
+  save, since the provider sends one batch without a transaction. `UseSubscriptions()` now makes every save on MySQL
+  run in a transaction.
+- Introductory periods left were not billed after the subscription moved to a new price of the same plan, interval and
+  currency. They now follow such a price (`Subscription.IntroAppliesTo`).
+
+### Added
+- `ManualBilling.InvoiceAddedUnits`, `RecordAddedUnitsPayment` and `CompleteAddedUnits`: more units mid-period, billed
+  for the time left, with the billing cycle unchanged (`AddedUnitsOptions`, units held at issue or on payment).
+- `ManualBilling.InvoiceUpgrade` overload with `UpgradeInvoiceOptions`, including `UnusedTimeCredit` worked out by the
+  caller; credit beyond the invoice comes back as `ExcessCredit`.
+- `ManualBilling.Renew` overload with `RenewalOptions`: `RenewalMode.WhenPaid` starts the next period on payment (the
+  subscription goes past due meanwhile; a zero total renews at once), and `RenewalDueFrom.PeriodStart` counts the due
+  days from the period's start.
+- `Subscription.IntroInterval`, `IntroCurrency`, `IntroAppliesTo` and `IntroAmountFor`.
+- EF Core: invoices carry the portable `Revision`, so two payments cannot both settle one open invoice.
+
+### Changed
+- `Payment.Record` accepts zero for a provider's order that a discount covered in full, so `ProviderPayments.RecordOrder`
+  keeps its order id. A payment by hand is still never zero.
+- EF Core: coming from 0.5, add a migration (invoice `Revision`; subscription `IntroInterval`, `IntroCurrency`).
+
 ## [0.5.0] - 2026-12-27
 
 ### Changed
@@ -191,7 +221,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masonlab-one/subscriptions/compare/v0.2.0...v0.3.0

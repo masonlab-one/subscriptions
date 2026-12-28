@@ -1,6 +1,7 @@
 using MasonLab.Subscriptions.Application.Invoices.Services;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.Domain.ValueObjects;
+using MasonLab.Subscriptions.EntityFrameworkCore.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -23,6 +24,9 @@ internal sealed class InvoiceConfiguration(SubscriptionModelOptions options) : I
         MoneyColumns.Money(invoice.Property(i => i.Total), options);
         invoice.Ignore(i => i.Lines);
         invoice.Property<List<InvoiceLine>>("_lines").HasColumnName("Lines").AsJson(options, () => []).IsRequired();
+
+        // Two payments racing for one open invoice: the second save fails. Dropped when the app maps its own token.
+        invoice.Property<long>(SubscriptionModelBuilderExtensions.RevisionProperty).IsConcurrencyToken();
 
         invoice.HasIndex(i => i.Number).IsUnique();
         invoice.HasIndex(i => new { i.SubscriberId, i.IssuedAt });

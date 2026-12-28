@@ -62,6 +62,10 @@ if (recorded.IsSuccess) { context.Add(recorded.Value!); }
 - An invoice that totals zero (credit or an intro price covered it) has no payment to record: settle it with
   `ManualBilling.SettleZeroTotal(subscription, invoice, now)`, which marks it paid and moves the subscription.
 - `withheldAmount` on `Payment.Record` keeps tax withheld at source, where your customers deduct it.
+- A payment's amount is positive. Only a provider's order that a discount covered in full is recorded at zero
+  (`ProviderPayments.RecordOrder`), so its order id still marks the order as handled; a payment by hand is never zero.
+- With the EF Core package, an invoice carries a revision: two payments that race for one open invoice cannot both be
+  saved. The second save throws `DbUpdateConcurrencyException`; reload and you will find the invoice paid.
 
 ## Renewing
 
@@ -75,6 +79,26 @@ var next = ManualBilling.Renew(subscription, plan, price, issuedAt: now, dueDays
 `Renew` applies a scheduled change first, invoices the next period (from the old `PeriodEnd` to
 `BillingCycle.NextPeriodEnd`) and renews the subscription. Access continues while the invoice is open. Only an Active,
 non-cancelling subscription renews.
+
+The overload that takes `RenewalOptions` chooses, for each renewal, when the next period starts and what the due days
+count from:
+
+```csharp
+var next = ManualBilling.Renew(subscription, plan, price, issuedAt: now, new RenewalOptions(DueDays: 7)
+{
+    Mode = RenewalMode.WhenPaid,              // AtOnce (the default) renews now, as above
+    DueFrom = RenewalDueFrom.PeriodStart,     // IssuedAt (the default) counts from issuedAt
+    CreditBalance = balance,
+});
+```
+
+- `RenewalMode.WhenPaid` issues the invoice and marks the subscription past due instead of renewing it. Recording the
+  payment recovers it and starts the next period. The overdue clock then counts from the invoice's due date. Issue
+  it at or after the period's end: earlier is refused.
+- A renewal that totals zero (credit or an intro price covered it) starts at once in either mode; settle its invoice
+  with `SettleZeroTotal`.
+- Choose the mode per subscriber: a free renewal, one the provider bills, or a customer you trust can renew at once,
+  while others wait for their payment.
 
 ## When nobody pays
 

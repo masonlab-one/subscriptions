@@ -102,6 +102,10 @@ MasonLab.Subscriptions.Domain.Entities.Subscription.GraceEndsAt.get -> System.Da
 MasonLab.Subscriptions.Domain.Entities.Subscription.GrantIntro(MasonLab.Subscriptions.Domain.Entities.Price! price) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 MasonLab.Subscriptions.Domain.Entities.Subscription.HasIntroLeft.get -> bool
 MasonLab.Subscriptions.Domain.Entities.Subscription.IntroAmount.get -> decimal?
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroAmountFor(MasonLab.Subscriptions.Domain.Entities.Price! price, int? quantity) -> decimal
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroAppliesTo(MasonLab.Subscriptions.Domain.Entities.Price! price) -> bool
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroCurrency.get -> string?
+MasonLab.Subscriptions.Domain.Entities.Subscription.IntroInterval.get -> MasonLab.Subscriptions.SharedKernel.Enums.BillingInterval?
 MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPeriods.get -> int
 MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPeriodsUsed.get -> int
 MasonLab.Subscriptions.Domain.Entities.Subscription.IntroPriceId.get -> System.Guid?

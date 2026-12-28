@@ -83,6 +83,7 @@ public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
             stored.PlansHeld.Should().Equal(plan.Id);
             stored.Quantity.Should().Be(12);
             stored.IntroPeriodsUsed.Should().Be(1);
+            (stored.IntroInterval, stored.IntroCurrency).Should().Be((BillingInterval.Monthly, "USD"));
             stored.PeriodEnd.Should().Be(subscription.PeriodEnd);
             stored.BillingAnchor.Should().Be(subscription.BillingAnchor);
 
@@ -114,6 +115,34 @@ public abstract class StoreTests(TestDatabase database) : IAsyncDisposable
         theirs.StartTrial(Jan31, Jan31.AddDays(14)).Should().BeNull();
 
         await FluentActions.Awaiting(() => second.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateConcurrencyException>();
+    }
+
+    [Fact]
+    public async Task Two_payments_of_one_open_invoice_cannot_both_save()
+    {
+        Assert.SkipUnless(database.Available, database.SkipReason);
+        var (plan, price, subscription) = await SeedAsync();
+        var invoice = ManualBilling.InvoiceFirstPeriod(subscription, plan, price, Jan31, 7).Value!;
+        await using (var context = database.CreateDbContext())
+        {
+            context.Add(invoice);
+            await context.SaveChangesAsync(Ct);
+        }
+
+        await using var first = database.CreateDbContext();
+        await using var second = database.CreateDbContext();
+        var mine = await first.Set<Invoice>().SingleAsync(i => i.Id == invoice.Id, Ct);
+        var theirs = await second.Set<Invoice>().SingleAsync(i => i.Id == invoice.Id, Ct);
+        first.Add(Payment.Record(mine, "Polar", "card", mine.Total, "order-1", Jan31).Value!);
+        mine.MarkPaid(Jan31).Should().BeNull();
+        await first.SaveChangesAsync(Ct);
+
+        second.Add(Payment.Record(theirs, "Polar", "card", theirs.Total, "order-2", Jan31).Value!);
+        theirs.MarkPaid(Jan31).Should().BeNull();
+        await FluentActions.Awaiting(() => second.SaveChangesAsync(Ct)).Should().ThrowAsync<DbUpdateConcurrencyException>();
+
+        await using var check = database.CreateDbContext();
+        (await check.Set<Payment>().CountAsync(p => p.InvoiceId == invoice.Id, Ct)).Should().Be(1);
     }
 
     [Fact]
