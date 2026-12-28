@@ -1,6 +1,6 @@
 # Troubleshooting
 
-_Step 20 of 20 in the [reading order](README.md#reading-order)._
+_Step 21 of 21 in the [reading order](README.md#reading-order)._
 
 Common problems, what causes them and the fix. Each links to the page with the details.
 
@@ -51,5 +51,5 @@ Still stuck? Open an issue at <https://github.com/masonlab-one/subscriptions/iss
 
 <!-- nav -->
 
-- Previous: [Writing a payment provider](flows/providers.md)
+- Previous: [Dashboard](flows/dashboard.md)
 - [Documentation home](README.md)

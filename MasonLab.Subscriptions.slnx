@@ -9,6 +9,7 @@
     <Project Path="src/MasonLab.Subscriptions.Polar/MasonLab.Subscriptions.Polar.csproj" />
     <Project Path="src/MasonLab.Subscriptions.Stripe/MasonLab.Subscriptions.Stripe.csproj" />
     <Project Path="src/MasonLab.Subscriptions.Hosting/MasonLab.Subscriptions.Hosting.csproj" />
+    <Project Path="src/MasonLab.Subscriptions.Dashboard/MasonLab.Subscriptions.Dashboard.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MasonLab.Subscriptions.Tests/MasonLab.Subscriptions.Tests.csproj" />
@@ -16,6 +17,10 @@
     <Project Path="tests/MasonLab.Subscriptions.Polar.Tests/MasonLab.Subscriptions.Polar.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.Stripe.Tests/MasonLab.Subscriptions.Stripe.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.Hosting.Tests/MasonLab.Subscriptions.Hosting.Tests.csproj" />
+    <Project Path="tests/MasonLab.Subscriptions.Dashboard.Tests/MasonLab.Subscriptions.Dashboard.Tests.csproj" />
     <Project Path="tests/MasonLab.Subscriptions.Architecture.Tests/MasonLab.Subscriptions.Architecture.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/MasonLab.Subscriptions.Dashboard.Sample/MasonLab.Subscriptions.Dashboard.Sample.csproj" />
   </Folder>
 </Solution>

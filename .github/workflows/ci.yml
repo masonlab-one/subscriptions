@@ -62,12 +62,22 @@ jobs:
         run: |
           grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/subscriptions/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/subscriptions/"; exit 1; }
           grep -qF "https://docs.masonlab.one/packages/subscriptions/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/subscriptions/"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/MasonLab.Subscriptions.Dashboard/client/package-lock.json
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             10.0.x
             11.0.x
       - run: dotnet test -c Release
+      - name: Dashboard in a browser (the sample host with one added page)
+        working-directory: src/MasonLab.Subscriptions.Dashboard/client
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
       - run: dotnet format --verify-no-changes
       - run: dotnet pack -c Release -o artifacts
       - uses: actions/upload-artifact@v7

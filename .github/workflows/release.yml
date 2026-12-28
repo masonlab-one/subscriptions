@@ -68,6 +68,11 @@ jobs:
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - name: Changelog must have the version
         run: grep -qF "## [${GITHUB_REF_NAME#v}]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/MasonLab.Subscriptions.Dashboard/client/package-lock.json
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |

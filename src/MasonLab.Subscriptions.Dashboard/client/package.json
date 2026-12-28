@@ -1,0 +1,29 @@
+{
+  "name": "masonlab-subscriptions-dashboard-client",
+  "private": true,
+  "description": "The dashboard shell, built into the MasonLab.Subscriptions.Dashboard package.",
+  "scripts": {
+    "build": "ng build",
+    "start": "ng serve",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.0"
+  }
+}

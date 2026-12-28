@@ -1,6 +1,6 @@
 # Stripe
 
-_Step 7 of 20 in the [reading order](../README.md#reading-order)._
+_Step 7 of 21 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.Stripe` connects the engine to [Stripe](https://stripe.com). Stripe takes the payment and
 reports back by webhook. It is not a merchant of record: registering for sales tax or VAT and filing returns stay

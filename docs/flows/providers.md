@@ -1,6 +1,6 @@
 # Writing a payment provider
 
-_Step 19 of 20 in the [reading order](../README.md#reading-order)._
+_Step 19 of 21 in the [reading order](../README.md#reading-order)._
 
 Manual, Polar and Stripe ship with the engine. Another provider (Paddle, a local gateway) is a class implementing one or
 more role interfaces from `MasonLab.Subscriptions.Application.Interfaces`. The engine and your app talk to every provider
@@ -153,4 +153,4 @@ does not verify, a timestamp outside the window, each status, an unknown event t
 
 - Previous: [Refunds and disputes](refunds-and-disputes.md)
 - [Documentation home](../README.md)
-- Next: [Troubleshooting](../troubleshooting.md)
+- Next: [Dashboard](dashboard.md)

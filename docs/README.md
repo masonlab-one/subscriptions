@@ -31,7 +31,8 @@ the EF Core tables, from your own queue or its built-in worker.
 | 17 | [Manual billing](flows/manual-billing.md) | Bank transfer, cash and cheque customers |
 | 18 | [Refunds and disputes](flows/refunds-and-disputes.md) | Money back and chargebacks |
 | 19 | [Writing a payment provider](flows/providers.md) | Adding a provider other than Manual, Polar and Stripe |
-| 20 | [Troubleshooting](troubleshooting.md) | Common errors, their causes and fixes |
+| 20 | [Dashboard](flows/dashboard.md) | The read-only dashboard in your app, and adding pages to it from another package |
+| 21 | [Troubleshooting](troubleshooting.md) | Common errors, their causes and fixes |
 
 ## By package
 
@@ -42,5 +43,6 @@ the EF Core tables, from your own queue or its built-in worker.
 | `MasonLab.Subscriptions.Polar` | Polar, webhooks, checkout, refunds and disputes |
 | `MasonLab.Subscriptions.Stripe` | Stripe, webhooks, checkout, plan changes, refunds and disputes |
 | `MasonLab.Subscriptions.Hosting` | Running it in the background, and the hosted parts of webhooks, the sweep and disputes |
+| `MasonLab.Subscriptions.Dashboard` | Dashboard |
 
 Diagrams are drawn with [Mermaid](https://mermaid.js.org/).

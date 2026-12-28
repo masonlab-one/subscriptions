@@ -1,0 +1,41 @@
+#nullable enable
+MasonLab.Subscriptions.Dashboard.DashboardAccess
+MasonLab.Subscriptions.Dashboard.DashboardAccess.Default = 0 -> MasonLab.Subscriptions.Dashboard.DashboardAccess
+MasonLab.Subscriptions.Dashboard.DashboardAccess.LocalRequestsOnly = 1 -> MasonLab.Subscriptions.Dashboard.DashboardAccess
+MasonLab.Subscriptions.Dashboard.DashboardAccess.Open = 2 -> MasonLab.Subscriptions.Dashboard.DashboardAccess
+MasonLab.Subscriptions.Dashboard.DashboardPage
+MasonLab.Subscriptions.Dashboard.DashboardPage.<Clone>$() -> MasonLab.Subscriptions.Dashboard.DashboardPage!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Assets.get -> Microsoft.Extensions.FileProviders.IFileProvider!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Assets.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.DashboardPage(string! Id, string! Title, string! Element, string! Script, Microsoft.Extensions.FileProviders.IFileProvider! Assets) -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Deconstruct(out string! Id, out string! Title, out string! Element, out string! Script, out Microsoft.Extensions.FileProviders.IFileProvider! Assets) -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Element.get -> string!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Element.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Equals(MasonLab.Subscriptions.Dashboard.DashboardPage? other) -> bool
+MasonLab.Subscriptions.Dashboard.DashboardPage.Group.get -> string?
+MasonLab.Subscriptions.Dashboard.DashboardPage.Group.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Id.get -> string!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Id.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Order.get -> int
+MasonLab.Subscriptions.Dashboard.DashboardPage.Order.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Script.get -> string!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Script.init -> void
+MasonLab.Subscriptions.Dashboard.DashboardPage.Title.get -> string!
+MasonLab.Subscriptions.Dashboard.DashboardPage.Title.init -> void
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.AddPage(MasonLab.Subscriptions.Dashboard.DashboardPage! page) -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.Access.get -> MasonLab.Subscriptions.Dashboard.DashboardAccess
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.Access.set -> void
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.Pages.get -> System.Collections.Generic.IList<MasonLab.Subscriptions.Dashboard.DashboardPage!>!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.SubscriptionsDashboardOptions() -> void
+Microsoft.AspNetCore.Builder.SubscriptionsDashboardEndpointRouteBuilderExtensions
+Microsoft.Extensions.DependencyInjection.SubscriptionsDashboardServiceCollectionExtensions
+override MasonLab.Subscriptions.Dashboard.DashboardPage.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Dashboard.DashboardPage.GetHashCode() -> int
+override MasonLab.Subscriptions.Dashboard.DashboardPage.ToString() -> string!
+static MasonLab.Subscriptions.Dashboard.DashboardPage.operator !=(MasonLab.Subscriptions.Dashboard.DashboardPage? left, MasonLab.Subscriptions.Dashboard.DashboardPage? right) -> bool
+static MasonLab.Subscriptions.Dashboard.DashboardPage.operator ==(MasonLab.Subscriptions.Dashboard.DashboardPage? left, MasonLab.Subscriptions.Dashboard.DashboardPage? right) -> bool
+static Microsoft.AspNetCore.Builder.SubscriptionsDashboardEndpointRouteBuilderExtensions.MapSubscriptionsDashboard(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! prefix = "/subscriptions") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Microsoft.Extensions.DependencyInjection.SubscriptionsDashboardServiceCollectionExtensions.AddSubscriptionsDashboard(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions!>? configure = null) -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
