@@ -116,13 +116,13 @@ public sealed class MapperTests
     {
         var session = $$"""
             { "id": "cs_1", "mode": "payment", "payment_status": "paid", "payment_intent": "pi_9", "amount_total": 2500, "currency": "pkr",
-              "client_reference_id": "{{Stripe.SubscriberId}}", "metadata": { "purchase_id": "{{Stripe.PurchaseId}}" } }
+              "total_details": { "amount_discount": 500 }, "client_reference_id": "{{Stripe.SubscriberId}}", "metadata": { "purchase_id": "{{Stripe.PurchaseId}}" } }
             """;
 
         var facts = Map("checkout.session.completed", session);
 
         facts.Kind.Should().Be(PaymentEventKind.OneOffOrderPaid);
-        facts.OneOffOrder.Should().Be(new ProviderOneOffOrder("pi_9", Stripe.PurchaseId, Stripe.SubscriberId, 2500, "PKR", Stripe.Now.UtcDateTime));
+        facts.OneOffOrder.Should().Be(new ProviderOneOffOrder("pi_9", Stripe.PurchaseId, Stripe.SubscriberId, 2500, "PKR", Stripe.Now.UtcDateTime) { DiscountAmountMinor = 500 });
         Map("checkout.session.completed", """{ "id": "cs_2", "mode": "subscription", "payment_status": "paid" }""").Should().BeSameAs(PaymentEventFacts.Ignored);
         Map("checkout.session.completed", session.Replace("\"paid\"", "\"unpaid\"", StringComparison.Ordinal)).Should().BeSameAs(PaymentEventFacts.Ignored);
     }

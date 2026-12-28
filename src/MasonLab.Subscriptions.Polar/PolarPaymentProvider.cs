@@ -27,7 +27,7 @@ namespace MasonLab.Subscriptions.Polar;
 /// <see cref="PolarResilience"/> retries reads once and answers a 429 at once with the time to call again.
 /// </remarks>
 public sealed partial class PolarPaymentProvider
-    : IPaymentCheckout, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions,
+    : IPaymentCheckout, IPaymentProducts, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions,
       IPaymentSubscriptionDiscounts
 {
     /// <summary>The header carrying <see cref="PolarOptions.ApiVersion"/>.</summary>
@@ -566,10 +566,16 @@ public sealed partial class PolarPaymentProvider
             return null;
         }
 
+        if (response.Status == HttpStatusCode.UnprocessableEntity)
+        {
+            var refusal = PolarRefusal.ErrorFor(response.Body);
+            LogRefusedFields(_logger, operation, refusal.Message);
+            return refusal;
+        }
+
         LogRefused(_logger, operation, status);
         return response.Status switch
         {
-            HttpStatusCode.UnprocessableEntity => PolarRefusal.ErrorFor(response.Body),
             HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
                 SubscriptionError.ProviderSetup("Polar refused the access token; check the token and its scopes."),
             HttpStatusCode.NotFound => SubscriptionError.NotFound("Polar has no such object."),
@@ -636,6 +642,9 @@ public sealed partial class PolarPaymentProvider
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Polar answered the {Operation} call with {Status}.")]
     private static partial void LogRefused(ILogger logger, string operation, int status);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Polar refused the {Operation} call (422): {Reason}")]
+    private static partial void LogRefusedFields(ILogger logger, string operation, string reason);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Polar answered the {Operation} call with a body that could not be read.")]
     private static partial void LogUnreadable(ILogger logger, string operation);

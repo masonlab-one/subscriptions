@@ -82,13 +82,14 @@ public sealed class MapperTests
     public void A_one_off_order_settles_the_purchase_its_checkout_named()
     {
         var facts = Map("order.paid", $$"""
-            { "id": "ord_2", "paid": true, "subscription_id": null, "net_amount": 990, "currency": "eur",
+            { "id": "ord_2", "paid": true, "subscription_id": null, "net_amount": 990, "discount_amount": 110, "currency": "eur",
               "created_at": "2026-12-01T10:00:00Z", "metadata": { "purchase_id": "{{Polar.PurchaseId}}", "subscriber_id": "acct-42" } }
             """);
 
         facts.Kind.Should().Be(PaymentEventKind.OneOffOrderPaid);
         facts.OneOffOrder!.PurchaseId.Should().Be(Polar.PurchaseId);
         facts.OneOffOrder.Currency.Should().Be("EUR");
+        facts.OneOffOrder.DiscountAmountMinor.Should().Be(110);
         facts.SubscriberId.Should().Be(Polar.SubscriberId);
     }
 

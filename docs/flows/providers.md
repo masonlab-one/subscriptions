@@ -10,6 +10,7 @@ through these roles, so nothing else changes.
 | --- | --- | --- |
 | `IPaymentProvider` | always (every role extends it) | `Name` |
 | `IPaymentCheckout` | hosts a checkout page | `CreateCheckoutAsync`, `CreateOneOffCheckoutAsync`, `GetProductAsync` |
+| `IPaymentProducts` | can read the products it sells, checkout or not | `GetProductAsync` |
 | `IPaymentEventReceiver` | reports by webhook | `VerifyWebhook`, `MapEvent`, `GetSubscriptionAsync`; override `VerifyWebhookAsync` or `MapEventAsync` when either needs a call |
 | `IPaymentSubscriptionControl` | lets you manage a subscription | `GetPortalLinkAsync`, `SetCancelAtPeriodEndAsync` |
 | `IPaymentPlanChange` | changes price or seats on a running subscription | `ChangeSubscriptionAsync`, `CancelPendingChangeAsync` |
@@ -18,6 +19,7 @@ through these roles, so nothing else changes.
 | `IPaymentSubscriptionDiscounts` | can set or remove the discount on a running subscription | `SetSubscriptionDiscountAsync` |
 | `IPaymentEventConfirmation` | must hear that an event was applied (an app store acknowledging a purchase) | `ConfirmAsync` |
 | `IPaymentStorePurchases` | is an app store: the purchase happens in the app | `ConfirmPurchaseAsync`, `RestorePurchasesAsync` |
+| `IPaymentStoreRestore` | is an app store that restores every purchase, ended and one-off included | `RestoreAllAsync` |
 | `IPaymentRefunds` | can refund | `RefundAsync` |
 
 ```mermaid
@@ -26,6 +28,7 @@ classDiagram
         Name
     }
     IPaymentProvider <|-- IPaymentCheckout
+    IPaymentProvider <|-- IPaymentProducts
     IPaymentProvider <|-- IPaymentEventReceiver
     IPaymentProvider <|-- IPaymentSubscriptionControl
     IPaymentProvider <|-- IPaymentPlanChange
@@ -34,9 +37,11 @@ classDiagram
     IPaymentProvider <|-- IPaymentCustomerSubscriptions
     IPaymentProvider <|-- IPaymentSubscriptionDiscounts
     IPaymentProvider <|-- IPaymentStorePurchases
+    IPaymentProvider <|-- IPaymentStoreRestore
     IPaymentProvider <|-- IPaymentRefunds
     IPaymentRefunds <|.. ManualPaymentProvider
     IPaymentCheckout <|.. PolarPaymentProvider
+    IPaymentProducts <|.. PolarPaymentProvider
     IPaymentEventReceiver <|.. PolarPaymentProvider
     IPaymentSubscriptionControl <|.. PolarPaymentProvider
     IPaymentPlanChange <|.. PolarPaymentProvider
@@ -50,7 +55,13 @@ An app store (Google Play, the App Store) sells inside the app, so it has no che
 or transaction id, and the account id the app passed to the store) to your server, which calls `ConfirmPurchaseAsync`
 to check it with the store, acknowledge it where the store asks for that, and read the subscription; bind your
 subscription to the result with `BindProvider` and apply it with `ProviderStateSync.Apply`. `RestorePurchasesAsync`
-does the same for the purchases an app finds after a reinstall or on a new device.
+does the same for the purchases an app finds after a reinstall or on a new device, and returns the live subscriptions
+only. A store that can also report ended subscriptions and one-off purchases implements `IPaymentStoreRestore`:
+`RestoreAllAsync` returns a `StoreRestore` with every subscription (its status says whether it ended) and every one-off
+purchase (`ProviderOneOffOrder`).
+
+Polar and Stripe answer `GetProductAsync` as `IPaymentProducts` too, so code that only checks price links can ask for
+that role (`registry.Resolve<IPaymentProducts>(name)`), and a store provider can answer it without a checkout.
 
 Store notifications often carry only a token, and verifying them can need the signer's current keys: override
 `VerifyWebhookAsync` and `MapEventAsync`, and implement `IPaymentEventConfirmation` when the store needs a purchase
@@ -82,7 +93,7 @@ type and payload). `MapEvent` turns it into `PaymentEventFacts`:
 | --- | --- |
 | `Subscription` | `ProviderSubscriptionId`, `SubscriberId`, `Subscription` (`ProviderSubscriptionState`) |
 | `OrderPaid` | `Order` (`ProviderOrder`), with `DiscountAmountMinor` and `IsProrated` when they apply |
-| `OneOffOrderPaid` | `OneOffOrder` with the `PurchaseId` you stamped |
+| `OneOffOrderPaid` | `OneOffOrder` with the `PurchaseId` you stamped, and the provider's discount in `DiscountAmountMinor` |
 | `Refund` | `Refund` (`ProviderRefundReport`) |
 | `Dispute` | `Dispute` (`ProviderDisputeReport`) |
 | `Ignored` | `PaymentEventFacts.Ignored` for anything the engine does not follow |

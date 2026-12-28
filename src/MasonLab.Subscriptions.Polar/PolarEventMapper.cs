@@ -141,7 +141,10 @@ public static class PolarEventMapper
             SubscriberOf(data),
             Number(data, "net_amount") ?? throw new FormatException("An order has a net amount."),
             Currency(data, "currency"),
-            RequiredInstant(data, "created_at"));
+            RequiredInstant(data, "created_at"))
+        {
+            DiscountAmountMinor = Number(data, "discount_amount") ?? 0,
+        };
         return Result.Success(new PaymentEventFacts(PaymentEventKind.OneOffOrderPaid, null, order.SubscriberId) { OneOffOrder = order });
     }
 

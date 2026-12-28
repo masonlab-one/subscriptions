@@ -45,6 +45,22 @@ the same transaction, or let the EF Core package do it with `context.AssignInvoi
 ([EF Core storage](ef-core.md#invoice-numbers)). `AssignNumber` refuses a second number, and the EF Core mapping makes
 numbers unique. A prefix is up to 16 characters (`InvoiceNumber.IsValidPrefix`).
 
+### Invoice lines in your own words
+
+Line texts default to English ("Pro (Monthly)", "Account credit", "Introductory price", "Unused time on the previous
+plan"). Pass `InvoiceTexts` in any of the option records (`FirstPeriodOptions`, `RenewalOptions`,
+`UpgradeInvoiceOptions`, `AddedUnitsOptions`) to write them in the app's language; the charge line is built from the
+plan, the price and the units:
+
+```csharp
+var texts = new InvoiceTexts
+{
+    Charge = (plan, price, units) => units is { } n ? $"{plan.Name}, {n} seats" : plan.Name,
+    AccountCredit = localizer["AccountCredit"],
+};
+var invoice = ManualBilling.InvoiceFirstPeriod(subscription, plan, price, now, new FirstPeriodOptions(DueDays: 7) { Texts = texts });
+```
+
 ## Recording a payment
 
 ```csharp

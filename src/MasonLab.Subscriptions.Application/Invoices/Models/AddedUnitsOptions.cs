@@ -11,4 +11,7 @@ public sealed record AddedUnitsOptions(int DueDays)
 
     /// <summary>The subscriber's account credit to apply, in major units.</summary>
     public decimal CreditBalance { get; init; }
+
+    /// <summary>The words on the invoice's lines; English by default.</summary>
+    public InvoiceTexts Texts { get; init; } = InvoiceTexts.English;
 }
