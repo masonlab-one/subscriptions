@@ -1,6 +1,6 @@
 # EF Core storage
 
-_Step 4 of 20 in the [reading order](../README.md#reading-order)._
+_Step 4 of 21 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.EntityFrameworkCore` maps every entity onto your own `DbContext`, so subscriptions live in your
 database, your migrations and your transactions. It adds optimistic concurrency, sweep claims and a webhook inbox. Everything

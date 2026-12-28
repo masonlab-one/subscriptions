@@ -1,6 +1,6 @@
 # Refunds and disputes
 
-_Step 18 of 20 in the [reading order](../README.md#reading-order)._
+_Step 18 of 21 in the [reading order](../README.md#reading-order)._
 
 Money can go back two ways: you refund it, or the payer's bank takes it back in a dispute (a chargeback). The engine
 records both on the `Payment`; whether the subscription keeps its access is your decision.

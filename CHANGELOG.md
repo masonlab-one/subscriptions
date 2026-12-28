@@ -15,6 +15,10 @@ in `PublicAPI.*.txt`) needs a new major version.
 - `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
 - `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
   included.
+- `MasonLab.Subscriptions.Dashboard` (not published yet): the dashboard's frame, served by the app's own endpoints
+  (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`), answering nobody outside Development until the endpoints
+  require authorization (`DashboardAccess`), and `DashboardPage` for
+  pages that other packages add as custom elements. A sample host shows one added page.
 
 ### Changed
 - Polar: the log line for a refused request (422) names each refused field and Polar's reason.

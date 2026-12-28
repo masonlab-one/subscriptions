@@ -1,6 +1,6 @@
 # Polar
 
-_Step 6 of 20 in the [reading order](../README.md#reading-order)._
+_Step 6 of 21 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.Polar` connects the engine to [Polar](https://polar.sh), a merchant of record: Polar takes the
 payment, handles sales tax and VAT, and reports back by webhook. It implements all four provider roles: checkout, event

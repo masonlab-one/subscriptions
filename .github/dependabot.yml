@@ -22,6 +22,17 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /src/MasonLab.Subscriptions.Dashboard/client
+    schedule:
+      interval: weekly
+    # Angular's compiler supports one TypeScript minor at a time; TypeScript moves with Angular, by hand.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+    groups:
+      npm:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
