@@ -179,6 +179,15 @@ public sealed class Subscription : AggregateEntity
     /// <summary>True while a billed period still takes the introductory amount.</summary>
     public bool HasIntroLeft => IntroAmount is not null && IntroPeriodsUsed < IntroPeriods;
 
+    /// <summary>
+    /// The billing interval of the price the introductory terms were granted on; null when none were granted, or when
+    /// they were granted before this was kept (such terms follow only their own price).
+    /// </summary>
+    public BillingInterval? IntroInterval { get; private set; }
+
+    /// <summary>The ISO 4217 currency of the price the introductory terms were granted on; null as for <see cref="IntroInterval"/>.</summary>
+    public string? IntroCurrency { get; private set; }
+
     /// <summary>The access a state grants: Full for Trialing, Active (canceling or not) and PastDue, Grace for Grace, else Locked.</summary>
     public static AccessState AccessFor(SubscriptionState state) => state switch
     {
@@ -591,6 +600,34 @@ public sealed class Subscription : AggregateEntity
         return null;
     }
 
+    /// <summary>
+    /// True when a period billed at <paramref name="price"/> takes the introductory amount: periods are left, and the
+    /// price is the one granted or one that replaced it (same plan, interval and currency, after a repricing).
+    /// </summary>
+    public bool IntroAppliesTo(Price price)
+    {
+        ArgumentNullException.ThrowIfNull(price);
+        if (!HasIntroLeft)
+        {
+            return false;
+        }
+
+        return IntroPriceId == price.Id
+            || (price.PlanId == PlanId
+                && IntroInterval == price.Interval
+                && string.Equals(IntroCurrency, price.Currency, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// What a period billed at <paramref name="price"/> for <paramref name="quantity"/> units costs with the introductory
+    /// amount in place of the price's base amount; units beyond the included ones bill in full.
+    /// </summary>
+    public decimal IntroAmountFor(Price price, int? quantity)
+    {
+        ArgumentNullException.ThrowIfNull(price);
+        return price.AmountFor(quantity) - price.Amount + Math.Min(IntroAmount ?? price.Amount, price.Amount);
+    }
+
     /// <summary>Counts a billed period at the introductory amount; the period number, or null when none is left.</summary>
     public int? UseIntroPeriod()
     {
@@ -780,6 +817,8 @@ public sealed class Subscription : AggregateEntity
         IntroAmount = price.IntroAmount;
         IntroPeriods = price.IntroPeriods!.Value;
         IntroPeriodsUsed = 0;
+        IntroInterval = price.Interval;
+        IntroCurrency = price.Currency;
     }
 
     private void SetPeriod(DateTime periodStart, DateTime periodEnd)

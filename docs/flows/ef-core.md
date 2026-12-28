@@ -115,6 +115,10 @@ services.AddDbContextFactory<AppDbContext>((sp, o) => o
 Tested with Oracle's `MySql.EntityFrameworkCore` (note `UseMySQL`, upper case), on .NET 10 only: it has no EF Core 11
 release yet. Pomelo's provider is not tested.
 
+That provider sends a save made of one batch without a transaction, so a failed concurrency check would keep the rows
+written before it in the same save. `UseSubscriptions()` sets `AutoTransactionBehavior.Always` on a MySQL context whose
+setting is still the default, so every save is all or nothing.
+
 ### Oracle
 
 ```sh
@@ -174,7 +178,9 @@ full id for a row whose key is still the plain `provider:id` of 0.2 (`WhereBound
 0.2, add a migration (wider id columns, shorter key) and run `context.RefreshProviderKeysAsync()` once so lookups use
 the index; until then the fallback finds those rows, and saving one rewrites its key. It is safe to run again. Coming
 from 0.4, add a migration: the provider customer and subscription id columns widen from 1,024 to 1,100 characters.
-Nothing else changes, and the key and its index stay as they are.
+Nothing else changes, and the key and its index stay as they are. Coming from 0.5, add a migration: invoices gain a
+`Revision` column (see [Concurrency](#concurrency)), and subscriptions gain `IntroInterval` and `IntroCurrency`, both
+nullable. Existing rows need no data change: introductory terms granted before then follow only their own price.
 
 ## Column names
 
@@ -216,6 +222,9 @@ and background jobs turn the filter off by name:
 Two writers loading the same subscription cannot both save: every save bumps `Revision`, and the second gets
 `DbUpdateConcurrencyException`. Reload and retry.
 
+Invoices carry the same `Revision`, so two payments that race for one open invoice cannot both mark it paid: the
+second save fails, its payment row with it.
+
 Prefer your database's own token? Map it after `ApplySubscriptionModel`, and `UseSubscriptions()` notices and drops the
 portable revision:
 
@@ -226,6 +235,8 @@ modelBuilder.Entity<Subscription>().Property<uint>("Version").IsRowVersion();
 // SQL Server: rowversion
 modelBuilder.Entity<Subscription>().Property<byte[]>("RowVersion").IsRowVersion();
 ```
+
+Do the same for `Invoice` if you like; each entity drops its own revision only when it has a token of its own.
 
 ## Sweep claims
 

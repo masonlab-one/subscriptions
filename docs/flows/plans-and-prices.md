@@ -158,6 +158,13 @@ for any plan it ever held, a trial included. Manual billing bills the intro amou
 `HasIntroLeft`, and leaving the plan forfeits the rest (`ForfeitIntro`). See [Checkout](checkout.md) and
 [Plan changes](plan-changes.md#introductory-prices).
 
+- On a per-unit price, the intro amount takes the place of the base `Amount`; units beyond the included ones bill in
+  full (`subscription.IntroAmountFor(price, units)`). Say the base is 1,000 with 3 units included and 200 per extra
+  unit, and the intro amount is 500: 10 units bill 500 + 7 × 200 = 1,900.
+- The terms follow a price that replaces the one granted: a new price of the same plan, interval and currency (after
+  a price rise, say) still bills the periods left (`subscription.IntroAppliesTo(price)`). A price of another interval
+  or currency does not. Terms granted before version 0.6 follow only their own price.
+
 ## Linking prices to a provider
 
 An online provider sells its own product for each of your prices. Link them once:

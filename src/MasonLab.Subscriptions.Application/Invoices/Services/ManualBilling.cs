@@ -18,6 +18,8 @@ namespace MasonLab.Subscriptions.Application.Invoices.Services;
 /// </summary>
 public static class ManualBilling
 {
+    private const string IntroLabel = "Introductory price";
+
     /// <summary>
     /// The invoice for a subscription's first paid period, from <paramref name="issuedAt"/>: for a subscription that is
     /// Incomplete, Trialing, in Grace or Locked. Paying it with <see cref="RecordPayment"/> starts the cycle.
@@ -38,7 +40,12 @@ public static class ManualBilling
             return Result.Failure<Invoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is already running; renew it instead."));
         }
 
-        return InvoiceFor(subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, dueDays, creditBalance);
+        if (dueDays < 0)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(dueDays)));
+        }
+
+        return InvoiceFor(subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, issuedAt.AddDays(dueDays), creditBalance);
     }
 
     /// <summary>
@@ -53,18 +60,47 @@ public static class ManualBilling
     /// <param name="creditBalance">The subscriber's account credit to apply, in major units.</param>
     /// <returns>The open, unnumbered invoice, or the refusal (and the subscription unchanged).</returns>
     public static Result<Invoice> Renew(
-        Subscription subscription, Plan plan, Price price, DateTime issuedAt, int dueDays, decimal creditBalance = 0m)
+        Subscription subscription, Plan plan, Price price, DateTime issuedAt, int dueDays, decimal creditBalance = 0m) =>
+        Renew(subscription, plan, price, issuedAt, new RenewalOptions(dueDays) { CreditBalance = creditBalance });
+
+    /// <summary>
+    /// Renews an Active subscription to its next period and issues that period's invoice. A scheduled price or quantity
+    /// change applies first. With <see cref="RenewalMode.AtOnce"/> the period starts now on the open invoice; with
+    /// <see cref="RenewalMode.WhenPaid"/> (issued at or after the period's end) the subscription goes past due and the
+    /// period starts when <see cref="RecordPayment"/> records the payment. A renewal that totals zero starts at once in
+    /// either mode.
+    /// </summary>
+    /// <param name="subscription">The Active, non-canceling subscription.</param>
+    /// <param name="plan">Its plan.</param>
+    /// <param name="price">The price the next period bills: the scheduled one if any (<see cref="BillingCycle.RenewalBasis"/>), else the current one.</param>
+    /// <param name="issuedAt">When the invoice is issued.</param>
+    /// <param name="options">The due days, what they count from, the mode and the account credit.</param>
+    /// <returns>The open, unnumbered invoice, or the refusal (and the subscription unchanged).</returns>
+    public static Result<Invoice> Renew(Subscription subscription, Plan plan, Price price, DateTime issuedAt, RenewalOptions options)
     {
         ArgumentNullException.ThrowIfNull(subscription);
         ArgumentNullException.ThrowIfNull(price);
+        ArgumentNullException.ThrowIfNull(options);
         if (subscription.State != SubscriptionState.Active || subscription.CancelAtPeriodEnd)
         {
             return Result.Failure<Invoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is not an Active subscription that renews."));
         }
 
+        if (options.DueDays < 0)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(options.DueDays)));
+        }
+
+        if (options.Mode == RenewalMode.WhenPaid && issuedAt < subscription.PeriodEnd)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation(
+                "A renewal that starts when paid is issued at or after the period's end.", nameof(issuedAt)));
+        }
+
         var start = subscription.PeriodEnd;
         var end = BillingCycle.NextPeriodEnd(subscription, price.Interval);
-        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueDays, creditBalance);
+        var dueAt = (options.DueFrom == RenewalDueFrom.PeriodStart ? start : issuedAt).AddDays(options.DueDays);
+        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueAt, options.CreditBalance);
         if (!invoice.IsSuccess)
         {
             return invoice;
@@ -79,7 +115,10 @@ public static class ManualBilling
             subscription.ApplyPendingQuantity();
         }
 
-        return subscription.Renew(end) is { } refused ? Result.Failure<Invoice>(refused) : invoice;
+        var refused = options.Mode == RenewalMode.WhenPaid && invoice.Value!.Total > 0m
+            ? subscription.MarkPastDue()
+            : subscription.Renew(end);
+        return refused is null ? invoice : Result.Failure<Invoice>(refused);
     }
 
     /// <summary>
@@ -176,11 +215,49 @@ public static class ManualBilling
         int dueDays,
         bool currentPeriodUnpaid = false,
         decimal creditBalance = 0m,
-        decimal? paidForCurrentPeriod = null)
+        decimal? paidForCurrentPeriod = null) =>
+        InvoiceUpgrade(
+            subscription,
+            plan,
+            currentPrice,
+            targetPrice,
+            quantity,
+            at,
+            new UpgradeInvoiceOptions(dueDays)
+            {
+                CurrentPeriodUnpaid = currentPeriodUnpaid,
+                CreditBalance = creditBalance,
+                PaidForCurrentPeriod = paidForCurrentPeriod,
+            });
+
+    /// <summary>
+    /// The invoice for an immediate upgrade of a running subscription to <paramref name="targetPrice"/>: a new period
+    /// starts at <paramref name="at"/>, at the target's introductory price when the subscriber is eligible for its plan,
+    /// less the unused time of the paid period it replaces (worked out here, or as given in
+    /// <see cref="UpgradeInvoiceOptions.UnusedTimeCredit"/>) and then account credit. Nothing changes until it is paid
+    /// with <see cref="RecordUpgradePayment"/> (or, at zero, settled with <see cref="CompleteUpgrade"/>).
+    /// </summary>
+    /// <param name="subscription">The Active or PastDue subscription upgrading.</param>
+    /// <param name="plan">The plan of <paramref name="targetPrice"/>, for the line's name and the money-back window.</param>
+    /// <param name="currentPrice">The current price, in the target's currency; null on a free or contract plan.</param>
+    /// <param name="targetPrice">The price chosen.</param>
+    /// <param name="quantity">The units chosen on a per-unit price.</param>
+    /// <param name="at">When the upgrade is asked for: the new period starts here.</param>
+    /// <param name="options">The due days, the credits and what the current period was paid.</param>
+    /// <returns>The invoice and the excess credit, or the refusal (and nothing changed).</returns>
+    public static Result<UpgradeInvoice> InvoiceUpgrade(
+        Subscription subscription,
+        Plan plan,
+        Price? currentPrice,
+        Price targetPrice,
+        int? quantity,
+        DateTime at,
+        UpgradeInvoiceOptions options)
     {
         ArgumentNullException.ThrowIfNull(subscription);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(targetPrice);
+        ArgumentNullException.ThrowIfNull(options);
         if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue))
         {
             return Result.Failure<UpgradeInvoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is not running; change its plan directly."));
@@ -196,9 +273,14 @@ public static class ManualBilling
             return Result.Failure<UpgradeInvoice>(SubscriptionError.Validation("A one-off price does not bill a subscription.", nameof(targetPrice)));
         }
 
-        if (dueDays < 0)
+        if (options.DueDays < 0)
         {
-            return Result.Failure<UpgradeInvoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(dueDays)));
+            return Result.Failure<UpgradeInvoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(options.DueDays)));
+        }
+
+        if (options.UnusedTimeCredit is < 0m)
+        {
+            return Result.Failure<UpgradeInvoice>(SubscriptionError.Validation("Unused-time credit cannot be negative.", nameof(options.UnusedTimeCredit)));
         }
 
         var decision = PlanChangePolicy.Decide(subscription, currentPrice, targetPrice, immediate: true, quantity);
@@ -213,20 +295,31 @@ public static class ManualBilling
         }
 
         var units = targetPrice.IsPerUnit ? quantity ?? targetPrice.DefaultQuantity : null;
-        var amount = targetPrice.AmountFor(units);
-        var unusedTime = PlanChangePolicy.EarnsCredit(subscription, BillingMode.Subscription, currentPrice, targetPrice, currentPeriodUnpaid)
-            ? Proration.UnusedTimeCredit(
-                paidForCurrentPeriod ?? currentPrice!.AmountFor(subscription.Quantity),
-                targetPrice.Currency,
-                subscription.PeriodStart,
-                subscription.PeriodEnd,
-                at)
-            : 0m;
-        var charge = InvoiceCharge.Compose(amount, unusedTime, creditBalance);
+        var full = targetPrice.AmountFor(units);
+
+        // The plan's introductory price, as the completed upgrade grants it: its first period is this invoice's.
+        var intro = targetPrice.HasIntro && targetPrice.PlanId != subscription.PlanId && subscription.IsIntroEligible(targetPrice.PlanId);
+        var amount = intro ? full - targetPrice.Amount + targetPrice.IntroAmount!.Value : full;
+        var unusedTime = options.UnusedTimeCredit
+            ?? (PlanChangePolicy.EarnsCredit(subscription, BillingMode.Subscription, currentPrice, targetPrice, options.CurrentPeriodUnpaid)
+                ? Proration.UnusedTimeCredit(
+                    options.PaidForCurrentPeriod ?? currentPrice!.AmountFor(subscription.Quantity),
+                    targetPrice.Currency,
+                    subscription.PeriodStart,
+                    subscription.PeriodEnd,
+                    at)
+                : 0m);
+        var charge = InvoiceCharge.Compose(amount, unusedTime, options.CreditBalance);
 
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, $"{plan.Name} ({targetPrice.Interval})", units ?? 1, Math.Round(amount / (units ?? 1), 4), amount),
+            new(InvoiceLineKind.Charge, $"{plan.Name} ({targetPrice.Interval})", units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
+            {
+                DiscountAmount = intro ? full - amount : 0m,
+                DiscountLabel = intro ? IntroLabel : null,
+                IntroPeriod = intro ? 1 : null,
+                IntroPeriods = intro ? targetPrice.IntroPeriods : null,
+            },
         ];
         if (charge.UnusedTimeApplied > 0m)
         {
@@ -244,7 +337,7 @@ public static class ManualBilling
             targetPrice.Currency,
             lines,
             at,
-            at.AddDays(dueDays),
+            at.AddDays(options.DueDays),
             at,
             BillingPeriods.End(at, targetPrice.Interval),
             plan.MoneyBackDays);
@@ -254,7 +347,7 @@ public static class ManualBilling
     }
 
     /// <summary>
-    /// Records a payment by hand for an upgrade invoice from <see cref="InvoiceUpgrade"/>, then completes the upgrade
+    /// Records a payment by hand for an upgrade invoice from <c>InvoiceUpgrade</c>, then completes the upgrade
     /// (<see cref="CompleteUpgrade"/>). Partial payments are refused.
     /// </summary>
     /// <param name="subscription">The subscription upgrading.</param>
@@ -316,7 +409,156 @@ public static class ManualBilling
         }
 
         subscription.ChangePlan(targetPrice.PlanId, targetPrice, quantity);
+
+        // The upgrade invoice billed the first introductory period: count it.
+        if (invoice.Lines.Any(line => line.IntroPeriod is not null) && subscription.IntroAppliesTo(targetPrice))
+        {
+            subscription.UseIntroPeriod();
+        }
+
         return SubscriptionLifecycle.PayUpgrade(subscription, invoice.PeriodStart, invoice.PeriodEnd) ?? invoice.MarkPaid(paidAt);
+    }
+
+    /// <summary>
+    /// The invoice for units added to a running per-unit subscription mid-period: the difference between the full
+    /// amounts at the new and the current units, for the time left in the period (no introductory price), then account
+    /// credit. The billing cycle stays as it is. The units are held at once with
+    /// <see cref="AddedUnitsOptions.ApplyAtIssue"/>, else when <see cref="RecordAddedUnitsPayment"/> (or, at zero,
+    /// <see cref="CompleteAddedUnits"/>) completes it. The overdue clock does not follow this invoice.
+    /// </summary>
+    /// <param name="subscription">The Active subscription on <paramref name="price"/>.</param>
+    /// <param name="plan">Its plan, for the line's name and the money-back window.</param>
+    /// <param name="price">Its current per-unit price.</param>
+    /// <param name="quantity">The units held from now: more than the current ones.</param>
+    /// <param name="at">When the units are added: the charge runs from here to the period's end.</param>
+    /// <param name="options">The due days, when the units are held, and the account credit.</param>
+    /// <returns>The open, unnumbered invoice, or the refusal (and nothing changed).</returns>
+    public static Result<Invoice> InvoiceAddedUnits(
+        Subscription subscription, Plan plan, Price price, int quantity, DateTime at, AddedUnitsOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(price);
+        ArgumentNullException.ThrowIfNull(options);
+        if (subscription.State != SubscriptionState.Active)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is not Active."));
+        }
+
+        if (price.Id != subscription.PriceId || !price.IsPerUnit || price.PlanId != plan.Id)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation("Units are added on the subscription's own per-unit price.", nameof(price)));
+        }
+
+        var current = subscription.Quantity ?? price.DefaultQuantity ?? 1;
+        if (quantity <= current)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation(
+                "Added units are more than the current ones; schedule fewer units for the renewal instead.", nameof(quantity)));
+        }
+
+        if ((price.CheckQuantity(quantity)
+            ?? (options.DueDays < 0 ? SubscriptionError.Validation("Due days cannot be negative.", nameof(options.DueDays)) : null)
+            ?? (at < subscription.PeriodStart || at >= subscription.PeriodEnd
+                ? SubscriptionError.Validation("Units are added within the current period.", nameof(at))
+                : null)) is { } refused)
+        {
+            return Result.Failure<Invoice>(refused);
+        }
+
+        var added = quantity - current;
+        var amount = Proration.UnusedTimeCredit(
+            price.AmountFor(quantity) - price.AmountFor(current), price.Currency, subscription.PeriodStart, subscription.PeriodEnd, at);
+        var charge = InvoiceCharge.Compose(amount, 0m, options.CreditBalance);
+        List<InvoiceLine> lines =
+        [
+            new(InvoiceLineKind.Charge, $"{plan.Name} ({price.Interval}): {added} more units", added, Math.Round(amount / added, 4), amount),
+        ];
+        if (charge.AccountCredit > 0m)
+        {
+            lines.Add(new InvoiceLine(InvoiceLineKind.AccountCredit, "Account credit", 1, -charge.AccountCredit, -charge.AccountCredit));
+        }
+
+        var invoice = Invoice.Issue(
+            subscription.SubscriberId,
+            subscription.Id,
+            price.Currency,
+            lines,
+            at,
+            at.AddDays(options.DueDays),
+            at,
+            subscription.PeriodEnd,
+            plan.MoneyBackDays);
+        if (invoice.IsSuccess && options.ApplyAtIssue)
+        {
+            subscription.ChangeQuantity(quantity);
+        }
+
+        return invoice;
+    }
+
+    /// <summary>
+    /// Records a payment by hand for an added-units invoice from <see cref="InvoiceAddedUnits"/>, then completes it
+    /// (<see cref="CompleteAddedUnits"/>). Partial payments are refused.
+    /// </summary>
+    /// <param name="subscription">The subscription the units are added to.</param>
+    /// <param name="invoice">The open added-units invoice.</param>
+    /// <param name="quantity">The units the invoice bills up to.</param>
+    /// <param name="amount">The amount received; at least the invoice total.</param>
+    /// <param name="method">How it was paid.</param>
+    /// <param name="reference">The transfer or receipt reference.</param>
+    /// <param name="receivedAt">When it was received (UTC).</param>
+    /// <returns>The payment to save, or the refusal (and nothing changed).</returns>
+    public static Result<Payment> RecordAddedUnitsPayment(
+        Subscription subscription, Invoice invoice, int quantity, decimal amount, string method, string reference, DateTime receivedAt)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(invoice);
+        if (CheckPayment(subscription, invoice, amount) is { } refused)
+        {
+            return Result.Failure<Payment>(refused);
+        }
+
+        var payment = Payment.Record(invoice, PaymentProviders.Manual, method, amount, reference, receivedAt);
+        if (!payment.IsSuccess)
+        {
+            return payment;
+        }
+
+        return CompleteAddedUnits(subscription, invoice, quantity, receivedAt) is { } notMoved
+            ? Result.Failure<Payment>(notMoved)
+            : payment;
+    }
+
+    /// <summary>
+    /// Completes an added-units invoice once it is paid (or totals zero): holds <paramref name="quantity"/> units, unless
+    /// they were held at issue, and marks the invoice paid. The billing cycle stays as it is.
+    /// </summary>
+    /// <param name="subscription">The subscription the units are added to.</param>
+    /// <param name="invoice">The open added-units invoice.</param>
+    /// <param name="quantity">The units the invoice bills up to.</param>
+    /// <param name="paidAt">When it was paid or settled (UTC).</param>
+    /// <returns>Null on success, else the refusal (and nothing changed).</returns>
+    public static SubscriptionError? CompleteAddedUnits(Subscription subscription, Invoice invoice, int quantity, DateTime paidAt)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(invoice);
+        if (CheckPayment(subscription, invoice, invoice.Total) is { } refused)
+        {
+            return refused;
+        }
+
+        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue))
+        {
+            return SubscriptionError.Conflict($"Subscription {subscription.Id} is not running.");
+        }
+
+        if ((subscription.Quantity ?? 0) < quantity && subscription.ChangeQuantity(quantity) is { } notChanged)
+        {
+            return notChanged;
+        }
+
+        return invoice.MarkPaid(paidAt);
     }
 
     private static SubscriptionError? CheckUpgrade(Subscription subscription, Invoice invoice, Price targetPrice)
@@ -352,7 +594,7 @@ public static class ManualBilling
     }
 
     private static Result<Invoice> InvoiceFor(
-        Subscription subscription, Plan plan, Price price, DateTime start, DateTime end, DateTime issuedAt, int dueDays, decimal creditBalance)
+        Subscription subscription, Plan plan, Price price, DateTime start, DateTime end, DateTime issuedAt, DateTime dueAt, decimal creditBalance)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(price);
@@ -361,15 +603,10 @@ public static class ManualBilling
             return Result.Failure<Invoice>(SubscriptionError.Validation("A one-off price does not bill a subscription.", nameof(price)));
         }
 
-        if (dueDays < 0)
-        {
-            return Result.Failure<Invoice>(SubscriptionError.Validation("Due days cannot be negative.", nameof(dueDays)));
-        }
-
         var units = price.IsPerUnit ? subscription.PendingQuantity ?? subscription.Quantity ?? price.DefaultQuantity : null;
         var full = price.AmountFor(units);
-        var intro = subscription.IntroPriceId == price.Id && subscription.HasIntroLeft;
-        var amount = intro ? subscription.IntroAmount!.Value : full;
+        var intro = subscription.IntroAppliesTo(price);
+        var amount = intro ? subscription.IntroAmountFor(price, units) : full;
         var charge = InvoiceCharge.Compose(amount, 0m, creditBalance);
 
         List<InvoiceLine> lines =
@@ -377,7 +614,7 @@ public static class ManualBilling
             new(InvoiceLineKind.Charge, $"{plan.Name} ({price.Interval})", units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
             {
                 DiscountAmount = intro ? full - amount : 0m,
-                DiscountLabel = intro ? "Introductory price" : null,
+                DiscountLabel = intro ? IntroLabel : null,
                 IntroPeriod = intro ? subscription.IntroPeriodsUsed + 1 : null,
                 IntroPeriods = intro ? subscription.IntroPeriods : null,
             },
@@ -388,7 +625,7 @@ public static class ManualBilling
         }
 
         var invoice = Invoice.Issue(
-            subscription.SubscriberId, subscription.Id, price.Currency, lines, issuedAt, issuedAt.AddDays(dueDays), start, end, plan.MoneyBackDays);
+            subscription.SubscriberId, subscription.Id, price.Currency, lines, issuedAt, dueAt, start, end, plan.MoneyBackDays);
         if (invoice.IsSuccess && intro)
         {
             subscription.UseIntroPeriod();

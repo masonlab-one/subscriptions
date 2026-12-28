@@ -27,6 +27,8 @@ internal sealed class SubscriptionConfiguration(SubscriptionModelOptions options
         subscription.Property(s => s.ProviderSubscriptionId).HasMaxLength(Subscription.MaxProviderIdLength);
         subscription.Property(s => s.ProviderCustomerId).HasMaxLength(Subscription.MaxProviderIdLength);
         MoneyColumns.Money(subscription.Property(s => s.IntroAmount), options);
+        subscription.Property(s => s.IntroInterval).HasConversion<string>().HasMaxLength(ColumnLengths.Enum);
+        subscription.Property(s => s.IntroCurrency).HasMaxLength(3);
         subscription.Ignore(s => s.PlansHeld);
         subscription.Property<List<Guid>>("_plansHeld").HasColumnName("PlansHeld").AsJson(options, () => []).IsRequired();
 

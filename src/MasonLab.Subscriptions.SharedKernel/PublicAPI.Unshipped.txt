@@ -111,6 +111,12 @@ MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Canceled = 3 -> MasonLab.
 MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Failed = 2 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
 MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Pending = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
 MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus.Succeeded = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom.IssuedAt = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom.PeriodStart = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalDueFrom
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode.AtOnce = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode
+MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode.WhenPaid = 1 -> MasonLab.Subscriptions.SharedKernel.Enums.RenewalMode
 MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
 MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.ContractTermEnd = 0 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction
 MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction.GraceEnd = 3 -> MasonLab.Subscriptions.SharedKernel.Enums.SubscriptionAction

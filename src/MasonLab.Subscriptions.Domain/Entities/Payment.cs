@@ -68,7 +68,7 @@ public sealed class Payment : AggregateEntity
     /// <param name="invoice">The invoice paid; its subscriber and currency carry over.</param>
     /// <param name="provider">The provider that collected it.</param>
     /// <param name="method">How it was paid.</param>
-    /// <param name="amount">The amount received, positive.</param>
+    /// <param name="amount">The amount received: positive, or zero for a provider's order that a discount covered in full.</param>
     /// <param name="reference">The provider's order id or your receipt reference.</param>
     /// <param name="receivedAt">When it was received (UTC).</param>
     /// <param name="withheldAmount">Tax withheld at source, if any.</param>
@@ -172,9 +172,10 @@ public sealed class Payment : AggregateEntity
         {
             return SubscriptionError.Validation("Say how it was paid.", nameof(method));
         }
-        if (amount <= 0m)
+        // Zero only for a provider's order that a discount covered in full: its order id still marks the order as recorded.
+        if (amount < 0m || (amount == 0m && string.Equals(provider, PaymentProviders.Manual, StringComparison.OrdinalIgnoreCase)))
         {
-            return SubscriptionError.Validation("A payment's amount is positive.", nameof(amount));
+            return SubscriptionError.Validation("A payment's amount is positive (zero only for a provider's fully discounted order).", nameof(amount));
         }
         if (withheldAmount < 0m)
         {
