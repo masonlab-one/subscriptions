@@ -161,7 +161,7 @@ internal static class Stripe
             "subscription": {{subscription}},
             "metadata": { "subscriber_id": "{{SubscriberId}}", "subscription_id": "{{SubscriptionId}}" } } },
           "lines": { "object": "list", "data": [ {{(lines.Length > 0 ? lines : $$"""
-            { "id": "il_1", "amount": 1000, "period": { "start": {{PeriodStart}}, "end": {{PeriodEnd}} },
+            { "id": "il_1", "amount": 1000, "quantity": 3, "period": { "start": {{PeriodStart}}, "end": {{PeriodEnd}} },
               "parent": { "type": "subscription_item_details", "subscription_item_details": { "proration": false, "subscription": "sub_1" } } }
             """)}} ] }
         }

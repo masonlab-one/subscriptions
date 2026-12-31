@@ -20,8 +20,26 @@ in `PublicAPI.*.txt`) needs a new major version.
   require authorization (`DashboardAccess`), and `DashboardPage` for
   pages that other packages add as custom elements. A sample host shows one added page.
 
+- `RenewalOptions.ExtraLines`: add-on, coupon and other lines on a renewal, counted in the total that decides whether
+  a `WhenPaid` renewal waits for payment. `InvoiceLineKind.Discount` for a reduction you add.
+- `UpgradeInvoiceOptions.AddedUnitsInvoices`: with `PaidForCurrentPeriod`, paid invoices for added units add their
+  unused time to the upgrade credit.
+- `ProviderOrder.Quantity`, filled by Polar (the subscription's seats) and Stripe (the renewal line's quantity), and a
+  `ProviderPayments.InvoiceOrder` overload that takes the subscription's price: the line keeps the units and shows an
+  introductory discount as an introductory period. Hosting passes the price.
+- `ManualBilling.InvoiceUpgrade` accepts a subscription in Grace: no credit, the new plan's full period.
+
 ### Changed
 - Polar: the log line for a refused request (422) names each refused field and Polar's reason.
+- An invoice line's `UnitAmount` is before its discount, so `Amount` is `Quantity` x `UnitAmount` less
+  `DiscountAmount` (an introductory price or a provider's discount used to lower the unit amount).
+- `ProviderPlanSync` holds the quantity the provider reports even beyond the price's fewest or most units, instead of
+  fitting it.
+
+### Fixed
+- A scheduled move to a plan never held, with an introductory price, billed its first renewal in full and started the
+  introductory periods one period late (`ManualBilling.Renew`, `BillingCycle.QuoteRenewal`).
+- With `PaidForCurrentPeriod`, the upgrade credit left out units added during the period.
 
 ## [0.6.0] - 2026-12-28
 

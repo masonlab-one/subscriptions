@@ -200,3 +200,4 @@ static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.operator !=
 static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.operator ==(MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? left, MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError? right) -> bool
 ~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Equals(object obj) -> bool
 ~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.ToString() -> string
+MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.Discount = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
