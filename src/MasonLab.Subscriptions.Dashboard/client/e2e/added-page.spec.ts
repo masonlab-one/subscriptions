@@ -17,7 +17,7 @@ test('an added page opens directly by its address and follows the theme', async 
   const theme = page.locator('sample-dashboard-page .sample-theme');
   await expect(theme).toHaveText('Theme: light');
 
-  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Dark' }).click();
 
   await expect(theme).toHaveText('Theme: dark');
   await expect(page.locator('html')).toHaveClass(/dark/);

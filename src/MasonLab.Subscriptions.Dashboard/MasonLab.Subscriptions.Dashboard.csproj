@@ -5,19 +5,29 @@
     <Description>A read-only dashboard for MasonLab.Subscriptions, served by your ASP.NET Core app. Other packages can add their own pages to it.</Description>
     <PackageTags>subscriptions;billing;saas;dashboard;aspnetcore</PackageTags>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
-    <!-- Not published until its read-only pages are in. -->
-    <IsPackable>false</IsPackable>
     <ClientDir>$(MSBuildProjectDirectory)/client/</ClientDir>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package dependencies; the core's layers are referenced directly for compiling. -->
+    <ProjectReference Include="../MasonLab.Subscriptions/MasonLab.Subscriptions.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.EntityFrameworkCore/MasonLab.Subscriptions.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Hosting/MasonLab.Subscriptions.Hosting.csproj" />
+    <ProjectReference Include="../MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MasonLab.Subscriptions.Dashboard.Tests" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="client/**" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
     <Content Remove="client/**" />
   </ItemGroup>
 

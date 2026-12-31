@@ -18,7 +18,7 @@ internal sealed class DashboardShell
     public IFileProvider Files { get; }
 
     /// <summary>The index page for a dashboard mounted at <paramref name="basePath"/> (ends with a slash).</summary>
-    public string Index(string basePath)
+    public string Index(string basePath, string? signInPath = null)
     {
         var file = Files.GetFileInfo("index.html");
         if (!file.Exists)
@@ -30,6 +30,9 @@ internal sealed class DashboardShell
         using var reader = new StreamReader(stream, Encoding.UTF8);
         var html = reader.ReadToEnd();
         var encoded = System.Net.WebUtility.HtmlEncode(basePath);
-        return html.Replace(BaseTag, $"<base href=\"{encoded}\">", StringComparison.Ordinal);
+        var signIn = string.IsNullOrEmpty(signInPath)
+            ? string.Empty
+            : $"\n  <meta name=\"masonlab-dashboard-sign-in\" content=\"{System.Net.WebUtility.HtmlEncode(signInPath)}\">";
+        return html.Replace(BaseTag, $"<base href=\"{encoded}\">{signIn}", StringComparison.Ordinal);
     }
 }

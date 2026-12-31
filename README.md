@@ -34,6 +34,7 @@ Polar, Stripe, entitlements, EF Core storage, running it in the background) has 
 | `MasonLab.Subscriptions.Polar` | [Polar](https://polar.sh) checkouts, webhooks, portal, cancellation, plan and seat changes, refunds and product checks. | `Microsoft.Extensions.Http`, `MasonLab.Webhooks.Signatures` |
 | `MasonLab.Subscriptions.Stripe` | [Stripe](https://stripe.com) checkouts, webhooks, portal, cancellation, plan and seat changes, refunds and price checks. | `Microsoft.Extensions.Http`, `MasonLab.Webhooks.Signatures` |
 | `MasonLab.Subscriptions.Hosting` | The background work on the EF Core tables: webhook receipt and processing with retries, an unmatched list and replay; the sweep; daily reconciliation; provider health. Run it from its built-in worker or from your own queue. | EF Core package, `Microsoft.Extensions.Hosting.Abstractions` |
+| `MasonLab.Subscriptions.Dashboard` | A read-only dashboard served by your app: subscribers and states, renewals, invoices, payments, providers and webhooks. No Node needed. Other packages can add pages to it. | Hosting package, ASP.NET Core |
 
 ```sh
 dotnet add package MasonLab.Subscriptions
@@ -41,9 +42,10 @@ dotnet add package MasonLab.Subscriptions.EntityFrameworkCore   # optional
 dotnet add package MasonLab.Subscriptions.Polar                 # optional
 dotnet add package MasonLab.Subscriptions.Stripe                # optional
 dotnet add package MasonLab.Subscriptions.Hosting               # optional
+dotnet add package MasonLab.Subscriptions.Dashboard             # optional
 ```
 
-All five target .NET 10 and 11. The core, Polar and Stripe packages are trim- and AOT-safe.
+All six target .NET 10 and 11. The core, Polar and Stripe packages are trim- and AOT-safe.
 
 ## Layout
 

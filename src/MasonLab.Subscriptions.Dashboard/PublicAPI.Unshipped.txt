@@ -22,8 +22,12 @@ MasonLab.Subscriptions.Dashboard.DashboardPage.Script.get -> string!
 MasonLab.Subscriptions.Dashboard.DashboardPage.Script.init -> void
 MasonLab.Subscriptions.Dashboard.DashboardPage.Title.get -> string!
 MasonLab.Subscriptions.Dashboard.DashboardPage.Title.init -> void
+MasonLab.Subscriptions.Dashboard.ISubscriberNames
+MasonLab.Subscriptions.Dashboard.ISubscriberNames.NamesAsync(System.Collections.Generic.IReadOnlyCollection<string!>! subscriberIds, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>!
+MasonLab.Subscriptions.Dashboard.ISubscriberNames.SearchAsync(string! text, int limit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyCollection<string!>!>!
 MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder
 MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.AddPage(MasonLab.Subscriptions.Dashboard.DashboardPage! page) -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.ReadFrom<TContext>() -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
 MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions
 MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.Access.get -> MasonLab.Subscriptions.Dashboard.DashboardAccess
@@ -39,3 +43,6 @@ static MasonLab.Subscriptions.Dashboard.DashboardPage.operator !=(MasonLab.Subsc
 static MasonLab.Subscriptions.Dashboard.DashboardPage.operator ==(MasonLab.Subscriptions.Dashboard.DashboardPage? left, MasonLab.Subscriptions.Dashboard.DashboardPage? right) -> bool
 static Microsoft.AspNetCore.Builder.SubscriptionsDashboardEndpointRouteBuilderExtensions.MapSubscriptionsDashboard(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! prefix = "/subscriptions") -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
 static Microsoft.Extensions.DependencyInjection.SubscriptionsDashboardServiceCollectionExtensions.AddSubscriptionsDashboard(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions!>? configure = null) -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder.CacheCounts(System.TimeSpan? duration = null) -> MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardBuilder!
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.SignInPath.get -> string?
+MasonLab.Subscriptions.Dashboard.SubscriptionsDashboardOptions.SignInPath.set -> void

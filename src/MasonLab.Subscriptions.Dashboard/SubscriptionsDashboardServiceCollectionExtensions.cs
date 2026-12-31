@@ -26,6 +26,7 @@ public static class SubscriptionsDashboardServiceCollectionExtensions
             .Validate(o => DashboardPageRules.HaveUniqueIds(o.Pages), "Two dashboard pages use the same id.")
             .ValidateOnStart();
         services.AddSingleton<DashboardShell>();
+        services.AddHostedService<DashboardAuthorizationCheck>();
         return new SubscriptionsDashboardBuilder(services);
     }
 }

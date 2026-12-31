@@ -23,6 +23,7 @@ internal sealed partial class DashboardAccessFilter(
 
     private int warned;
 
+
     public ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;

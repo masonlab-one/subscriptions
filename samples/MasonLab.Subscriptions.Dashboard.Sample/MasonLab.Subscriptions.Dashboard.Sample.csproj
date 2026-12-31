@@ -1,14 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- A small host for the dashboard with one added page, the way another package adds one. The browser tests run it. -->
+  <!-- A host for the dashboard with made-up sample data in SQLite, and one page added the way another package adds one.
+       The browser tests run it. -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
     <EmbeddedResource Include="SamplePage/**/*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/MasonLab.Subscriptions.Dashboard/MasonLab.Subscriptions.Dashboard.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Polar/MasonLab.Subscriptions.Polar.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Stripe/MasonLab.Subscriptions.Stripe.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.SharedKernel/MasonLab.Subscriptions.SharedKernel.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Domain/MasonLab.Subscriptions.Domain.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Application/MasonLab.Subscriptions.Application.csproj" />
+    <ProjectReference Include="../../src/MasonLab.Subscriptions.Infrastructure/MasonLab.Subscriptions.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

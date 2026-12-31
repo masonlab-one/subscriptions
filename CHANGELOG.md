@@ -15,10 +15,16 @@ in `PublicAPI.*.txt`) needs a new major version.
 - `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
 - `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
   included.
-- `MasonLab.Subscriptions.Dashboard` (not published yet): the dashboard's frame, served by the app's own endpoints
-  (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`), answering nobody outside Development until the endpoints
-  require authorization (`DashboardAccess`), and `DashboardPage` for
-  pages that other packages add as custom elements. A sample host shows one added page.
+- `MasonLab.Subscriptions.Dashboard`, a new package: a read-only dashboard served by the app's own endpoints
+  (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`). Pages: overview, subscribers and one subscriber,
+  invoices, payments, providers, webhooks and one webhook, in light and dark, with a menu that shrinks to its icons.
+  `ReadFrom<TContext>()` reads the subscription tables; `ISubscriberNames` shows and searches the app's own names. It
+  answers nobody outside Development until the endpoints require authorization (`DashboardAccess`), and logs a warning
+  when that authorization names no policy or role. Its reads answer 401 or 403 instead of redirecting, and the
+  dashboard then asks the reader to sign in again (`SignInPath`) or says they have no access. `CacheCounts()` keeps the
+  overview's numbers and the tab counts in `HybridCache` (and Redis, when the app has it) for a minute; Refresh reads
+  them again. `DashboardPage` adds pages from other packages as custom elements. A sample host shows it with made-up
+  data, also as an API-only app with a dashboard sign-in of its own.
 
 ### Changed
 - Polar: the log line for a refused request (422) names each refused field and Polar's reason.
