@@ -30,6 +30,28 @@ public static class ProviderPlanSync
     }
 
     /// <summary>
+    /// Checks the first report of a provider subscription before it is bound or applied: its product must be linked to
+    /// one of your prices, or the plan it pays for is unknown. A report without a product passes, as does one for a
+    /// subscription that already follows this provider subscription or is active and bound to it.
+    /// </summary>
+    /// <param name="subscription">Your subscription, before <see cref="Subscription.BindProvider"/> when the report binds it.</param>
+    /// <param name="price">Your price that lists the reported product (see <see cref="FindPrice"/>), or null.</param>
+    /// <param name="state">The provider's report.</param>
+    /// <returns>Null, or a conflict that names the product to link.</returns>
+    public static SubscriptionError? CheckFirstReport(Subscription subscription, Price? price, ProviderSubscriptionState state)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(state);
+        if (price is not null || string.IsNullOrWhiteSpace(state.ProductId) || !IsFirstReport(subscription))
+        {
+            return null;
+        }
+
+        return SubscriptionError.Conflict(
+            $"Provider product {state.ProductId} is linked to no price. Link it with {nameof(Price.SetProviderPriceIds)}, then apply the report again.");
+    }
+
+    /// <summary>
     /// Moves the subscription to <paramref name="price"/> and the reported quantity, held as reported even outside the
     /// price's fewest and most units, since that is what the provider bills. A reconciliation only reports the
     /// difference as <see cref="ProviderSyncOutcome.Drift"/>, since a move can take features away.
@@ -127,6 +149,11 @@ public static class ProviderPlanSync
 
         return Schedule(mode, () => subscription.ScheduleQuantity(seats));
     }
+
+    // An active subscription bound before its first report was already sold, so it is left alone.
+    private static bool IsFirstReport(Subscription subscription) =>
+        subscription.ProviderModifiedAt is null
+        && (subscription.ProviderSubscriptionId is null || subscription.State != SubscriptionState.Active);
 
     // The units the provider reports on a per-unit price, as reported; without a report, the current units fitted to the price.
     private static int? Reported(Price price, int? reported, int? current) =>

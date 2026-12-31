@@ -100,6 +100,13 @@ public sealed partial class ProviderReconcileRunner<TContext>(
                 return ProviderSyncOutcome.Unchanged;
             }
 
+            if (await ProviderPriceLookup.CheckFirstReportAsync(context, subscription, subscription.Provider, state, cancellationToken)
+                .ConfigureAwait(false) is { } unlinked)
+            {
+                LogUnlinked(subscription.Id, subscription.Provider, providerSubscriptionId, unlinked.Message);
+                return ProviderSyncOutcome.Drift;
+            }
+
             var followed = await ProviderPriceLookup.FollowAsync(context, subscription, state, ProviderSyncMode.Reconciliation, cancellationToken)
                 .ConfigureAwait(false);
             var plan = await context.Set<Plan>().SingleAsync(p => p.Id == subscription.PlanId, cancellationToken).ConfigureAwait(false);
@@ -276,6 +283,9 @@ public sealed partial class ProviderReconcileRunner<TContext>(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Subscription {SubscriptionId} drifts from {Provider} subscription {ProviderSubscriptionId}; left for an operator.")]
     private partial void LogDrift(Guid subscriptionId, string provider, string providerSubscriptionId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Subscription {SubscriptionId} does not follow {Provider} subscription {ProviderSubscriptionId} yet: {Reason}")]
+    private partial void LogUnlinked(Guid subscriptionId, string provider, string providerSubscriptionId, string reason);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Reconciling subscription {SubscriptionId} failed.")]
     private partial void LogFailed(Exception exception, Guid subscriptionId);

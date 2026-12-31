@@ -85,6 +85,12 @@ var subscription = await context.Set<Subscription>().SingleOrDefaultAsync(s =>
     s.Provider == receiver.Name && s.ProviderSubscriptionId == state.SubscriptionId, ct)
     ?? await context.Set<Subscription>().SingleAsync(s => s.Id == state.LocalSubscriptionId, ct);
 
+var price = ProviderPlanSync.FindPrice(await context.Set<Price>().ToListAsync(ct), receiver.Name, state.ProductId);
+if (ProviderPlanSync.CheckFirstReport(subscription, price, state) is { } unlinked)
+{
+    // No price lists the product: mark the row failed, link it with SetProviderPriceIds and process it again.
+}
+
 subscription.BindProvider(receiver.Name, state.CustomerId, state.SubscriptionId);
 ```
 
@@ -139,8 +145,9 @@ amount (an intro price, a coupon, an upgrade). If the order's period ends later 
 [Writing a payment provider](providers.md#turning-orders-into-invoices)).
 
 `OneOffOrderPaid` carries a `ProviderOneOffOrder`: the `OrderId` (use it as the payment's reference), your `PurchaseId`
-and `SubscriberId` from checkout, `NetAmountMinor` and `Currency`, and `PaidAt`. Find your purchase by `PurchaseId`,
-check the amount, and fulfil it once.
+and `SubscriberId` from checkout, `NetAmountMinor` and `Currency`, `PaidAt`, and what it sold (`ProductId` and
+`Quantity`, null when the provider does not say). Find your purchase by `PurchaseId`, check the amount, and fulfil it
+once.
 
 ## 6. Mark processed
 

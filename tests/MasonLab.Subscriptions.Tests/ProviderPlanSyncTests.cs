@@ -6,6 +6,7 @@ using MasonLab.Subscriptions.Domain.ValueObjects;
 using MasonLab.Subscriptions.Infrastructure.Payments;
 using MasonLab.Subscriptions.SharedKernel.Constants;
 using MasonLab.Subscriptions.SharedKernel.Enums;
+using MasonLab.Subscriptions.SharedKernel.Results;
 
 namespace MasonLab.Subscriptions.Tests;
 
@@ -84,6 +85,41 @@ public sealed class ProviderPlanSyncTests
         ProviderPlanSync.Apply(subscription, null, Report("prod_unknown", 3), ProviderSyncMode.Event).Should().Be(ProviderSyncOutcome.Unchanged);
 
         subscription.PriceId.Should().Be(_basicPrice.Id);
+    }
+
+    [Fact]
+    public void A_first_report_on_an_unlinked_product_is_refused_unless_the_bound_subscription_is_already_active()
+    {
+        var report = Report("prod_unknown", null);
+        var incomplete = new Subscription("org-1", _basic.Id, _basicPrice.Id, PaymentProviders.Polar);
+        var trialing = new Subscription("org-1", _basic.Id, _basicPrice.Id);
+        trialing.StartTrial(Start, Start.AddDays(14)).Should().BeNull();
+        var active = new Subscription("org-1", _basic.Id, _basicPrice.Id);
+        active.Activate(Start, Start.AddMonths(1)).Should().BeNull();
+
+        var refused = ProviderPlanSync.CheckFirstReport(incomplete, null, report)!;
+        refused.Code.Should().Be(SubscriptionErrorCodes.Conflict);
+        refused.Message.Should().Contain("prod_unknown");
+        ProviderPlanSync.CheckFirstReport(trialing, null, report).Should().NotBeNull();
+        ProviderPlanSync.CheckFirstReport(active, null, report).Should().NotBeNull("the provider subscription is new to it");
+
+        incomplete.BindProvider(PaymentProviders.Polar, "cus_1", "sub_1").Should().BeNull();
+        active.BindProvider(PaymentProviders.Polar, "cus_1", "sub_1").Should().BeNull();
+        ProviderPlanSync.CheckFirstReport(incomplete, null, report).Should().NotBeNull("binding it grants nothing");
+        ProviderPlanSync.CheckFirstReport(active, null, report).Should().BeNull();
+    }
+
+    [Fact]
+    public void A_first_report_passes_on_a_linked_product_without_a_product_or_once_a_report_was_applied()
+    {
+        var subscription = new Subscription("org-1", _basic.Id, _basicPrice.Id, PaymentProviders.Polar);
+
+        ProviderPlanSync.CheckFirstReport(subscription, _teamPrice, Report("prod_team", 1)).Should().BeNull();
+        ProviderPlanSync.CheckFirstReport(subscription, null, Report("prod_x", null) with { ProductId = null }).Should().BeNull();
+
+        subscription.BindProvider(PaymentProviders.Polar, "cus_1", "sub_1").Should().BeNull();
+        subscription.RecordProviderReport(Start);
+        ProviderPlanSync.CheckFirstReport(subscription, null, Report("prod_unknown", null)).Should().BeNull();
     }
 
     [Fact]
