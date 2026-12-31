@@ -8,6 +8,14 @@ in `PublicAPI.*.txt`) needs a new major version.
 ## [Unreleased]
 
 ### Added
+- `MasonLab.Subscriptions.Dashboard` (not published yet): the dashboard's frame, served by the app's own endpoints
+  (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`), answering nobody outside Development until the endpoints
+  require authorization (`DashboardAccess`), and `DashboardPage` for
+  pages that other packages add as custom elements. A sample host shows one added page.
+
+## [0.7.0] - 2026-12-31
+
+### Added
 - `BillingCycle.QuoteRenewal`: what the next renewal bills, with the introductory amount and the scheduled units.
 - `InvoiceTexts`, on `FirstPeriodOptions`, `RenewalOptions`, `UpgradeInvoiceOptions` and `AddedUnitsOptions`: invoice
   line texts in the app's own words. `ManualBilling.InvoiceFirstPeriod` overload with `FirstPeriodOptions`.
@@ -15,11 +23,6 @@ in `PublicAPI.*.txt`) needs a new major version.
 - `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
 - `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
   included.
-- `MasonLab.Subscriptions.Dashboard` (not published yet): the dashboard's frame, served by the app's own endpoints
-  (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`), answering nobody outside Development until the endpoints
-  require authorization (`DashboardAccess`), and `DashboardPage` for
-  pages that other packages add as custom elements. A sample host shows one added page.
-
 - `RenewalOptions.ExtraLines`: add-on, coupon and other lines on a renewal, counted in the total that decides whether
   a `WhenPaid` renewal waits for payment. `InvoiceLineKind.Discount` for a reduction you add.
 - `UpgradeInvoiceOptions.AddedUnitsInvoices`: with `PaidForCurrentPeriod`, paid invoices for added units add their
@@ -255,7 +258,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...v0.4.0
