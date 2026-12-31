@@ -119,9 +119,11 @@ public static class StripeEventMapper
         var end = periods.Select(p => Instant(p, "end")).OfType<DateTime>().DefaultIfEmpty(Instant(invoice, "period_end") ?? at).Max();
         var paidAt = (Child(invoice, "status_transitions") is { } transitions ? Instant(transitions, "paid_at") : null) ?? at;
         var discount = Items(invoice, "total_discount_amounts").Sum(amount => Number(amount, "amount") ?? 0);
+        var quantity = lines.Where(line => !IsProration(line)).Select(line => Number(line, "quantity")).FirstOrDefault(q => q is > 0 and <= int.MaxValue);
         var order = new ProviderOrder(id, subscriptionId, customerId, subscriberId, paid, Currency(invoice, "currency"), paidAt, start, end)
         {
             DiscountAmountMinor = discount,
+            Quantity = quantity is { } units ? (int)units : null,
             IsProrated = Text(invoice, "billing_reason") == "subscription_update" || lines.Exists(IsProration),
             LocalSubscriptionId = Id(Metadata(details.Value, StripeMetadata.SubscriptionId)),
         };

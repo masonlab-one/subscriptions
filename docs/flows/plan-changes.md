@@ -87,8 +87,14 @@ var payment = ManualBilling.RecordUpgradePayment(
 
 A zero total needs no payment: `ManualBilling.CompleteUpgrade(subscription, invoice, targetPrice, seats, now)`. A
 downgrade, a change during a trial and an unchanged price are refused (`Conflict`); change or schedule those directly.
+A trial has no paid period, so `ChangePlan` moves it with no invoice. A subscription in Grace (a trial that ended
+unpaid, or a past-due one running out) can upgrade: it earns no credit, pays the new plan's full period, and the
+payment starts it. Void its open renewal invoice once the upgrade is paid.
+
 If the current period was billed at an introductory price, pass what was paid as `paidForCurrentPeriod`, so the credit
-is not worked out from the full price.
+is not worked out from the full price. Seats added since are paid on their own invoices: pass those as
+`AddedUnitsInvoices` on `UpgradeInvoiceOptions`, and each paid one adds the unused time of its own dates. Without
+`PaidForCurrentPeriod` they are not needed, since the current price at the current seats already holds them.
 
 The overload that takes `UpgradeInvoiceOptions` holds the same settings, plus a credit you work out yourself:
 
@@ -97,6 +103,11 @@ var upgrade = ManualBilling.InvoiceUpgrade(
     subscription, proPlan, currentPrice, targetPrice, quantity: seats, at: now,
     new UpgradeInvoiceOptions(DueDays: 3) { CreditBalance = accountCredit, UnusedTimeCredit = creditFromPaidInvoices });
 ```
+
+An example of the credit: 2 seats at 10 a month paid on January 1 (20.00), 3 seats added on January 11 (20.32 for 21
+of 31 days), an upgrade on January 21 with 11 days left. The credit is 5 seats x 10 x 11/31 = 17.74, which is the
+unused part of what was paid: 7.10 of the period invoice and 10.64 of the added seats. With
+`PaidForCurrentPeriod = 20` and the added-seats invoice in `AddedUnitsInvoices`, it is the same 17.74.
 
 `UnusedTimeCredit` replaces the credit this library would work out, for instance a sum over several paid invoices,
 each over its own dates. It is never cut: what the invoice cannot absorb comes back as `ExcessCredit`, to keep as
@@ -180,8 +191,9 @@ provider still holds, and `ProviderSubscriptionState.PendingChange` reports one.
 Your subscription follows the price and quantity the provider bills, including a change the subscriber made in the
 provider's portal. `ProviderPlanSync.Apply` does it (the Hosting package runs it for you on every event): it finds
 your price that lists the provider's price id (`ProviderPlanSync.FindPrice`) and calls `ChangePlan` or
-`ChangeQuantity`. A provider price that no price of yours lists is not followed. A reconciliation only reports the
-difference as `Drift`, since a move can take features away.
+`ChangeQuantity`. The quantity is held as reported, even beyond your price's `MinUnits` or `MaxUnits`, since that is
+what the provider bills. A provider price that no price of yours lists is not followed. A reconciliation only reports
+the difference as `Drift`, since a move can take features away.
 
 A change the provider has scheduled for the renewal (fewer seats, or another plan) shows before it takes effect:
 `ProviderPlanSync.ApplyPending`, run after `Apply` (Hosting does both), calls `ScheduleQuantity` or `ScheduleChange`

@@ -29,6 +29,9 @@ public sealed record ProviderOrder(
     /// <summary>The provider's discount behind <see cref="DiscountAmountMinor"/>, or null for none or when the provider does not say.</summary>
     public string? ProviderDiscountId { get; init; }
 
+    /// <summary>The units (seats) the order bills on a per-unit price, or null when the provider does not say.</summary>
+    public int? Quantity { get; init; }
+
     /// <summary>The order bills a mid-period change at the provider, so it charges part of a period.</summary>
     public bool IsProrated { get; init; }
 

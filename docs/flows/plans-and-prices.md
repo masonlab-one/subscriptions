@@ -199,12 +199,13 @@ Every invoice the engine writes lists `InvoiceLine`s, so the subscriber sees how
 | `Charge` | The price's charge for the period (per-unit: `Quantity` units at `UnitAmount`) |
 | `UnusedTimeCredit` | The unused part of the previous period on an upgrade, negative |
 | `AccountCredit` | Account credit applied, negative |
-| `AddOn` | Reserved for add-ons; nothing in these packages writes it |
+| `AddOn` | An add-on you bill, for instance on a renewal's `ExtraLines`; nothing in these packages writes it |
 | `Overage` | Reserved for usage billing; nothing in these packages writes it |
+| `Discount` | A reduction you add, such as a coupon, negative; nothing in these packages writes it |
 
-`Amount` is after the line's discount. `DiscountAmount` and `DiscountLabel` show what came off (an intro price reads
-"Introductory price"), and `IntroPeriod` with `IntroPeriods` show "period 2 of 3". Credits are negative, and the
-invoice's `Total` is the sum of its lines.
+`UnitAmount` is before the line's discount and `Amount` after it, so `Amount` is `Quantity` x `UnitAmount` less
+`DiscountAmount`. `DiscountLabel` says what came off (an intro price reads "Introductory price"), and `IntroPeriod` with
+`IntroPeriods` show "period 2 of 3". Credits are negative, and the invoice's `Total` is the sum of its lines.
 
 ---
 

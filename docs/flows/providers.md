@@ -117,9 +117,14 @@ but not the invoice it paid), implement `IPaymentEventResolver` too. The Hosting
 `ProviderPayments` keeps your invoices and payments in step with the provider, one invoice per paid order:
 
 ```csharp
-var invoice = ProviderPayments.InvoiceOrder(order, subscription, plan);            // one line, the provider's discount shown
+var invoice = ProviderPayments.InvoiceOrder(order, subscription, plan, price);       // one line, discount shown
 var payment = ProviderPayments.RecordOrder(order, invoice.Value!, provider, "card"); // marks the invoice paid
 ```
+
+The line holds the units the order reports (`ProviderOrder.Quantity`: Polar's seats, Stripe's line quantity), the unit
+amount before the discount, and the amount paid. With the subscription's price, a discount that is the price's
+introductory discount at the provider (`Price.IntroProviderDiscountIds`) shows as an introductory period and is counted
+as used. Without the price the line is named after the plan.
 
 `RecordOrder` refuses an order in another currency or one that paid less than the invoice total, unless the provider's
 discount covers the gap or the order is prorated (`IsProrated`, a mid-period change). `CheckOrder(order, invoice)`
