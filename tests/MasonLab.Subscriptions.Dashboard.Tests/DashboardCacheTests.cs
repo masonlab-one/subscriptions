@@ -90,6 +90,12 @@ public sealed class DashboardCacheTests : IAsyncDisposable
 
         await ActiveAsync(app.GetTestClient(), "api/overview");
 
+        // The cache may write to the distributed cache after it has answered.
+        for (var i = 0; i < 50 && distributed.Keys.IsEmpty; i++)
+        {
+            await Task.Delay(100, Ct);
+        }
+
         distributed.Keys.Should().Contain(k => k.StartsWith("masonlab-subscriptions-dashboard:overview", StringComparison.Ordinal));
     }
 
@@ -150,7 +156,7 @@ public sealed class DashboardCacheTests : IAsyncDisposable
     {
         private readonly MemoryDistributedCacheStub _inner = new();
 
-        public List<string> Keys { get; } = [];
+        public System.Collections.Concurrent.ConcurrentQueue<string> Keys { get; } = new();
 
         public byte[]? Get(string key) => _inner.Get(key);
 
@@ -172,7 +178,7 @@ public sealed class DashboardCacheTests : IAsyncDisposable
 
         public void Set(string key, byte[] value, DistributedCacheEntryOptions options)
         {
-            Keys.Add(key);
+            Keys.Enqueue(key);
             _inner.Set(key, value);
         }
 
