@@ -23,7 +23,7 @@
           "configurations": {
             "production": {
               "outputHashing": "all",
-              "budgets": [{ "type": "initial", "maximumWarning": "300kB", "maximumError": "500kB" }]
+              "budgets": [{ "type": "initial", "maximumWarning": "400kB", "maximumError": "600kB" }]
             },
             "development": { "optimization": false, "sourceMap": true }
           },

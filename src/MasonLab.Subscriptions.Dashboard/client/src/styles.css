@@ -1,3 +1,52 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* The dashboard's colors, light and dark. Charts use c1 to c6; each tone has a background, a text and a dot color. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9; --card: #fff; --side: #fbfbfc; --ln: #e3e6eb; --ln2: #eef0f3; --tx: #14161b; --mu: #5b6270;
+  --hov: #f1f3f6; --ac: #2f5bea; --acb: #e9effe; --act: #2348c9; --fl: #cdd2da;
+  --c1: #3a6cf0; --c2: #12a0b4; --c3: #e39a12; --c4: #dc6a2c; --c5: #d23b36; --c6: #9aa2b0;
+  --gb: #e5f6ea; --gt: #12612c; --gd: #1f9d4b; --ib: #e6eefe; --it: #2147b8; --id: #3a6cf0;
+  --wb: #fdf1d9; --wt: #7a4b00; --wd: #dd9310; --bb: #fde9e8; --bt: #a1221c; --bd: #d8403a;
+  --nb: #edeff2; --nt: #4c5361; --nd: #8d95a3;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #08090c; --card: #101217; --side: #0b0d11; --ln: #242831; --ln2: #1a1d24; --tx: #eceef3; --mu: #9aa2b2;
+  --hov: #171a21; --ac: #6e93ff; --acb: #161f3a; --act: #aec4ff; --fl: #343945;
+  --c1: #6e93ff; --c2: #3dc3d3; --c3: #f0b13f; --c4: #ee8a55; --c5: #ee645d; --c6: #626a79;
+  --gb: #10291a; --gt: #86e0a3; --gd: #3ecb70; --ib: #15203d; --it: #a9c0ff; --id: #6e93ff;
+  --wb: #2f2410; --wt: #f4cc80; --wd: #eba92f; --bb: #35171a; --bt: #ffb0aa; --bd: #ee645d;
+  --nb: #20242c; --nt: #b7bdc9; --nd: #7f8797;
+}
+
+@theme inline {
+  --color-page: var(--bg);
+  --color-card: var(--card);
+  --color-side: var(--side);
+  --color-line: var(--ln);
+  --color-line2: var(--ln2);
+  --color-ink: var(--tx);
+  --color-muted: var(--mu);
+  --color-hover: var(--hov);
+  --color-accent: var(--ac);
+  --color-accent-bg: var(--acb);
+  --color-accent-ink: var(--act);
+  --color-field: var(--fl);
+  --color-good-bg: var(--gb); --color-good: var(--gt); --color-good-dot: var(--gd);
+  --color-info-bg: var(--ib); --color-info: var(--it); --color-info-dot: var(--id);
+  --color-warn-bg: var(--wb); --color-warn: var(--wt); --color-warn-dot: var(--wd);
+  --color-bad-bg: var(--bb); --color-bad: var(--bt); --color-bad-dot: var(--bd);
+  --color-none-bg: var(--nb); --color-none: var(--nt); --color-none-dot: var(--nd);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+body {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}

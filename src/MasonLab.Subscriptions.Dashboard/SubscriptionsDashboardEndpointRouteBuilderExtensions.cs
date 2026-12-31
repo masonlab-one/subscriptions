@@ -35,6 +35,7 @@ public static class SubscriptionsDashboardEndpointRouteBuilderExtensions
         var root = prefix.TrimEnd('/');
         var group = endpoints.MapGroup(root);
         group.AddEndpointFilter<DashboardAccessFilter>();
+        group.WithMetadata(new DashboardEndpointMarker(root));
         group.ExcludeFromDescription();
 
         group.MapGet("/api/pages", (IOptions<SubscriptionsDashboardOptions> options) =>
@@ -44,7 +45,9 @@ public static class SubscriptionsDashboardEndpointRouteBuilderExtensions
                 .Select(p => new DashboardPageEntry(p.Id, p.Title, p.Group, p.Order, p.Element, $"pages/{p.Id}/{p.Script}"))
                 .ToArray();
             return Results.Json(pages, DashboardJsonContext.Default.DashboardPageEntryArray);
-        });
+        }).DisableCookieRedirect();
+
+        DashboardDataEndpoints.Map(group);
 
         group.MapGet("/pages/{id}/{**path}", (string id, string? path, HttpContext context, IOptions<SubscriptionsDashboardOptions> options) =>
         {
@@ -52,25 +55,34 @@ public static class SubscriptionsDashboardEndpointRouteBuilderExtensions
             return page is null ? Results.NotFound() : File(context, page.Assets, path, "no-cache");
         });
 
-        group.MapGet("/", (HttpContext context, DashboardShell shell) => Index(context, shell, root));
-        group.MapGet("/{**path}", (string? path, HttpContext context, DashboardShell shell) =>
+        group.MapGet("/", (HttpContext context, DashboardShell shell, IOptions<SubscriptionsDashboardOptions> options) =>
+            Index(context, shell, root, options.Value));
+        group.MapGet("/{**path}", (string? path, HttpContext context, DashboardShell shell, IOptions<SubscriptionsDashboardOptions> options) =>
         {
             // The shell's own files carry a content hash in their names; any other address is a route of the shell.
+            if (path is not null && path.StartsWith("api/", StringComparison.Ordinal))
+            {
+                return Results.NotFound();
+            }
+
             if (!string.IsNullOrEmpty(path) && Path.HasExtension(path) && !path.Equals("index.html", StringComparison.Ordinal))
             {
                 return File(context, shell.Files, path, "public, max-age=31536000, immutable");
             }
 
-            return Index(context, shell, root);
+            return Index(context, shell, root, options.Value);
         });
 
         return group;
     }
 
-    private static IResult Index(HttpContext context, DashboardShell shell, string root)
+    private static IResult Index(HttpContext context, DashboardShell shell, string root, SubscriptionsDashboardOptions options)
     {
         context.Response.Headers.CacheControl = "no-cache";
-        return Results.Content(shell.Index($"{context.Request.PathBase}{root}/"), "text/html; charset=utf-8");
+        var signIn = options.SignInPath is { Length: > 0 } path && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal)
+            ? $"{context.Request.PathBase}{path}"
+            : options.SignInPath;
+        return Results.Content(shell.Index($"{context.Request.PathBase}{root}/", signIn), "text/html; charset=utf-8");
     }
 
     private static IResult File(HttpContext context, IFileProvider files, string? path, string cacheControl)
