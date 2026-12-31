@@ -8,13 +8,6 @@ in `PublicAPI.*.txt`) needs a new major version.
 ## [Unreleased]
 
 ### Added
-- `BillingCycle.QuoteRenewal`: what the next renewal bills, with the introductory amount and the scheduled units.
-- `InvoiceTexts`, on `FirstPeriodOptions`, `RenewalOptions`, `UpgradeInvoiceOptions` and `AddedUnitsOptions`: invoice
-  line texts in the app's own words. `ManualBilling.InvoiceFirstPeriod` overload with `FirstPeriodOptions`.
-- `ProviderOneOffOrder.DiscountAmountMinor`, filled by Polar (`discount_amount`) and Stripe (`total_details`).
-- `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
-- `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
-  included.
 - `MasonLab.Subscriptions.Dashboard`, a new package: a read-only dashboard served by the app's own endpoints
   (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`). Pages: overview, subscribers and one subscriber,
   invoices, payments, providers, webhooks and one webhook, in light and dark, with a menu that shrinks to its icons.
@@ -26,8 +19,36 @@ in `PublicAPI.*.txt`) needs a new major version.
   them again. `DashboardPage` adds pages from other packages as custom elements. A sample host shows it with made-up
   data, also as an API-only app with a dashboard sign-in of its own.
 
+## [0.7.0] - 2026-12-31
+
+### Added
+- `BillingCycle.QuoteRenewal`: what the next renewal bills, with the introductory amount and the scheduled units.
+- `InvoiceTexts`, on `FirstPeriodOptions`, `RenewalOptions`, `UpgradeInvoiceOptions` and `AddedUnitsOptions`: invoice
+  line texts in the app's own words. `ManualBilling.InvoiceFirstPeriod` overload with `FirstPeriodOptions`.
+- `ProviderOneOffOrder.DiscountAmountMinor`, filled by Polar (`discount_amount`) and Stripe (`total_details`).
+- `IPaymentProducts`: reading a provider's products as a role of its own; Polar and Stripe implement it.
+- `IPaymentStoreRestore` and `StoreRestore`: restoring every store purchase, ended subscriptions and one-off purchases
+  included.
+- `RenewalOptions.ExtraLines`: add-on, coupon and other lines on a renewal, counted in the total that decides whether
+  a `WhenPaid` renewal waits for payment. `InvoiceLineKind.Discount` for a reduction you add.
+- `UpgradeInvoiceOptions.AddedUnitsInvoices`: with `PaidForCurrentPeriod`, paid invoices for added units add their
+  unused time to the upgrade credit.
+- `ProviderOrder.Quantity`, filled by Polar (the subscription's seats) and Stripe (the renewal line's quantity), and a
+  `ProviderPayments.InvoiceOrder` overload that takes the subscription's price: the line keeps the units and shows an
+  introductory discount as an introductory period. Hosting passes the price.
+- `ManualBilling.InvoiceUpgrade` accepts a subscription in Grace: no credit, the new plan's full period.
+
 ### Changed
 - Polar: the log line for a refused request (422) names each refused field and Polar's reason.
+- An invoice line's `UnitAmount` is before its discount, so `Amount` is `Quantity` x `UnitAmount` less
+  `DiscountAmount` (an introductory price or a provider's discount used to lower the unit amount).
+- `ProviderPlanSync` holds the quantity the provider reports even beyond the price's fewest or most units, instead of
+  fitting it.
+
+### Fixed
+- A scheduled move to a plan never held, with an introductory price, billed its first renewal in full and started the
+  introductory periods one period late (`ManualBilling.Renew`, `BillingCycle.QuoteRenewal`).
+- With `PaidForCurrentPeriod`, the upgrade credit left out units added during the period.
 
 ## [0.6.0] - 2026-12-28
 
@@ -243,7 +264,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/masonlab-one/subscriptions/compare/v0.3.0...v0.4.0

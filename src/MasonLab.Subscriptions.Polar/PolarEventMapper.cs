@@ -121,6 +121,7 @@ public static class PolarEventMapper
         {
             DiscountAmountMinor = Number(data, "discount_amount") ?? 0,
             ProviderDiscountId = Text(data, "discount_id"),
+            Quantity = Number(period, "seats") is { } seats and > 0 and <= int.MaxValue ? (int)seats : null,
             IsProrated = IsProration(data),
             LocalSubscriptionId = Id(Metadata(data, PolarMetadata.SubscriptionId)),
         };

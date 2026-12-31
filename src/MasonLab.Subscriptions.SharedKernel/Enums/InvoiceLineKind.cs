@@ -17,4 +17,7 @@ public enum InvoiceLineKind
 
     /// <summary>Usage billed beyond an included amount; nothing in this package writes it.</summary>
     Overage = 4,
+
+    /// <summary>A reduction you add, such as a coupon; its amount is negative.</summary>
+    Discount = 5,
 }

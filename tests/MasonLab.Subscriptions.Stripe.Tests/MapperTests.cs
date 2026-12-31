@@ -64,6 +64,7 @@ public sealed class MapperTests
         facts.Order.Should().Be(new ProviderOrder("in_1", "sub_1", "cus_1", Stripe.SubscriberId, 900, "USD", Start.AddMinutes(1), Start, End)
         {
             DiscountAmountMinor = 100,
+            Quantity = 3,
             LocalSubscriptionId = Stripe.SubscriptionId,
         });
     }
@@ -80,6 +81,7 @@ public sealed class MapperTests
 
         order.IsProrated.Should().BeTrue();
         (order.PeriodStart, order.PeriodEnd).Should().Be((Start.AddDays(1), End));
+        order.Quantity.Should().BeNull();
     }
 
     [Fact]

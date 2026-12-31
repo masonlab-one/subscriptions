@@ -30,7 +30,8 @@ public static class ProviderPlanSync
     }
 
     /// <summary>
-    /// Moves the subscription to <paramref name="price"/> and the reported quantity. A reconciliation only reports the
+    /// Moves the subscription to <paramref name="price"/> and the reported quantity, held as reported even outside the
+    /// price's fewest and most units, since that is what the provider bills. A reconciliation only reports the
     /// difference as <see cref="ProviderSyncOutcome.Drift"/>, since a move can take features away.
     /// </summary>
     /// <param name="subscription">Your subscription.</param>
@@ -50,7 +51,7 @@ public static class ProviderPlanSync
             return ProviderSyncOutcome.Unchanged;
         }
 
-        var quantity = price.FitQuantity(state.Quantity ?? subscription.Quantity);
+        var quantity = Reported(price, state.Quantity, subscription.Quantity);
         if (price.Id == subscription.PriceId && quantity == subscription.Quantity)
         {
             return ProviderSyncOutcome.Unchanged;
@@ -65,9 +66,11 @@ public static class ProviderPlanSync
         {
             subscription.ChangePlan(price.PlanId, price, quantity);
         }
-        else
+
+        // The provider bills the units it reports, even beyond your price's fewest or most: hold them as reported.
+        if (subscription.Quantity != quantity)
         {
-            // FitQuantity never returns less than one for a per-unit price, so this cannot be refused.
+            // Reported never returns less than one for a per-unit price, so this cannot be refused.
             subscription.ChangeQuantity(quantity);
         }
 
@@ -107,7 +110,7 @@ public static class ProviderPlanSync
                 return ProviderSyncOutcome.Unchanged;
             }
 
-            var quantity = pendingPrice.FitQuantity(pending.Quantity ?? state.Quantity ?? subscription.Quantity);
+            var quantity = Reported(pendingPrice, pending.Quantity ?? state.Quantity, subscription.Quantity);
             if (subscription.PendingPriceId == pendingPrice.Id && subscription.PendingQuantity == quantity)
             {
                 return ProviderSyncOutcome.Unchanged;
@@ -124,6 +127,10 @@ public static class ProviderPlanSync
 
         return Schedule(mode, () => subscription.ScheduleQuantity(seats));
     }
+
+    // The units the provider reports on a per-unit price, as reported; without a report, the current units fitted to the price.
+    private static int? Reported(Price price, int? reported, int? current) =>
+        price.IsPerUnit && reported is > 0 ? reported : price.FitQuantity(reported ?? current);
 
     // The subscription refuses a schedule it cannot hold (one ending at period end has no renewal); the provider's
     // report at the renewal then carries the outcome.

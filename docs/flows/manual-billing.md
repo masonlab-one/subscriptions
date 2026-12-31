@@ -92,9 +92,10 @@ var price = BillingCycle.RenewalBasis(scheduledPrice, currentPrice)!;
 var next = ManualBilling.Renew(subscription, plan, price, issuedAt: now, dueDays: 7, creditBalance: balance);
 ```
 
-`Renew` applies a scheduled change first, invoices the next period (from the old `PeriodEnd` to
-`BillingCycle.NextPeriodEnd`) and renews the subscription. Access continues while the invoice is open. Only an Active,
-non-cancelling subscription renews.
+`Renew` invoices the next period (from the old `PeriodEnd` to `BillingCycle.NextPeriodEnd`) on the terms of a scheduled
+change, applies the change and renews the subscription. A scheduled move to a plan the subscriber never held bills the
+first period of that plan's introductory price, and counts it. Access continues while the invoice is open. Only an
+Active, non-cancelling subscription renews.
 
 The overload that takes `RenewalOptions` chooses, for each renewal, when the next period starts and what the due days
 count from:
@@ -105,8 +106,17 @@ var next = ManualBilling.Renew(subscription, plan, price, issuedAt: now, new Ren
     Mode = RenewalMode.WhenPaid,              // AtOnce (the default) renews now, as above
     DueFrom = RenewalDueFrom.PeriodStart,     // IssuedAt (the default) counts from issuedAt
     CreditBalance = balance,
+    ExtraLines =
+    [
+        new InvoiceLine(InvoiceLineKind.AddOn, "Extra storage", 1, 5m, 5m),
+        new InvoiceLine(InvoiceLineKind.Discount, "Launch coupon", 1, -10m, -10m),
+    ],
 });
 ```
+
+`ExtraLines` come after the price's charge and before account credit, and count in the total: a coupon that brings
+it to zero renews at once even with `WhenPaid`. Account credit comes only from `CreditBalance`, so an
+`UnusedTimeCredit` or `AccountCredit` line is refused.
 
 - `RenewalMode.WhenPaid` issues the invoice and marks the subscription past due instead of renewing it. Recording the
   payment recovers it and starts the next period. The overdue clock then counts from the invoice's due date. Issue

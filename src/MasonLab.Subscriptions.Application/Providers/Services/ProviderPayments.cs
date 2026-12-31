@@ -1,3 +1,4 @@
+using MasonLab.Subscriptions.Application.Invoices.Models;
 using MasonLab.Subscriptions.Application.Providers.Models;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.Domain.ValueObjects;
@@ -74,7 +75,23 @@ public static class ProviderPayments
     /// <param name="subscription">The subscription it bills.</param>
     /// <param name="plan">The subscription's plan, for the line's name and the money-back window.</param>
     /// <returns>The open, unnumbered invoice, or the refusal.</returns>
-    public static Result<Invoice> InvoiceOrder(ProviderOrder order, Subscription subscription, Plan plan)
+    public static Result<Invoice> InvoiceOrder(ProviderOrder order, Subscription subscription, Plan plan) =>
+        InvoiceOrder(order, subscription, plan, null);
+
+    /// <summary>
+    /// The invoice for a paid provider order, as the provider charged it: one line for the plan with the units the order
+    /// reports, the unit amount before the provider's discount and the amount paid. With the subscription's
+    /// <paramref name="price"/>, the line is named like a manual invoice's, and a discount that is the price's
+    /// introductory discount at the provider (<see cref="Price.IntroProviderDiscountIds"/>) shows as an introductory
+    /// period and is counted. Pay it with <see cref="RecordOrder"/>.
+    /// </summary>
+    /// <param name="order">The paid order.</param>
+    /// <param name="subscription">The subscription it bills.</param>
+    /// <param name="plan">The subscription's plan, for the line's name and the money-back window.</param>
+    /// <param name="price">The subscription's price; null names the line after the plan and shows no introductory period.</param>
+    /// <param name="texts">The words on the line; English by default.</param>
+    /// <returns>The open, unnumbered invoice, or the refusal.</returns>
+    public static Result<Invoice> InvoiceOrder(ProviderOrder order, Subscription subscription, Plan plan, Price? price, InvoiceTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(subscription);
@@ -89,14 +106,40 @@ public static class ProviderPayments
             return Result.Failure<Invoice>(SubscriptionError.Validation($"Order {order.OrderId} reports a negative amount.", nameof(order)));
         }
 
+        if (order.Quantity is < 1)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation($"Order {order.OrderId} reports fewer than one unit.", nameof(order)));
+        }
+
+        var words = texts ?? InvoiceTexts.English;
         var net = CurrencyMinorUnits.FromMinor(order.NetAmountMinor, order.Currency);
         var discount = CurrencyMinorUnits.FromMinor(order.DiscountAmountMinor, order.Currency);
-        var line = new InvoiceLine(InvoiceLineKind.Charge, plan.Name, 1, net, net)
+        var units = order.Quantity ?? (price is { IsPerUnit: true } ? subscription.Quantity : null);
+        var intro = price is not null
+            && !order.IsProrated
+            && discount > 0m
+            && order.ProviderDiscountId is { } discountId
+            && price.IntroProviderDiscountIds.Values.Contains(discountId, StringComparer.Ordinal)
+            && subscription.IntroAppliesTo(price);
+        var description = price is null ? plan.Name : words.Charge(plan, price, units);
+        string? label = null;
+        if (intro)
+        {
+            label = words.IntroductoryPrice;
+        }
+        else if (discount > 0m)
+        {
+            label = DiscountLabel;
+        }
+
+        var line = new InvoiceLine(InvoiceLineKind.Charge, description, units ?? 1, Math.Round((net + discount) / (units ?? 1), 4), net)
         {
             DiscountAmount = discount,
-            DiscountLabel = discount > 0m ? DiscountLabel : null,
+            DiscountLabel = label,
+            IntroPeriod = intro ? subscription.IntroPeriodsUsed + 1 : null,
+            IntroPeriods = intro ? subscription.IntroPeriods : null,
         };
-        return Invoice.Issue(
+        var invoice = Invoice.Issue(
             subscription.SubscriberId,
             subscription.Id,
             order.Currency,
@@ -106,6 +149,12 @@ public static class ProviderPayments
             order.PeriodStart,
             order.PeriodEnd,
             plan.MoneyBackDays);
+        if (invoice.IsSuccess && intro)
+        {
+            subscription.UseIntroPeriod();
+        }
+
+        return invoice;
     }
 
     /// <summary>

@@ -36,8 +36,17 @@ public sealed class MapperTests
 
         order.ProviderDiscountId.Should().Be("disc_1");
         order.DiscountAmountMinor.Should().Be(500);
+        order.Quantity.Should().BeNull();
         subscription.ProviderDiscountId.Should().Be("disc_1");
         Map("order.paid", PaidOrder).Order!.ProviderDiscountId.Should().BeNull();
+    }
+
+    [Fact]
+    public void An_order_carries_the_seats_its_subscription_bills()
+    {
+        var seated = PaidOrder.Replace("\"current_period_start\"", "\"seats\": 4, \"current_period_start\"", StringComparison.Ordinal);
+
+        Map("order.paid", seated).Order!.Quantity.Should().Be(4);
     }
 
     [Fact]

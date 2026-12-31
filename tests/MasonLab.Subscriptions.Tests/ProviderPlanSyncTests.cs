@@ -134,6 +134,23 @@ public sealed class ProviderPlanSyncTests
         subscription.PendingPriceId.Should().BeNull();
     }
 
+    [Fact]
+    public void Holds_the_units_the_provider_bills_even_beyond_the_prices_most()
+    {
+        var capped = Linked(
+            Price.CreatePerUnit(_team.Id, "USD", BillingInterval.Monthly, 0m, new PriceUnitTerms(5m, 0, 1, 10, null, [])).Value!,
+            "prod_capped");
+        var subscription = new Subscription("org-1", _basic.Id, _basicPrice.Id);
+        subscription.Activate(Start, Start.AddMonths(1)).Should().BeNull();
+
+        ProviderPlanSync.Apply(subscription, capped, Report("prod_capped", 12), ProviderSyncMode.Event).Should().Be(ProviderSyncOutcome.Changed);
+        (subscription.PriceId, subscription.Quantity).Should().Be((capped.Id, 12));
+
+        ProviderPlanSync.Apply(subscription, capped, Report("prod_capped", 12), ProviderSyncMode.Event).Should().Be(ProviderSyncOutcome.Unchanged);
+        ProviderPlanSync.Apply(subscription, capped, Report("prod_capped", 14), ProviderSyncMode.Reconciliation).Should().Be(ProviderSyncOutcome.Drift);
+        subscription.Quantity.Should().Be(12);
+    }
+
     private static Price Linked(Price price, string providerPriceId)
     {
         price.SetProviderPriceIds(new Dictionary<string, string> { [PaymentProviders.Polar] = providerPriceId }).Should().BeNull();

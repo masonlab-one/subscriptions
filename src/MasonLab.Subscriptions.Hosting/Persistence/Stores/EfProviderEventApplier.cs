@@ -102,7 +102,10 @@ public sealed class EfProviderEventApplier<TContext>(
         var invoice = await OpenInvoiceForAsync(context, subscription.Id, order, cancellationToken).ConfigureAwait(false);
         if (invoice is null)
         {
-            var issued = ProviderPayments.InvoiceOrder(order, subscription, plan);
+            var price = subscription.PriceId is { } priceId
+                ? await context.Set<Price>().SingleOrDefaultAsync(p => p.Id == priceId, cancellationToken).ConfigureAwait(false)
+                : null;
+            var issued = ProviderPayments.InvoiceOrder(order, subscription, plan, price);
             if (!issued.IsSuccess)
             {
                 return WebhookApplyResult.From(issued.Error!);

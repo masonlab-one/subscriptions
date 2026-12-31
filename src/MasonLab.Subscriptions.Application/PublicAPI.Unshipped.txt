@@ -806,3 +806,10 @@ static readonly MasonLab.Subscriptions.Application.Lifecycle.Services.Subscripti
 static readonly MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Default -> System.TimeSpan
 static readonly MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Longest -> System.TimeSpan
 static readonly MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Shortest -> System.TimeSpan
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.ExtraLines.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.ValueObjects.InvoiceLine!>!
+MasonLab.Subscriptions.Application.Invoices.Models.RenewalOptions.ExtraLines.init -> void
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.AddedUnitsInvoices.get -> System.Collections.Generic.IReadOnlyList<MasonLab.Subscriptions.Domain.Entities.Invoice!>!
+MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.AddedUnitsInvoices.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Quantity.init -> void
+static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.InvoiceOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price? price, MasonLab.Subscriptions.Application.Invoices.Models.InvoiceTexts? texts = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>

@@ -59,7 +59,7 @@ public static class ManualBilling
         }
 
         return InvoiceFor(
-            subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, issuedAt.AddDays(options.DueDays), options.CreditBalance, options.Texts);
+            subscription, plan, price, issuedAt, BillingPeriods.End(issuedAt, price.Interval), issuedAt, issuedAt.AddDays(options.DueDays), options.CreditBalance, options.Texts, []);
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ public static class ManualBilling
         var start = subscription.PeriodEnd;
         var end = BillingCycle.NextPeriodEnd(subscription, price.Interval);
         var dueAt = (options.DueFrom == RenewalDueFrom.PeriodStart ? start : issuedAt).AddDays(options.DueDays);
-        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueAt, options.CreditBalance, options.Texts);
+        var invoice = InvoiceFor(subscription, plan, price, start, end, issuedAt, dueAt, options.CreditBalance, options.Texts, options.ExtraLines);
         if (!invoice.IsSuccess)
         {
             return invoice;
@@ -122,7 +122,11 @@ public static class ManualBilling
 
         if (subscription.PendingPriceId == price.Id)
         {
-            subscription.ChangePlan(price.PlanId, price, subscription.PendingQuantity ?? subscription.Quantity);
+            // The move grants a never-held plan's introductory terms; this invoice billed their first period.
+            if (subscription.ChangePlan(price.PlanId, price, subscription.PendingQuantity ?? subscription.Quantity))
+            {
+                subscription.UseIntroPeriod();
+            }
         }
         else
         {
@@ -272,7 +276,7 @@ public static class ManualBilling
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(targetPrice);
         ArgumentNullException.ThrowIfNull(options);
-        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue))
+        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue or SubscriptionState.Grace))
         {
             return Result.Failure<UpgradeInvoice>(SubscriptionError.Conflict($"Subscription {subscription.Id} is not running; change its plan directly."));
         }
@@ -316,18 +320,13 @@ public static class ManualBilling
         var amount = intro ? full - targetPrice.Amount + targetPrice.IntroAmount!.Value : full;
         var unusedTime = options.UnusedTimeCredit
             ?? (PlanChangePolicy.EarnsCredit(subscription, BillingMode.Subscription, currentPrice, targetPrice, options.CurrentPeriodUnpaid)
-                ? Proration.UnusedTimeCredit(
-                    options.PaidForCurrentPeriod ?? currentPrice!.AmountFor(subscription.Quantity),
-                    targetPrice.Currency,
-                    subscription.PeriodStart,
-                    subscription.PeriodEnd,
-                    at)
+                ? PaidUnusedTime(subscription, currentPrice!, targetPrice.Currency, at, options)
                 : 0m);
         var charge = InvoiceCharge.Compose(amount, unusedTime, options.CreditBalance);
 
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, options.Texts.Charge(plan, targetPrice, units), units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
+            new(InvoiceLineKind.Charge, options.Texts.Charge(plan, targetPrice, units), units ?? 1, Math.Round(full / (units ?? 1), 4), amount)
             {
                 DiscountAmount = intro ? full - amount : 0m,
                 DiscountLabel = intro ? options.Texts.IntroductoryPrice : null,
@@ -562,7 +561,7 @@ public static class ManualBilling
             return refused;
         }
 
-        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue))
+        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue or SubscriptionState.Grace))
         {
             return SubscriptionError.Conflict($"Subscription {subscription.Id} is not running.");
         }
@@ -577,7 +576,7 @@ public static class ManualBilling
 
     private static SubscriptionError? CheckUpgrade(Subscription subscription, Invoice invoice, Price targetPrice)
     {
-        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue))
+        if (subscription.State is not (SubscriptionState.Active or SubscriptionState.PastDue or SubscriptionState.Grace))
         {
             return SubscriptionError.Conflict($"Subscription {subscription.Id} is not running.");
         }
@@ -607,8 +606,39 @@ public static class ManualBilling
         return null;
     }
 
+    // The unused time of what the current period was paid: its invoice, and with an amount given, each paid invoice for
+    // units added since, over its own dates.
+    private static decimal PaidUnusedTime(Subscription subscription, Price currentPrice, string currency, DateTime at, UpgradeInvoiceOptions options)
+    {
+        if (options.PaidForCurrentPeriod is not { } paid)
+        {
+            return Proration.UnusedTimeCredit(
+                currentPrice.AmountFor(subscription.Quantity), currency, subscription.PeriodStart, subscription.PeriodEnd, at);
+        }
+
+        var added = options.AddedUnitsInvoices
+            .Where(invoice => invoice.SubscriptionId == subscription.Id && invoice.Status == InvoiceStatus.Paid
+                && BillingPeriods.IsSameBoundary(invoice.PeriodEnd, subscription.PeriodEnd))
+            .Sum(invoice => Proration.UnusedTimeCredit(
+                invoice.Lines.Where(line => line.Kind == InvoiceLineKind.Charge).Sum(line => line.Amount),
+                currency,
+                invoice.PeriodStart,
+                invoice.PeriodEnd,
+                at));
+        return Proration.UnusedTimeCredit(paid, currency, subscription.PeriodStart, subscription.PeriodEnd, at) + added;
+    }
+
     private static Result<Invoice> InvoiceFor(
-        Subscription subscription, Plan plan, Price price, DateTime start, DateTime end, DateTime issuedAt, DateTime dueAt, decimal creditBalance, InvoiceTexts texts)
+        Subscription subscription,
+        Plan plan,
+        Price price,
+        DateTime start,
+        DateTime end,
+        DateTime issuedAt,
+        DateTime dueAt,
+        decimal creditBalance,
+        InvoiceTexts texts,
+        IReadOnlyList<InvoiceLine> extraLines)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(price);
@@ -617,21 +647,29 @@ public static class ManualBilling
             return Result.Failure<Invoice>(SubscriptionError.Validation("A one-off price does not bill a subscription.", nameof(price)));
         }
 
-        var units = price.IsPerUnit ? subscription.PendingQuantity ?? subscription.Quantity ?? price.DefaultQuantity : null;
-        var full = price.AmountFor(units);
-        var intro = subscription.IntroAppliesTo(price);
-        var amount = intro ? subscription.IntroAmountFor(price, units) : full;
-        var charge = InvoiceCharge.Compose(amount, 0m, creditBalance);
+        if (extraLines.FirstOrDefault(line => line.Kind is InvoiceLineKind.UnusedTimeCredit or InvoiceLineKind.AccountCredit) is { } owned)
+        {
+            return Result.Failure<Invoice>(SubscriptionError.Validation(
+                $"A {owned.Kind} line is worked out here; pass the credit balance instead.", nameof(RenewalOptions.ExtraLines)));
+        }
+
+        // The same terms a renewal notice quotes, including the first introductory period of a scheduled move.
+        var quote = BillingCycle.QuoteRenewal(subscription, price);
+        var units = quote.Units;
+        var intro = quote.IntroPeriod is not null;
+        var amount = quote.Amount;
+        var charge = InvoiceCharge.Compose(Math.Max(0m, amount + extraLines.Sum(line => line.Amount)), 0m, creditBalance);
 
         List<InvoiceLine> lines =
         [
-            new(InvoiceLineKind.Charge, texts.Charge(plan, price, units), units ?? 1, Math.Round(amount / (units ?? 1), 4), amount)
+            new(InvoiceLineKind.Charge, texts.Charge(plan, price, units), units ?? 1, Math.Round(quote.FullAmount / (units ?? 1), 4), amount)
             {
-                DiscountAmount = intro ? full - amount : 0m,
+                DiscountAmount = quote.DiscountAmount,
                 DiscountLabel = intro ? texts.IntroductoryPrice : null,
-                IntroPeriod = intro ? subscription.IntroPeriodsUsed + 1 : null,
-                IntroPeriods = intro ? subscription.IntroPeriods : null,
+                IntroPeriod = quote.IntroPeriod,
+                IntroPeriods = quote.IntroPeriods,
             },
+            .. extraLines,
         ];
         if (charge.AccountCredit > 0m)
         {
@@ -640,7 +678,9 @@ public static class ManualBilling
 
         var invoice = Invoice.Issue(
             subscription.SubscriberId, subscription.Id, price.Currency, lines, issuedAt, dueAt, start, end, plan.MoneyBackDays);
-        if (invoice.IsSuccess && intro)
+
+        // A scheduled move counts its first introductory period once the move has granted the terms (see Renew).
+        if (invoice.IsSuccess && intro && !BillingCycle.GrantsIntroAtRenewal(subscription, price))
         {
             subscription.UseIntroPeriod();
         }

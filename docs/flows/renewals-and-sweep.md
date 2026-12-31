@@ -115,7 +115,9 @@ renewal)` with the message you sent: it is one per cycle and price, so a later p
 
 `BillingCycle.QuoteRenewal(subscription, price)` says what the renewal will bill before account credit: the units it
 will hold (scheduled ones first), the full amount, and the introductory amount while periods are left
-(`IntroPeriod` of `IntroPeriods`, with `DiscountAmount`). It changes nothing, so it is safe to call for the notice.
+(`IntroPeriod` of `IntroPeriods`, with `DiscountAmount`). A scheduled move to a plan the subscriber never held quotes
+the first period of that plan's introductory price, as `ManualBilling.Renew` bills it. It changes nothing, so it is safe
+to call for the notice.
 
 ---
 
