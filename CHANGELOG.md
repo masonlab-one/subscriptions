@@ -21,11 +21,19 @@ in `PublicAPI.*.txt`) needs a new major version.
 - `ProviderOneOffOrder.ProductId` and `Quantity`: what a one-off order sold, or null when the provider does not say.
   Polar fills both (`product_id`, `seats`).
 - `ProviderPlanSync.CheckFirstReport`: checks that a new provider subscription's product is linked to one of your prices.
+- `IPaymentSubscriptionEnding`, a new provider role: `EndAsync` ends a running subscription at the provider at once, for
+  example before you delete an account, and `CanEndAsync` says whether it can be. One that has already ended is a success
+  with the date it ended (`ProviderSubscriptionEnd.AccessEndsAt`). Polar implements it.
+- `SubscriptionErrorCodes.NotSupported`: the provider has no way to do what was asked.
+- `SubscriptionError.ProviderStatusCode`: the HTTP status the provider refused with. Polar fills it on every call.
 
 ### Changed
 - Hosting: a new subscription whose provider product is linked to no price is reported as failed instead of activated,
   and names the product. Link it with `Price.SetProviderPriceIds`, then replay the delivery. Before upgrading, link
   every product you sell. A subscription that already follows its provider is not affected.
+
+### Fixed
+- Polar: a 408 is now `ProviderUnavailable`, so it can be retried, instead of `Validation`.
 
 ## [0.7.0] - 2026-12-31
 

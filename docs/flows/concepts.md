@@ -55,8 +55,9 @@ if (subscription.Cancel(now) is { } refused)
 ```
 
 Error codes are PascalCase constants in `SubscriptionErrorCodes`, each equal to its name: `Validation`, `Conflict`,
-`NotFound`, `Unauthorized`, `ProviderUnavailable`, `ProviderSetup`. A `ProviderUnavailable` error may carry `RetryAt`,
-the time the provider asked to be called again.
+`NotFound`, `Unauthorized`, `ProviderUnavailable`, `ProviderSetup`, `NotSupported`. A `ProviderUnavailable` error may carry
+`RetryAt`, the time the provider asked to be called again. `ProviderStatusCode` is the HTTP status the provider refused
+with, when its connector says (Polar's does).
 
 ## Time
 

@@ -56,6 +56,8 @@ const MasonLab.Subscriptions.Polar.PolarPaymentProvider.VersionHeader = "Polar-V
 const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.IdHeader = "webhook-id" -> string!
 const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.SignatureHeader = "webhook-signature" -> string!
 const MasonLab.Subscriptions.Polar.PolarWebhookVerifier.TimestampHeader = "webhook-timestamp" -> string!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.CanEndAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<bool>>!
+MasonLab.Subscriptions.Polar.PolarPaymentProvider.EndAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd!>>!
 static MasonLab.Subscriptions.Polar.PolarEventMapper.Map(string! type, string! payload) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.PaymentEventFacts!>
 static MasonLab.Subscriptions.Polar.PolarEventMapper.RefundStatusOf(string? status) -> MasonLab.Subscriptions.SharedKernel.Enums.RefundStatus
 static MasonLab.Subscriptions.Polar.PolarEventMapper.TypeOf(string! payload) -> string?

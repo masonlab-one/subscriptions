@@ -34,6 +34,20 @@ internal static partial class PolarRefusal
         }
     }
 
+    // A 403 that names the subscription's state (ended, ending or not active) rather than the access token.
+    public static bool IsAboutTheSubscription(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return PolarJson.Text(document.RootElement, "error") is "AlreadyCanceledSubscription" or "InactiveSubscription";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     // A refused request is the caller's to fix, not an outage; each field carries Polar's reason.
     public static SubscriptionError ErrorFor(string body)
     {

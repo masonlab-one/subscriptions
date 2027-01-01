@@ -171,6 +171,7 @@ const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Polar = "Po
 const MasonLab.Subscriptions.SharedKernel.Constants.PaymentProviders.Stripe = "Stripe" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Conflict = "Conflict" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.NotFound = "NotFound" -> string!
+const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.NotSupported = "NotSupported" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.ProviderSetup = "ProviderSetup" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.ProviderUnavailable = "ProviderUnavailable" -> string!
 const MasonLab.Subscriptions.SharedKernel.Results.SubscriptionErrorCodes.Unauthorized = "Unauthorized" -> string!
@@ -201,3 +202,6 @@ static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.operator ==
 ~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.Equals(object obj) -> bool
 ~override MasonLab.Subscriptions.SharedKernel.Results.Result<T>.ToString() -> string
 MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind.Discount = 5 -> MasonLab.Subscriptions.SharedKernel.Enums.InvoiceLineKind
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.ProviderStatusCode.get -> int?
+MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.ProviderStatusCode.init -> void
+static MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError.NotSupported(string! message) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError!

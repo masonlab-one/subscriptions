@@ -574,6 +574,9 @@ const MasonLab.Subscriptions.Application.Plans.Services.PlanChangePolicy.Downgra
 const MasonLab.Subscriptions.Application.Plans.Services.PlanChangePolicy.PlanUnchanged = "That is already the current plan." -> string!
 const MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.DiscountLabel = "Provider discount" -> string!
 const MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Header = "Retry-After" -> string!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionEnding
+MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionEnding.CanEndAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<bool>>!
+MasonLab.Subscriptions.Application.Interfaces.IPaymentSubscriptionEnding.EndAsync(string! providerSubscriptionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd!>>!
 override MasonLab.Subscriptions.Application.Billing.Models.BillingDials.Equals(object? obj) -> bool
 override MasonLab.Subscriptions.Application.Billing.Models.BillingDials.GetHashCode() -> int
 override MasonLab.Subscriptions.Application.Billing.Models.BillingDials.ToString() -> string!
@@ -817,4 +820,16 @@ MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.AddedUn
 MasonLab.Subscriptions.Application.Invoices.Models.UpgradeInvoiceOptions.AddedUnitsInvoices.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Quantity.get -> int?
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder.Quantity.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.<Clone>$() -> MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd!
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.AccessEndsAt.get -> System.DateTime
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.AccessEndsAt.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.Deconstruct(out System.DateTime AccessEndsAt) -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.Equals(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd? other) -> bool
+MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.ProviderSubscriptionEnd(System.DateTime AccessEndsAt) -> void
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.Equals(object? obj) -> bool
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.GetHashCode() -> int
+override MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.ToString() -> string!
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.operator !=(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd? right) -> bool
+static MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd.operator ==(MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd? left, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionEnd? right) -> bool
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.InvoiceOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Domain.Entities.Price? price, MasonLab.Subscriptions.Application.Invoices.Models.InvoiceTexts? texts = null) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Invoice!>

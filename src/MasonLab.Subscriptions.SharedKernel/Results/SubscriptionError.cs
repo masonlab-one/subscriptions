@@ -16,6 +16,9 @@ public sealed record SubscriptionError(string Code, string Message, IReadOnlyDic
     /// </summary>
     public DateTime? RetryAt { get; init; }
 
+    /// <summary>The HTTP status the payment provider refused with, or null when it gave none or its connector does not say.</summary>
+    public int? ProviderStatusCode { get; init; }
+
     /// <summary>A refused input.</summary>
     public static SubscriptionError Validation(string message, string? field = null) =>
         new(SubscriptionErrorCodes.Validation, message, field is null ? null : new Dictionary<string, string[]> { [field] = [message] });
@@ -37,4 +40,7 @@ public sealed record SubscriptionError(string Code, string Message, IReadOnlyDic
     /// webhook secret): a person must fix the configuration, so a retry does not help.
     /// </summary>
     public static SubscriptionError ProviderSetup(string message) => new(SubscriptionErrorCodes.ProviderSetup, message);
+
+    /// <summary>The payment provider has no way to do this for the thing named, so neither a retry nor a setup change helps.</summary>
+    public static SubscriptionError NotSupported(string message) => new(SubscriptionErrorCodes.NotSupported, message);
 }
