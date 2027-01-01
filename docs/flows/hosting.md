@@ -225,6 +225,27 @@ first time a prefix is used): run the unit of work again. Hosting does that thro
 | `LostDisputePolicy` | `Flag` | See above |
 | `PollInterval`, `SweepInterval`, `ReconcileTimeOfDay` | 5 seconds, 1 minute, 04:00 UTC | Built-in worker only |
 
+## Link your products before 0.8
+
+From 0.8.0, a new subscription is activated only when one of your prices lists the product the provider reports (for
+Stripe, the price). Otherwise its deliveries are `Failed` with "is linked to no price", and the customer, who has
+already paid, waits until you link the product and replay them. Before you upgrade, list the prices you sell that have
+no link:
+
+```csharp
+var prices = await context.Set<Price>().Where(p => !p.IsArchived).ToListAsync(ct);
+var unlinked = prices.Where(p => !p.ProviderPriceIds.ContainsKey(PaymentProviders.Polar)).ToList(); // or PaymentProviders.Stripe
+```
+
+Link each one that you sell through that provider with
+[`SetProviderPriceIds`](plans-and-prices.md#linking-prices-to-a-provider) and save it. If your checkout takes the
+provider's id from somewhere else, such as configuration, check that the same id is on the price: ids are compared
+exactly.
+
+If a delivery still fails this way, link the product it names, then replay every failed delivery of that subscription
+([the staff list and replay](#the-staff-list-and-replay)); they are not retried on their own. Active subscriptions that
+already follow their provider keep renewing, linked or not.
+
 ## Database changes
 
 Hosting needs two things from the EF Core package, added in 0.3.0. Add a migration after upgrading:
