@@ -67,6 +67,12 @@ public sealed class EfProviderEventApplier<TContext>(
             return WebhookApplyResult.Unmatched($"No subscription is bound to {providerEvent.Provider} subscription {state.SubscriptionId}.");
         }
 
+        if (await ProviderPriceLookup.CheckFirstReportAsync(context, subscription, providerEvent.Provider, state, cancellationToken)
+            .ConfigureAwait(false) is { } unlinked)
+        {
+            return WebhookApplyResult.From(unlinked);
+        }
+
         if (subscription.ProviderSubscriptionId is null
             && subscription.BindProvider(providerEvent.Provider, state.CustomerId, state.SubscriptionId) is { } notBound)
         {
@@ -96,6 +102,13 @@ public sealed class EfProviderEventApplier<TContext>(
         if (subscription is null)
         {
             return WebhookApplyResult.Unmatched($"No subscription is bound to {providerEvent.Provider} subscription {order.SubscriptionId}.");
+        }
+
+        if (providerEvent.State is { } reported
+            && await ProviderPriceLookup.CheckFirstReportAsync(context, subscription, providerEvent.Provider, reported, cancellationToken)
+                .ConfigureAwait(false) is { } unlinked)
+        {
+            return WebhookApplyResult.From(unlinked);
         }
 
         var plan = await context.Set<Plan>().SingleAsync(p => p.Id == subscription.PlanId, cancellationToken).ConfigureAwait(false);

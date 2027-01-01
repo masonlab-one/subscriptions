@@ -93,7 +93,7 @@ type and payload). `MapEvent` turns it into `PaymentEventFacts`:
 | --- | --- |
 | `Subscription` | `ProviderSubscriptionId`, `SubscriberId`, `Subscription` (`ProviderSubscriptionState`) |
 | `OrderPaid` | `Order` (`ProviderOrder`), with `DiscountAmountMinor` and `IsProrated` when they apply |
-| `OneOffOrderPaid` | `OneOffOrder` with the `PurchaseId` you stamped, and the provider's discount in `DiscountAmountMinor` |
+| `OneOffOrderPaid` | `OneOffOrder` with the `PurchaseId` you stamped, the provider's discount in `DiscountAmountMinor`, and what it sold in `ProductId` and `Quantity` when the provider says |
 | `Refund` | `Refund` (`ProviderRefundReport`) |
 | `Dispute` | `Dispute` (`ProviderDisputeReport`) |
 | `Ignored` | `PaymentEventFacts.Ignored` for anything the engine does not follow |

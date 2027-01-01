@@ -2,6 +2,7 @@ using MasonLab.Subscriptions.Application.Providers.Models;
 using MasonLab.Subscriptions.Application.Providers.Services;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.SharedKernel.Enums;
+using MasonLab.Subscriptions.SharedKernel.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace MasonLab.Subscriptions.Hosting.Persistence.Queries;
@@ -12,6 +13,20 @@ namespace MasonLab.Subscriptions.Hosting.Persistence.Queries;
 /// </summary>
 internal static class ProviderPriceLookup
 {
+    /// <summary>Refuses a first report whose product no price lists (<see cref="ProviderPlanSync.CheckFirstReport"/>).</summary>
+    public static async Task<SubscriptionError?> CheckFirstReportAsync(
+        DbContext context, Subscription subscription, string provider, ProviderSubscriptionState state, CancellationToken cancellationToken)
+    {
+        // Only a report that would be refused without a price needs the prices.
+        if (ProviderPlanSync.CheckFirstReport(subscription, price: null, state) is not { } unlinked)
+        {
+            return null;
+        }
+
+        var prices = await context.Set<Price>().ToListAsync(cancellationToken).ConfigureAwait(false);
+        return ProviderPlanSync.FindPrice(prices, provider, state.ProductId) is null ? unlinked : null;
+    }
+
     public static async Task<ProviderSyncOutcome> FollowAsync(
         DbContext context, Subscription subscription, ProviderSubscriptionState state, ProviderSyncMode mode, CancellationToken cancellationToken)
     {

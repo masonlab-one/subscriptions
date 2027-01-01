@@ -453,6 +453,76 @@ public abstract class HostingTests : IAsyncDisposable
         (await context.Set<Subscription>().SingleAsync(s => s.Id == abandoned.Id, Ct)).ProviderSubscriptionId.Should().BeNull("a checkout older than the window is taken as abandoned");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_new_subscription_on_an_unlinked_product_fails_unchanged_and_a_replay_applies_it_once_linked(bool order)
+    {
+        Assert.SkipUnless(_database.Available, _database.SkipReason);
+        var (_, price, subscription) = await SeedAsync(PaymentProviders.Polar);
+        _provider.Subscriptions["sub_1"] = Report("sub_1", subscription.Id) with { ProductId = "prod_1" };
+        _provider.Events["evt-1"] = order
+            ? new PaymentEventFacts(PaymentEventKind.OrderPaid, "sub_1", null) { Order = Order() with { LocalSubscriptionId = subscription.Id } }
+            : Facts("sub_1");
+        await ReceiveAsync("evt-1");
+
+        (await Processor().ProcessDueAsync(Ct)).Should().Be(1);
+
+        var failed = await SingleWebhookAsync();
+        (failed.Outcome, failed.Attempts).Should().Be((WebhookOutcome.Failed, 1));
+        failed.Error.Should().Contain("prod_1");
+        await using (var context = _database.CreateDbContext())
+        {
+            var stored = await context.Set<Subscription>().SingleAsync(Ct);
+            (stored.State, stored.ProviderSubscriptionId).Should().Be((SubscriptionState.Incomplete, null));
+            (await context.Set<Payment>().CountAsync(Ct)).Should().Be(0);
+        }
+
+        await LinkAsync(price.Id, "prod_1");
+        (await Processor().ReplayAsync(failed.Id, Ct)).Should().BeTrue();
+        (await Processor().ProcessDueAsync(Ct)).Should().Be(1);
+
+        (await SingleWebhookAsync()).Outcome.Should().Be(WebhookOutcome.Applied);
+        await using var check = _database.CreateDbContext();
+        (await check.Set<Subscription>().SingleAsync(Ct)).State.Should().Be(SubscriptionState.Active);
+    }
+
+    [Fact]
+    public async Task An_active_subscription_keeps_renewing_on_an_unlinked_product()
+    {
+        Assert.SkipUnless(_database.Available, _database.SkipReason);
+        var (_, _, subscription) = await SeedAsync(PaymentProviders.Polar, activate: true, bind: "sub_1");
+        _provider.Subscriptions["sub_1"] = Report("sub_1", subscription.Id) with { ProductId = "prod_1", PeriodStart = End, PeriodEnd = End.AddMonths(1) };
+        _provider.Events["evt-1"] = Facts("sub_1");
+        await ReceiveAsync("evt-1");
+
+        (await Processor().ProcessDueAsync(Ct)).Should().Be(1);
+
+        (await SingleWebhookAsync()).Outcome.Should().Be(WebhookOutcome.Applied);
+        await using var context = _database.CreateDbContext();
+        (await context.Set<Subscription>().SingleAsync(Ct)).PeriodEnd.Should().Be(End.AddMonths(1));
+    }
+
+    [Fact]
+    public async Task Reconciliation_leaves_a_first_payment_on_an_unlinked_product_as_drift_until_it_is_linked()
+    {
+        Assert.SkipUnless(_database.Available, _database.SkipReason);
+        var (_, price, subscription) = await SeedAsync(PaymentProviders.Polar, bind: "sub_1");
+        _provider.Subscriptions["sub_1"] = Report("sub_1", subscription.Id) with { ProductId = "prod_1" };
+        var runner = _services.CreateScope().ServiceProvider.GetRequiredService<IProviderReconcileRunner>();
+
+        (await runner.ReconcileAsync(subscription.Id, Ct)).Should().Be(ProviderSyncOutcome.Drift);
+        await using (var context = _database.CreateDbContext())
+        {
+            (await context.Set<Subscription>().SingleAsync(Ct)).State.Should().Be(SubscriptionState.Incomplete);
+        }
+
+        await LinkAsync(price.Id, "prod_1");
+        (await runner.ReconcileAsync(subscription.Id, Ct)).Should().Be(ProviderSyncOutcome.Changed);
+        await using var check = _database.CreateDbContext();
+        (await check.Set<Subscription>().SingleAsync(Ct)).State.Should().Be(SubscriptionState.Active);
+    }
+
     [Fact]
     public async Task A_provider_that_completes_its_events_is_asked_first_and_retried_while_down()
     {
@@ -472,6 +542,14 @@ public abstract class HostingTests : IAsyncDisposable
         (await SingleWebhookAsync()).Outcome.Should().Be(WebhookOutcome.Applied);
         await using var context = _database.CreateDbContext();
         (await context.Set<Subscription>().SingleAsync(Ct)).ProviderSubscriptionId.Should().Be("sub_1");
+    }
+
+    private async Task LinkAsync(Guid priceId, string productId)
+    {
+        await using var context = _database.CreateDbContext();
+        var price = await context.Set<Price>().SingleAsync(p => p.Id == priceId, Ct);
+        price.SetProviderPriceIds(new Dictionary<string, string> { [PaymentProviders.Polar] = productId }).Should().BeNull();
+        await context.SaveChangesAsync(Ct);
     }
 
     private static PaymentEventFacts Facts(string providerSubscriptionId) =>

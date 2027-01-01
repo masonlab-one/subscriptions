@@ -347,9 +347,13 @@ MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.OrderId.
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.OrderId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.PaidAt.get -> System.DateTime
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.PaidAt.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.ProductId.get -> string?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.ProductId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.ProviderOneOffOrder(string! OrderId, System.Guid PurchaseId, string? SubscriberId, long NetAmountMinor, string! Currency, System.DateTime PaidAt) -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.PurchaseId.get -> System.Guid
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.PurchaseId.init -> void
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.Quantity.get -> int?
+MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.Quantity.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.SubscriberId.get -> string?
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOneOffOrder.SubscriberId.init -> void
 MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder
@@ -798,6 +802,7 @@ static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.In
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPayments.RecordOrder(MasonLab.Subscriptions.Application.Providers.Models.ProviderOrder! order, MasonLab.Subscriptions.Domain.Entities.Invoice! invoice, string! provider, string! method) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.Domain.Entities.Payment!>
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.Apply(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Price? price, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.ApplyPending(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Price? pendingPrice, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode) -> MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome
+static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.CheckFirstReport(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Price? price, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state) -> MasonLab.Subscriptions.SharedKernel.Results.SubscriptionError?
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderPlanSync.FindPrice(System.Collections.Generic.IEnumerable<MasonLab.Subscriptions.Domain.Entities.Price!>! prices, string! provider, string? providerPriceId) -> MasonLab.Subscriptions.Domain.Entities.Price?
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderRetryAfter.Until(string? headerValue, System.DateTime now) -> System.DateTime
 static MasonLab.Subscriptions.Application.Providers.Services.ProviderStateSync.Apply(MasonLab.Subscriptions.Domain.Entities.Subscription! subscription, MasonLab.Subscriptions.Domain.Entities.Plan! plan, MasonLab.Subscriptions.Application.Providers.Models.ProviderSubscriptionState! state, MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncMode mode, bool firstReport, bool paymentRefused, System.DateTime now) -> MasonLab.Subscriptions.SharedKernel.Results.Result<MasonLab.Subscriptions.SharedKernel.Enums.ProviderSyncOutcome>

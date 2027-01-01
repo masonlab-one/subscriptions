@@ -192,8 +192,9 @@ Your subscription follows the price and quantity the provider bills, including a
 provider's portal. `ProviderPlanSync.Apply` does it (the Hosting package runs it for you on every event): it finds
 your price that lists the provider's price id (`ProviderPlanSync.FindPrice`) and calls `ChangePlan` or
 `ChangeQuantity`. The quantity is held as reported, even beyond your price's `MinUnits` or `MaxUnits`, since that is
-what the provider bills. A provider price that no price of yours lists is not followed. A reconciliation only reports
-the difference as `Drift`, since a move can take features away.
+what the provider bills. A provider price that no price of yours lists is not followed, and
+`ProviderPlanSync.CheckFirstReport` refuses a new subscription on one. A reconciliation only reports the difference as
+`Drift`, since a move can take features away.
 
 A change the provider has scheduled for the renewal (fewer seats, or another plan) shows before it takes effect:
 `ProviderPlanSync.ApplyPending`, run after `Apply` (Hosting does both), calls `ScheduleQuantity` or `ScheduleChange`

@@ -18,6 +18,14 @@ in `PublicAPI.*.txt`) needs a new major version.
   overview's numbers and the tab counts in `HybridCache` (and Redis, when the app has it) for a minute; Refresh reads
   them again. `DashboardPage` adds pages from other packages as custom elements. A sample host shows it with made-up
   data, also as an API-only app with a dashboard sign-in of its own.
+- `ProviderOneOffOrder.ProductId` and `Quantity`: what a one-off order sold, or null when the provider does not say.
+  Polar fills both (`product_id`, `seats`).
+- `ProviderPlanSync.CheckFirstReport`: checks that a new provider subscription's product is linked to one of your prices.
+
+### Changed
+- Hosting: a new subscription whose provider product is linked to no price is reported as failed instead of activated,
+  and names the product. Link it with `Price.SetProviderPriceIds`, then replay the delivery. Before upgrading, link
+  every product you sell. A subscription that already follows its provider is not affected.
 
 ## [0.7.0] - 2026-12-31
 

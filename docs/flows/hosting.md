@@ -77,8 +77,8 @@ and the applier skips what it already applied), and records the outcome on the r
 
 | Event kind | What the default applier does |
 | --- | --- |
-| `Subscription` | Finds the subscription by provider id, or by the id the checkout stamped and binds it; skips a report older than the last one applied; follows a price or seat change and schedules one the provider holds for the renewal (`ProviderPlanSync.Apply`, `ApplyPending`); `ProviderStateSync.Apply`; schedules the next review |
-| `OrderPaid` | Skips an order already recorded; finds or issues the invoice for the order's period and numbers it; records the payment (or settles a zero total); moves the period on; applies the read-back state |
+| `Subscription` | Finds the subscription by provider id, or by the id the checkout stamped and binds it; fails a new one whose product is linked to no price; skips a report older than the last one applied; follows a price or seat change and schedules one the provider holds for the renewal (`ProviderPlanSync.Apply`, `ApplyPending`); `ProviderStateSync.Apply`; schedules the next review |
+| `OrderPaid` | Skips an order already recorded; fails a new subscription's order when its product is linked to no price; finds or issues the invoice for the order's period and numbers it; records the payment (or settles a zero total); moves the period on; applies the read-back state |
 | `Dispute` | `Open` marks the payment disputed, `Won` clears it, `Lost` marks it `DisputeLost` and applies `LostDisputePolicy` |
 | `Refund`, `OneOffOrderPaid` | Nothing: register a consumer for them (see below). Without one the delivery is `Failed` with a note, so it shows in the list and can be replayed once you add one |
 | `Ignored` | Recorded as `Ignored` |

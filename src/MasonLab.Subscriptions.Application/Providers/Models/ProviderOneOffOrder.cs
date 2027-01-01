@@ -17,4 +17,10 @@ public sealed record ProviderOneOffOrder(
 {
     /// <summary>The discount the provider took off, in the currency's minor units; zero when none.</summary>
     public long DiscountAmountMinor { get; init; }
+
+    /// <summary>The provider's price (or product) id the order sold, as your price lists it, or null when the provider does not say.</summary>
+    public string? ProductId { get; init; }
+
+    /// <summary>The units the order sold, or null when the provider does not say.</summary>
+    public int? Quantity { get; init; }
 }

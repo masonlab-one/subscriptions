@@ -145,6 +145,8 @@ public static class PolarEventMapper
             RequiredInstant(data, "created_at"))
         {
             DiscountAmountMinor = Number(data, "discount_amount") ?? 0,
+            ProductId = Text(data, "product_id"),
+            Quantity = PolarSubscriptionMapper.Seats(data),
         };
         return Result.Success(new PaymentEventFacts(PaymentEventKind.OneOffOrderPaid, null, order.SubscriberId) { OneOffOrder = order });
     }

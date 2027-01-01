@@ -92,14 +92,26 @@ public sealed class MapperTests
     {
         var facts = Map("order.paid", $$"""
             { "id": "ord_2", "paid": true, "subscription_id": null, "net_amount": 990, "discount_amount": 110, "currency": "eur",
-              "created_at": "2026-12-01T10:00:00Z", "metadata": { "purchase_id": "{{Polar.PurchaseId}}", "subscriber_id": "acct-42" } }
+              "product_id": "prod_2", "seats": 3, "created_at": "2026-12-01T10:00:00Z", "metadata": { "purchase_id": "{{Polar.PurchaseId}}", "subscriber_id": "acct-42" } }
             """);
 
         facts.Kind.Should().Be(PaymentEventKind.OneOffOrderPaid);
         facts.OneOffOrder!.PurchaseId.Should().Be(Polar.PurchaseId);
         facts.OneOffOrder.Currency.Should().Be("EUR");
         facts.OneOffOrder.DiscountAmountMinor.Should().Be(110);
+        (facts.OneOffOrder.ProductId, facts.OneOffOrder.Quantity).Should().Be(("prod_2", 3));
         facts.SubscriberId.Should().Be(Polar.SubscriberId);
+    }
+
+    [Fact]
+    public void A_one_off_order_that_names_no_product_or_seats_leaves_them_unknown()
+    {
+        var order = Map("order.paid", $$"""
+            { "id": "ord_2", "paid": true, "net_amount": 990, "currency": "eur", "product_id": null,
+              "created_at": "2026-12-01T10:00:00Z", "metadata": { "purchase_id": "{{Polar.PurchaseId}}" } }
+            """).OneOffOrder!;
+
+        (order.ProductId, order.Quantity).Should().Be((null, null));
     }
 
     [Fact]

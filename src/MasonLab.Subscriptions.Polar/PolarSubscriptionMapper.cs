@@ -70,7 +70,10 @@ public static class PolarSubscriptionMapper
         return at;
     }
 
-    private static int? Seats(JsonElement element) =>
+    /// <summary>The seats a Polar subscription, pending change or one-time order is for, or null when it names none.</summary>
+    /// <param name="element">The object that carries them.</param>
+    /// <returns>The seats.</returns>
+    internal static int? Seats(JsonElement element) =>
         Number(element, "seats") is { } seats and > 0 and <= int.MaxValue ? (int)seats : null;
 
     /// <summary>Polar's status in this library's terms; an unknown status reads as incomplete.</summary>
