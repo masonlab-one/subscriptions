@@ -7,6 +7,15 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
+### Before you upgrade
+- **Coming from 0.8:** nothing to do. There is no database migration, and no public API was removed or changed.
+- **Coming from 0.7 or earlier:** read the notes of every version you skip; some need a migration. In
+  [0.8.0](https://github.com/masonlab-one/subscriptions/releases/tag/v0.8.0), link every product you sell to a price
+  before you upgrade if you use `MasonLab.Subscriptions.Hosting` with an online provider. Otherwise a customer who buys
+  an unlinked product pays, but is not activated until you link it and replay the failed deliveries.
+
 ### Added
 - `IPaymentSubscriptionEnding`, a new provider role: `EndAsync` ends a running subscription at the provider at once, for
   example before you delete an account, and `CanEndAsync` says whether it can be. One that has already ended is a success
@@ -299,7 +308,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/masonlab-one/subscriptions/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/masonlab-one/subscriptions/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...v0.6.0
