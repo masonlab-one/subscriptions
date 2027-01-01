@@ -7,6 +7,23 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
+### Before you upgrade
+- **Link every product you sell to a price first** if you use `MasonLab.Subscriptions.Hosting` with an online
+  provider. From this version, a new subscription whose provider product (Polar) or price (Stripe) is linked to no
+  price of yours is not activated: its deliveries are recorded as `Failed`, so a customer who has paid waits until you
+  link the product and replay them. Deliveries that fail this way are not retried on their own.
+  1. Before upgrading, link each price you sell with `Price.SetProviderPriceIds` and save it.
+     [Link your products before 0.8](https://github.com/masonlab-one/subscriptions/blob/main/docs/flows/hosting.md#link-your-products-before-08)
+     has a check that lists the prices without a link.
+  2. After upgrading, watch the `Failed` list. For a delivery that says "is linked to no price", link the product it
+     names, then replay every failed delivery of that subscription with `WebhookProcessor.ReplayAsync`.
+
+  Active subscriptions that already follow their provider keep renewing, linked or not. Apps that apply provider events
+  with their own code see no change until they call `ProviderPlanSync.CheckFirstReport`.
+- Coming from 0.7, there is no database migration, and no public API was removed or changed.
+
 ### Added
 - `MasonLab.Subscriptions.Dashboard`, a new package: a read-only dashboard served by the app's own endpoints
   (`AddSubscriptionsDashboard`, `MapSubscriptionsDashboard`). Pages: overview, subscribers and one subscriber,
@@ -24,8 +41,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ### Changed
 - Hosting: a new subscription whose provider product is linked to no price is reported as failed instead of activated,
-  and names the product. Link it with `Price.SetProviderPriceIds`, then replay the delivery. Before upgrading, link
-  every product you sell. A subscription that already follows its provider is not affected.
+  and the failure names the product; see "Before you upgrade" above. Reconciliation reports such a subscription as
+  drift and logs a warning.
 
 ## [0.7.0] - 2026-12-31
 
@@ -272,7 +289,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/subscriptions/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/masonlab-one/subscriptions/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/masonlab-one/subscriptions/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/masonlab-one/subscriptions/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/masonlab-one/subscriptions/compare/v0.4.0...v0.5.0

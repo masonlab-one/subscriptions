@@ -28,6 +28,8 @@
   <ItemGroup>
     <None Remove="client/**" />
     <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
+    <!-- The licences of what the built script contains; the client build writes this file. -->
+    <None Include="client/dist/3rdpartylicenses.txt" Pack="true" PackagePath="/" Visible="false" Condition="'$(SkipDashboardClient)' != 'true'" />
     <Content Remove="client/**" />
   </ItemGroup>
 
