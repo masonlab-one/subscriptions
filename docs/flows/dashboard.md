@@ -192,6 +192,9 @@ numbers and the lists' tab counts are cached. Rows, totals, searches and detail 
 overview says when its numbers are from, and a list whose counts came from the cache says so under its tabs. The
 **Refresh** button reads them again and stores the new ones.
 
+Requests that arrive together share one read of the numbers. That read runs in a service scope of its own, so an
+`ISubscriberNames` that it uses can't rely on values your middleware stored in the request's scoped services.
+
 ## Adding a page from another package
 
 A page is a [custom element](https://developer.mozilla.org/docs/Web/API/Web_components/Using_custom_elements) in a

@@ -1,5 +1,6 @@
 using MasonLab.Subscriptions.Dashboard.Data.Models;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MasonLab.Subscriptions.Dashboard.Data;
 
@@ -7,9 +8,13 @@ namespace MasonLab.Subscriptions.Dashboard.Data;
 /// Keeps the overview's numbers and each list's tab counts in the app's <see cref="HybridCache"/> (in memory, and in the
 /// distributed cache such as Redis when the app has one) for a short time. Rows, searches and detail pages are always
 /// read live. A read marked fresh (the Refresh button) skips the cache and stores the new numbers.
+/// Requests that miss the cache together share one read, which goes on for the others when the request that started it
+/// ends. So that read gets a service scope of its own and never uses the request's.
 /// </summary>
 internal sealed class CachedDashboardData(
     IDashboardData inner,
+    IServiceScopeFactory scopes,
+    Func<IServiceProvider, IDashboardData> live,
     HybridCache cache,
     DashboardCacheSettings settings,
     DashboardRequest request,
@@ -31,8 +36,13 @@ internal sealed class CachedDashboardData(
     public async Task<Overview> OverviewAsync(CancellationToken cancellationToken) =>
         await cache.GetOrCreateAsync(
             $"{Prefix}:overview",
-            inner,
-            static async (data, ct) => await data.OverviewAsync(ct).ConfigureAwait(false),
+            (scopes, live),
+            static async (state, ct) =>
+            {
+                var scope = state.scopes.CreateAsyncScope();
+                await using var _ = scope.ConfigureAwait(false);
+                return await state.live(scope.ServiceProvider).OverviewAsync(ct).ConfigureAwait(false);
+            },
             Options, Tags, cancellationToken).ConfigureAwait(false);
 
     public Task<IReadOnlyDictionary<string, int>> CountsAsync(DashboardList list, ListQuery query, CancellationToken cancellationToken) =>
@@ -73,10 +83,15 @@ internal sealed class CachedDashboardData(
 
         var cached = await cache.GetOrCreateAsync(
             $"{Prefix}:counts:{list}:{query.Provider}",
-            (inner, list, query, time),
-            static async (state, ct) => new CachedCounts(
-                state.time.GetUtcNow().UtcDateTime,
-                new Dictionary<string, int>(await state.inner.CountsAsync(state.list, state.query, ct).ConfigureAwait(false), StringComparer.Ordinal)),
+            (scopes, live, list, query, time),
+            static async (state, ct) =>
+            {
+                var scope = state.scopes.CreateAsyncScope();
+                await using var _ = scope.ConfigureAwait(false);
+                var asOf = state.time.GetUtcNow().UtcDateTime;
+                var counts = await state.live(scope.ServiceProvider).CountsAsync(state.list, state.query, ct).ConfigureAwait(false);
+                return new CachedCounts(asOf, new Dictionary<string, int>(counts, StringComparer.Ordinal));
+            },
             Options, Tags, cancellationToken).ConfigureAwait(false);
         return query with { Counts = cached.Counts, CountsAsOf = cached.AsOf };
     }

@@ -30,10 +30,12 @@ public sealed class SubscriptionsDashboardBuilder
         Services.TryAddScoped<EfDashboardData<TContext>>();
         Services.TryAddScoped<IDashboardData>(services =>
         {
-            IDashboardData live = services.GetRequiredService<EfDashboardData<TContext>>();
+            var live = Live(services);
             return services.GetService<DashboardCacheSettings>() is { } settings
                 ? new CachedDashboardData(
                     live,
+                    services.GetRequiredService<IServiceScopeFactory>(),
+                    Live,
                     services.GetRequiredService<HybridCache>(),
                     settings,
                     services.GetRequiredService<DashboardRequest>(),
@@ -41,6 +43,8 @@ public sealed class SubscriptionsDashboardBuilder
                 : live;
         });
         return this;
+
+        static IDashboardData Live(IServiceProvider services) => services.GetRequiredService<EfDashboardData<TContext>>();
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using AwesomeAssertions;
 using MasonLab.Subscriptions.Dashboard.Data;
+using MasonLab.Subscriptions.Dashboard.Data.Models;
 using MasonLab.Subscriptions.Domain.Entities;
 using MasonLab.Subscriptions.EntityFrameworkCore.Tests;
 using MasonLab.Subscriptions.SharedKernel.Enums;
@@ -63,6 +64,30 @@ public sealed class DashboardCacheTests : IAsyncDisposable
         searched.RootElement.GetProperty("counts").GetProperty("Active").GetInt32().Should().Be(2);
         searched.RootElement.GetProperty("countsAsOf").ValueKind.Should().Be(JsonValueKind.Null);
         fresh.RootElement.GetProperty("counts").GetProperty("Active").GetInt32().Should().Be(2);
+    }
+
+    [Fact]
+    public async Task A_shared_overview_read_outlives_the_request_that_started_it()
+    {
+        await AddAsync("org-1");
+        var contexts = new HeldContexts(_database);
+        await using var app = await StartAsync(cache: true, services => services.AddSingleton<IDbContextFactory<BillingContext>>(contexts));
+        using var leaves = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        await using var stays = app.Services.CreateAsyncScope();
+        Task<Overview> first, second;
+        await using (var started = app.Services.CreateAsyncScope())
+        {
+            first = started.ServiceProvider.GetRequiredService<IDashboardData>().OverviewAsync(leaves.Token);
+            await contexts.Asked.WaitAsync(Ct);
+            second = stays.ServiceProvider.GetRequiredService<IDashboardData>().OverviewAsync(Ct);
+            await leaves.CancelAsync();
+            await ((Func<Task>)(() => first)).Should().ThrowAsync<OperationCanceledException>();
+        }
+
+        contexts.Release();
+
+        (await second).States["Active"].Should().Be(1);
+        contexts.Created.Should().Be(1, "both requests share one read");
     }
 
     [Fact]
@@ -151,6 +176,30 @@ public sealed class DashboardCacheTests : IAsyncDisposable
                 dashboard.CacheCounts();
             }
         });
+
+    /// <summary>Hands out contexts only after <see cref="Release"/>, so a test can end a request in the middle of its read.</summary>
+    private sealed class HeldContexts(IDbContextFactory<BillingContext> inner) : IDbContextFactory<BillingContext>
+    {
+        private readonly TaskCompletionSource _asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _created;
+
+        public Task Asked => _asked.Task;
+
+        public int Created => _created;
+
+        public void Release() => _released.SetResult();
+
+        public BillingContext CreateDbContext() => inner.CreateDbContext();
+
+        public async Task<BillingContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref _created);
+            _asked.TrySetResult();
+            await _released.Task.WaitAsync(cancellationToken);
+            return inner.CreateDbContext();
+        }
+    }
 
     private sealed class CountingCache : IDistributedCache
     {
