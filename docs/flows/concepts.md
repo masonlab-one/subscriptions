@@ -11,6 +11,7 @@ _Step 2 of 21 in the [reading order](../README.md#reading-order)._
 | `MasonLab.Subscriptions.Polar` | The Polar payment provider. |
 | `MasonLab.Subscriptions.Stripe` | The Stripe payment provider. |
 | `MasonLab.Subscriptions.Hosting` | Runs webhook processing, the sweep and reconciliation in the background, on the EF Core tables. |
+| `MasonLab.Subscriptions.Dashboard` | A read-only [dashboard](dashboard.md) served by your ASP.NET Core app. |
 | `MasonLab.SharedKernel` | Base entity types the engine's entities derive from (installed with the engine). |
 
 Every namespace starts with `MasonLab.Subscriptions`; your editor adds the `using` lines as you type a type name.

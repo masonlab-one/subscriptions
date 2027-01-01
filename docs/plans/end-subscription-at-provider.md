@@ -84,14 +84,15 @@ Two limits of that promise, which the method's documentation states:
 
 ## How Polar behaves
 
-Read from Polar's docs and its public server code of 31 December 2026. The sandbox still has to confirm these points.
+Read from Polar's docs and its public server code of 31 December 2026, and confirmed in Polar's sandbox on 1 January
+2027, except the billing of usage-based prices, which the sandbox check did not cover.
 
 | Question | Finding | Confidence |
 | --- | --- | --- |
-| Does revoke work when a cancel at the period's end is set? | Yes. The code allows it, and [Polar's own tests](https://github.com/polarsource/polar/blob/756636d96b0718c6dcce8704c0d60d9d92a0d91e/server/tests/subscription/test_service.py) cover it. | Likely |
-| Does it work in `past_due`? | Yes. Polar voids the unpaid orders in the background, and the retry job skips ended subscriptions. Retries otherwise run [up to day 21](https://polar.sh/docs/features/subscriptions/failed-payments). | Likely |
+| Does revoke work when a cancel at the period's end is set? | Yes. The code allows it, and [Polar's own tests](https://github.com/polarsource/polar/blob/756636d96b0718c6dcce8704c0d60d9d92a0d91e/server/tests/subscription/test_service.py) cover it. | Certain |
+| Does it work in `past_due`? | Yes. Polar voids the unpaid orders in the background, and the retry job skips ended subscriptions. Retries otherwise run [up to day 21](https://polar.sh/docs/features/subscriptions/failed-payments). | Certain |
 | Can the customer undo it? | No. Polar's docs say that [revoking can't be undone](https://polar.sh/docs/features/subscriptions/manage). | Certain |
-| Which scope is needed? | Only `subscriptions:write`. Polar accepts that scope for reading the subscription too. | Likely |
+| Which scope is needed? | Only `subscriptions:write`. Polar accepts that scope for reading the subscription too. | Certain |
 | Does 403 mean "already ended"? | Not by itself. A missing scope and an ended subscription both give 403, so the code reads the subscription again. | Certain |
 
 ### No "undo the cancel, then revoke" step
@@ -103,8 +104,7 @@ out, even as a fallback:
 - Withdrawing also erases the customer's cancellation reason, and Polar reports the subscription as running again.
 - According to Polar's code, it isn't needed.
 
-If the sandbox does refuse, `EndAsync` leaves the period-end cancel in place and returns `Conflict`, and the design is
-looked at again.
+The sandbox did not refuse. If Polar ever does, `EndAsync` leaves the period-end cancel in place and returns `Conflict`.
 
 ### Other choices in the Polar code
 
@@ -125,12 +125,14 @@ looked at again.
 - A repeated call gives the same end date.
 - The period-end cancel is never withdrawn.
 
-**In Polar's sandbox, before the release, by hand:**
+**In Polar's sandbox, by hand, passed on 1 January 2027:**
 
 1. End an active subscription, then end it again.
 2. End one that is set to cancel at the period's end.
-3. End one in `past_due`, and confirm that its order is voided and no retry is planned.
-4. Run all of it with a token that has only `subscriptions:write`, then try a token without it.
+3. End one in `past_due`, and confirm that its order is voided. Polar charges a renewal 15 minutes after the period ends,
+   so a payment that will fail shows only then.
+4. Run all of it with a token that has only `subscriptions:write`, then repeat the calls on the ended subscriptions with
+   a token that can only read.
 
 ## Decisions
 
