@@ -44,6 +44,12 @@ public static class PolarSubscriptionMapper
         };
     }
 
+    /// <summary>When Polar ended the subscription, or null while it runs, also when it is set to cancel at the period end.</summary>
+    /// <param name="subscription">The subscription object.</param>
+    /// <returns>The time it ended (UTC); the time of the report when Polar names none.</returns>
+    internal static DateTime? EndedAt(JsonElement subscription) =>
+        Map(subscription) is { Ended: true } state ? Instant(subscription, "ended_at") ?? state.ModifiedAt : null;
+
     // Polar holds a change for the next period in pending_update; it never waits for a payment there, since a declined
     // charge refuses the change outright.
     private static ProviderPendingChange? PendingOf(JsonElement subscription) =>

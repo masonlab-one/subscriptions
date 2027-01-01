@@ -13,6 +13,7 @@ through these roles, so nothing else changes.
 | `IPaymentProducts` | can read the products it sells, checkout or not | `GetProductAsync` |
 | `IPaymentEventReceiver` | reports by webhook | `VerifyWebhook`, `MapEvent`, `GetSubscriptionAsync`; override `VerifyWebhookAsync` or `MapEventAsync` when either needs a call |
 | `IPaymentSubscriptionControl` | lets you manage a subscription | `GetPortalLinkAsync`, `SetCancelAtPeriodEndAsync` |
+| `IPaymentSubscriptionEnding` | can end a running subscription for good | `CanEndAsync`, `EndAsync` |
 | `IPaymentPlanChange` | changes price or seats on a running subscription | `ChangeSubscriptionAsync`, `CancelPendingChangeAsync` |
 | `IPaymentEventResolver` | needs a call back to complete an event | `ResolveAsync` |
 | `IPaymentCustomerSubscriptions` | can list what one subscriber holds | `ListCustomerSubscriptionsAsync` |
@@ -31,6 +32,7 @@ classDiagram
     IPaymentProvider <|-- IPaymentProducts
     IPaymentProvider <|-- IPaymentEventReceiver
     IPaymentProvider <|-- IPaymentSubscriptionControl
+    IPaymentProvider <|-- IPaymentSubscriptionEnding
     IPaymentProvider <|-- IPaymentPlanChange
     IPaymentProvider <|-- IPaymentEventResolver
     IPaymentProvider <|-- IPaymentEventConfirmation
@@ -44,6 +46,7 @@ classDiagram
     IPaymentProducts <|.. PolarPaymentProvider
     IPaymentEventReceiver <|.. PolarPaymentProvider
     IPaymentSubscriptionControl <|.. PolarPaymentProvider
+    IPaymentSubscriptionEnding <|.. PolarPaymentProvider
     IPaymentPlanChange <|.. PolarPaymentProvider
     IPaymentRefunds <|.. PolarPaymentProvider
 ```
@@ -75,7 +78,8 @@ characters, enough for a purchase token; `BindProvider` refuses a longer one.
   forever, since subscriptions, prices, payments and webhook rows store it. Expose it as a constant.
 - **No exceptions for the provider's answers.** Return `Result<T>` or `SubscriptionError`:
   `ProviderUnavailable` (down, throttled, timeout: a retry may work), `ProviderSetup` (bad credentials or scopes),
-  `Conflict` (refused, with `FieldErrors`), `NotFound`. Throw only for null arguments.
+  `Conflict` (refused, with `FieldErrors`), `NotFound`, `NotSupported` (the provider has no way to do it). Set
+  `ProviderStatusCode` to the HTTP status the provider refused with. Throw only for null arguments.
 - **No retries of non-idempotent calls.** Retry a POST only when the provider supports idempotency keys. Checkout,
   one-off checkout, refund and plan-change requests carry an `IdempotencyKey`: send it when the provider takes one, and
   make one per call when it is null.
@@ -83,6 +87,18 @@ characters, enough for a purchase token; `BindProvider` refuses a longer one.
 - **Amounts** come back in minor units (`long`), as the provider reports them, with the currency.
 - **Stamp your ids** (`SubscriberId`, `SubscriptionId`, `PriceId`, `PurchaseId`) into the provider's metadata on checkout,
   so events find their records without a lookup table.
+
+## Ending a subscription
+
+`IPaymentSubscriptionEnding` ends a subscription at once, where `IPaymentSubscriptionControl` cancels it at the period
+end. Apps call it before deleting an account, so a success must be true:
+
+- **Success** means no renewal is charged, no failed payment is retried, and the subscriber cannot switch the
+  subscription back on. `AccessEndsAt` is when the provider itself ends access (UTC): now, or the end of the paid period.
+- **Already ended** is a success too, with the date it ended, so a call that timed out can be repeated.
+- **Cancelling at the period end** is not ended. End it, and never withdraw that cancellation on the way: if your code
+  stopped in between, the subscriber would be charged again.
+- **A subscription the provider cannot end** answers false from `CanEndAsync` and `NotSupported` from `EndAsync`.
 
 ## Mapping events
 
@@ -150,7 +166,8 @@ The registry refuses two providers with one name. Look providers up by role:
 
 Point the provider's `HttpClient` at a fake handler and assert on requests and mapped results. Cover a signature that
 does not verify, a timestamp outside the window, each status, an unknown event type, a 429 or 5xx
-(`ProviderUnavailable`) and a 401 or 403 (`ProviderSetup`).
+(`ProviderUnavailable`) and a 401 or 403 (`ProviderSetup`). For `EndAsync`, also cover one that has already ended, one set
+to cancel at the period end, and a refusal while it is still running.
 
 ---
 

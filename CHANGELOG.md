@@ -7,6 +7,16 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+- `IPaymentSubscriptionEnding`, a new provider role: `EndAsync` ends a running subscription at the provider at once, for
+  example before you delete an account, and `CanEndAsync` says whether it can be. One that has already ended is a success
+  with the date it ended (`ProviderSubscriptionEnd.AccessEndsAt`). Polar implements it.
+- `SubscriptionErrorCodes.NotSupported`: the provider has no way to do what was asked.
+- `SubscriptionError.ProviderStatusCode`: the HTTP status the provider refused with. Polar fills it on every call.
+
+### Fixed
+- Polar: a 408 is now `ProviderUnavailable`, so it can be retried, instead of `Validation`.
+
 ## [0.8.0] - 2027-01-01
 
 ### Before you upgrade

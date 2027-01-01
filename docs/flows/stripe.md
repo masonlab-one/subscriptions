@@ -4,7 +4,7 @@ _Step 7 of 21 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.Stripe` connects the engine to [Stripe](https://stripe.com). Stripe takes the payment and
 reports back by webhook. It is not a merchant of record: registering for sales tax or VAT and filing returns stay
-yours, with Stripe Tax as an option. It implements every provider role: checkout, event receiver and resolver,
+yours, with Stripe Tax as an option. Its provider roles include checkout, event receiver and resolver,
 subscription control (portal and cancellation), plan and seat changes, and refunds.
 
 ## Setup

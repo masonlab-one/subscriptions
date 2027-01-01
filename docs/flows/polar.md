@@ -3,8 +3,8 @@
 _Step 6 of 21 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Subscriptions.Polar` connects the engine to [Polar](https://polar.sh), a merchant of record: Polar takes the
-payment, handles sales tax and VAT, and reports back by webhook. It implements all four provider roles: checkout, event
-receiver, subscription control (portal and cancellation) and refunds.
+payment, handles sales tax and VAT, and reports back by webhook. Its provider roles include
+checkout, event receiver, subscription control (portal and cancellation), ending a subscription, plan changes and refunds.
 
 ## Setup
 
@@ -99,6 +99,23 @@ await control.SetCancelAtPeriodEndAsync(subscription.ProviderSubscriptionId!, ca
 The portal is Polar's customer portal for the subscriber (cards, invoices, cancel). Changes made there come back as
 `subscription.updated` events.
 
+## Ending a subscription
+
+```csharp
+var ending = registry.Resolve<IPaymentSubscriptionEnding>(subscription).Value!;
+var ended = await ending.EndAsync(subscription.ProviderSubscriptionId!, ct); // ended.Value!.AccessEndsAt
+```
+
+`EndAsync` revokes the subscription at once, also when it is past due or already set to cancel at the period end, and
+Polar cannot undo it. It needs only the `subscriptions:write` scope. See [End now](cancellation.md#end-now) for the order
+to do things in when you delete an account.
+
+- Polar answers 403 both for a token without the scope and for a subscription that has already ended, so after a refusal
+  the provider reads the subscription: ended is a success with the date, still running is the error.
+- A cancellation set for the period end is never withdrawn, whatever Polar answers.
+- On an active subscription with a usage-based price, Polar bills the usage so far when it ends.
+- `CanEndAsync` is always true and calls nobody: Polar can end every subscription it sells.
+
 ## Discounts
 
 A checkout sends `ProviderDiscountId` as `discount_id`. On a running subscription, `SetSubscriptionDiscountAsync`
@@ -162,6 +179,8 @@ Every call returns a result, never throws for Polar's answers:
 | `ProviderSetup` | The token is missing, wrong or lacks a scope. Tell an operator. |
 | `Conflict` | Polar refused the request; `FieldErrors` names the fields. A declined plan-change payment too. |
 | `NotFound` | The product, subscription or order does not exist. |
+
+`ProviderStatusCode` holds the HTTP status Polar refused with, for your logs. It is null when Polar gave no answer.
 
 `AddPolarPayments` adds Polar's own resilience pipeline (`PolarResilience`) and removes any default one your app adds
 to every client:

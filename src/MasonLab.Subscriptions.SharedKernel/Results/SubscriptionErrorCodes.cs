@@ -20,4 +20,7 @@ public static class SubscriptionErrorCodes
 
     /// <summary>The provider refused this application's credentials or setup; a person must fix it (HTTP 503, alert operators).</summary>
     public const string ProviderSetup = nameof(ProviderSetup);
+
+    /// <summary>The provider has no way to do this for the thing named; neither a retry nor a setup change helps (HTTP 409).</summary>
+    public const string NotSupported = nameof(NotSupported);
 }

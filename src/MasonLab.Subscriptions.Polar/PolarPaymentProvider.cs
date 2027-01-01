@@ -28,7 +28,7 @@ namespace MasonLab.Subscriptions.Polar;
 /// </remarks>
 public sealed partial class PolarPaymentProvider
     : IPaymentCheckout, IPaymentProducts, IPaymentEventReceiver, IPaymentSubscriptionControl, IPaymentPlanChange, IPaymentRefunds, IPaymentCustomerSubscriptions,
-      IPaymentSubscriptionDiscounts
+      IPaymentSubscriptionDiscounts, IPaymentSubscriptionEnding
 {
     /// <summary>The header carrying <see cref="PolarOptions.ApiVersion"/>.</summary>
     public const string VersionHeader = "Polar-Version";
@@ -158,7 +158,8 @@ public sealed partial class PolarPaymentProvider
             if (response.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             {
                 return Result.Failure<ProviderProduct>(SubscriptionError.ProviderSetup(
-                    "Polar refused to read the product; the access token needs the products:read scope."));
+                    "Polar refused to read the product; the access token needs the products:read scope.") with
+                { ProviderStatusCode = (int)response.Status });
             }
 
             return Read(response, "product read", PolarProductMapper.Map);
@@ -289,6 +290,67 @@ public sealed partial class PolarPaymentProvider
     }
 
     /// <inheritdoc />
+    /// <remarks>Polar can end every subscription it sells, so this is true without a call to Polar.</remarks>
+    public Task<Result<bool>> CanEndAsync(string providerSubscriptionId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerSubscriptionId);
+        return Task.FromResult(Result.Success(true));
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Polar revokes the subscription at once, also while a payment is being retried or a cancellation is set for the
+    /// period end. It needs only the <c>subscriptions:write</c> scope. On an active subscription with a usage-based
+    /// price, Polar bills the usage so far.
+    /// </remarks>
+    public Task<Result<ProviderSubscriptionEnd>> EndAsync(string providerSubscriptionId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerSubscriptionId);
+        var path = "v1/subscriptions/" + Uri.EscapeDataString(providerSubscriptionId);
+        return CallAsync("subscription end", async ct =>
+        {
+            var revoked = await SendAsync(HttpMethod.Patch, path, new JsonObject { ["revoke"] = true }, ct).ConfigureAwait(false);
+            if (!MayHaveEnded(revoked.Status))
+            {
+                return Read(revoked, "subscription end", EndOf);
+            }
+
+            // Polar answers 403 both for a missing scope and for a subscription that has already ended, so only the
+            // subscription itself tells the two apart.
+            var current = Read(
+                await SendAsync(HttpMethod.Get, path, null, ct).ConfigureAwait(false),
+                "subscription end",
+                body => PolarSubscriptionMapper.Map(body) is null ? null : new EndReading(EndOf(body)));
+            if (!current.IsSuccess)
+            {
+                return Result.Failure<ProviderSubscriptionEnd>(current.Error!);
+            }
+
+            return current.Value!.End is { } ended
+                ? Result.Success(ended)
+                : Result.Failure<ProviderSubscriptionEnd>(EndRefusal(revoked));
+        }, cancellationToken);
+    }
+
+    // A refusal a subscription that has already ended could have caused. The others say what is wrong by themselves: the
+    // token (401), the id (404), the request (422), or an outage or throttling (408, 429, 5xx).
+    private static bool MayHaveEnded(HttpStatusCode status) =>
+        (int)status is >= 400 and < 500
+        && status is not (HttpStatusCode.Unauthorized or HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity
+            or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests);
+
+    private static ProviderSubscriptionEnd? EndOf(JsonElement body) =>
+        PolarSubscriptionMapper.EndedAt(body) is { } at ? new ProviderSubscriptionEnd(at) : null;
+
+    // Still running after a refusal. Polar names the refusals that are about the subscription; any other 403 is the token's.
+    private SubscriptionError EndRefusal(PolarResponse refused) =>
+        refused.Status == HttpStatusCode.Forbidden && PolarRefusal.IsAboutTheSubscription(refused.Body)
+            ? SubscriptionError.Conflict("Polar refused to end the subscription, and it is still running.") with { ProviderStatusCode = (int)refused.Status }
+            : ErrorFor("subscription end", refused)!;
+
+    private sealed record EndReading(ProviderSubscriptionEnd? End);
+
+    /// <inheritdoc />
     /// <remarks>
     /// Polar changes the product and the seats in separate calls, so a change of both is two calls: the product first,
     /// then the seats. If the second is refused the first stands, and your subscription follows Polar's next report.
@@ -376,7 +438,7 @@ public sealed partial class PolarPaymentProvider
             if (response.Status == HttpStatusCode.Forbidden)
             {
                 // Polar answers 403 for an order it has already refunded in full.
-                return Result.Failure<ProviderRefund>(SubscriptionError.Conflict("Polar has already refunded this order."));
+                return Result.Failure<ProviderRefund>(SubscriptionError.Conflict("Polar has already refunded this order.") with { ProviderStatusCode = (int)response.Status });
             }
 
             return Read(response, "refund", refund => PolarJson.Text(refund, "id") is { Length: > 0 } id
@@ -489,7 +551,8 @@ public sealed partial class PolarPaymentProvider
         if (response.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
             return SubscriptionError.ProviderSetup(
-                "Polar refused to read the organization; CheckMultipleSubscriptions needs the organizations:read scope.");
+                "Polar refused to read the organization; CheckMultipleSubscriptions needs the organizations:read scope.") with
+            { ProviderStatusCode = (int)response.Status };
         }
 
         var allowed = Read(response, "organization read", AllowsMultipleSubscriptions);
@@ -558,13 +621,12 @@ public sealed partial class PolarPaymentProvider
         return Result.Failure<T>(SubscriptionError.ProviderUnavailable("Polar answered with a body this library cannot read."));
     }
 
-    private SubscriptionError? ErrorFor(string operation, PolarResponse response)
+    private SubscriptionError? ErrorFor(string operation, PolarResponse response) =>
+        (int)response.Status is >= 200 and < 300 ? null : RefusalFor(operation, response) with { ProviderStatusCode = (int)response.Status };
+
+    private SubscriptionError RefusalFor(string operation, PolarResponse response)
     {
         var status = (int)response.Status;
-        if (status is >= 200 and < 300)
-        {
-            return null;
-        }
 
         if (response.Status == HttpStatusCode.UnprocessableEntity)
         {
@@ -586,6 +648,7 @@ public sealed partial class PolarPaymentProvider
             {
                 RetryAt = ProviderRetryAfter.Until(response.RetryAfter, _time.GetUtcNow().UtcDateTime),
             },
+            HttpStatusCode.RequestTimeout => SubscriptionError.ProviderUnavailable("Polar did not answer in time; try again later."),
             _ when status >= 500 => SubscriptionError.ProviderUnavailable("Polar is unavailable; try again later.") with
             {
                 RetryAt = response.RetryAfter is null ? null : ProviderRetryAfter.Until(response.RetryAfter, _time.GetUtcNow().UtcDateTime),

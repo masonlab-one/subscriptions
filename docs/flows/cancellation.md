@@ -59,7 +59,38 @@ re-activating a lapsed subscription also withdraws a pending cancellation, becau
 
 `End()` locks a subscription from any state but Locked: the account was closed, the subscriber was removed, or you
 refunded the whole period. It clears a pending cancellation and scheduled changes and forfeits any intro price. The
-object stays for the books; it is not deleted. A provider subscription must be ended at the provider as well.
+object stays for the books; it is not deleted.
+
+`End()` changes only your record. End the provider's subscription first, or it keeps charging:
+
+```csharp
+if (subscription.ProviderSubscriptionId is { } id)
+{
+    var ending = registry.Resolve<IPaymentSubscriptionEnding>(subscription);
+    if (!ending.IsSuccess)
+    {
+        return Problem(ending.Error!); // this provider cannot end subscriptions
+    }
+
+    var ended = await ending.Value!.EndAsync(id, ct);
+    if (!ended.IsSuccess)
+    {
+        return Problem(ended.Error!); // keep the account, and try again later
+    }
+}
+
+subscription.End(); // or delete the account
+```
+
+- On success no renewal is charged, a failed payment is not retried, and the subscriber cannot switch it back on.
+  Nothing is refunded. `AccessEndsAt` says when the provider itself ends access.
+- Two charges can still follow: the usage so far on a usage-based price, and a payment that was already being processed.
+- Delete the account only after a success. `EndAsync` is safe to call again: one that has already ended is a success.
+- Before showing the button, `CanEndAsync(id)` says whether the provider has a way to end this subscription.
+- The provider's webhooks still arrive afterwards. If you have deleted the subscription by then, Hosting lists them as
+  `Unmatched`, and there is nothing to fix.
+
+Polar can do this; Stripe and manual billing do not have the role.
 
 ## Contracts
 
